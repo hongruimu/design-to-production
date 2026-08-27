@@ -1,0 +1,12 @@
+{
+  "name": "@design-to-production/delivery-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "workflow": "node --experimental-strip-types src/cli.ts",
+    "test": "node --test --experimental-strip-types"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

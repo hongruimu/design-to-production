@@ -1,0 +1,34 @@
+{
+  "sourceLayers": {
+    "facts": "openspec",
+    "executionState": ".planning",
+    "qualityGates": "agent-workflow/policies.json"
+  },
+  "wrappers": [
+    {
+      "id": "discovery",
+      "role": "Clarify goal, scope, impacted projects, and acceptance criteria.",
+      "requiredReads": [
+        "openspec/project.md",
+        ".planning/STATE.md"
+      ],
+      "outputs": [
+        "OpenSpec change proposal",
+        "Phase context"
+      ]
+    },
+    {
+      "id": "implementation",
+      "role": "Execute planned work inside declared project boundaries.",
+      "requiredReads": [
+        "openspec/changes/{change-id}/tasks.md",
+        ".planning/features/{change-id}/PLAN.md"
+      ],
+      "outputs": [
+        "Code changes",
+        "Verification evidence",
+        "Phase summary"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "candidate-inspection",
+  "valid": true,
+  "summary": {
+    "candidates": 1,
+    "withAcceptanceCriteria": 1,
+    "withOpenQuestions": 0,
+    "withSourceReferences": 1,
+    "withRelatedProjects": 1,
+    "reviewRequired": 1,
+    "lowConfidence": 0
+  },
+  "candidates": [
+    {
+      "id": "REQ-CAND-EXPERIMENT-01-CRUIP-SIMPLE-LIGHT",
+      "sourceId": "experiment-01-cruip-simple-light",
+      "title": "Experiment 01: Cruip Simple Light Design To Production",
+      "acceptanceCriteria": 8,
+      "openQuestions": 0,
+      "sourceReferences": 43,
+      "relatedProjects": 7,
+      "confidence": 0.85,
+      "reviewRequired": true,
+      "warnings": []
+    }
+  ]
+}

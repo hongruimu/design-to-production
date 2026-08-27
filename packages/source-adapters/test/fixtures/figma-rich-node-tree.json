@@ -1,0 +1,56 @@
+{
+  "name": "Cruip Simple Light",
+  "version": "generation-quality-fixture-v1",
+  "nodes": {
+    "201:2": {
+      "document": {
+        "id": "201:2",
+        "name": "Cruip Simple Light",
+        "type": "FRAME",
+        "absoluteBoundingBox": { "x": 0, "y": 0, "width": 720, "height": 2042 },
+        "constraints": { "vertical": "TOP", "horizontal": "LEFT" },
+        "fills": [{ "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }],
+        "effects": [{ "type": "DROP_SHADOW", "visible": true, "radius": 24 }],
+        "children": [
+          {
+            "id": "header",
+            "name": "Header",
+            "type": "FRAME",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": { "x": 84, "y": 12, "width": 552, "height": 28 },
+            "children": [
+              {
+                "id": "login-label",
+                "name": "Login",
+                "type": "TEXT",
+                "characters": "Login",
+                "style": { "fontFamily": "Inter", "fontSize": 12, "fontWeight": 500 }
+              }
+            ]
+          },
+          {
+            "id": "hero-title",
+            "name": "Hero headline",
+            "type": "TEXT",
+            "characters": "The website builder you’re looking for",
+            "absoluteBoundingBox": { "x": 166, "y": 110, "width": 388, "height": 64 },
+            "fills": [{ "type": "SOLID", "color": { "r": 0.05, "g": 0.08, "b": 0.14, "a": 1 } }]
+          },
+          {
+            "id": "terminal-card",
+            "name": "Terminal card",
+            "type": "RECTANGLE",
+            "componentId": "terminal-component",
+            "componentProperties": { "theme": { "type": "TEXT", "value": "dark" } },
+            "fills": [{ "type": "IMAGE", "imageRef": "terminal-image-ref", "scaleMode": "FILL" }],
+            "absoluteBoundingBox": { "x": 168, "y": 282, "width": 384, "height": 217 },
+            "effects": [{ "type": "DROP_SHADOW", "visible": true, "radius": 24 }]
+          }
+        ]
+      },
+      "components": {
+        "terminal-component": { "key": "terminal-key", "name": "Terminal Card" }
+      }
+    }
+  }
+}

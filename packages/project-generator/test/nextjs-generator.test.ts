@@ -1,0 +1,1174 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+import { generateNextJsProject, runProjectGenerationStage, writeGeneratedProject } from '../src/index.ts';
+
+const designIr = {
+  schemaVersion: 'design-understanding.design-ir.v0',
+  sourceArtifact: {
+    sourceId: 'cruip-simple-light',
+    sourceKind: 'figma-node-tree',
+    originalPath: '/workspace/input/Cruip Simple Light.frame.json',
+    rawPath: '/workspace/artifacts/raw/cruip-simple-light.json',
+    metadataPath: '/workspace/artifacts/metadata/cruip-simple-light.json',
+    sha256: 'a'.repeat(64),
+    capturedAt: '2026-08-20T00:00:00.000Z',
+  },
+  page: {
+    id: 'page-home',
+    name: 'Cruip Simple Light',
+    width: 1440,
+    height: 1200,
+  },
+  sections: [
+    {
+      id: 'section-hero',
+      name: 'Hero',
+      layout: {
+        intent: 'centered-stack',
+        direction: 'vertical',
+        alignment: 'center',
+        gap: 24,
+        ambiguities: [],
+      },
+      spacing: {
+        paddingTop: 96,
+        paddingRight: 24,
+        paddingBottom: 96,
+        paddingLeft: 24,
+      },
+      text: [
+        {
+          id: 'headline',
+          text: 'Landing template for startups',
+          role: 'heading',
+          tokenRefs: ['typography.display', 'color.text.primary'],
+        },
+        {
+          id: 'subhead',
+          text: 'A simple light landing page generated from Design IR.',
+          role: 'body',
+          tokenRefs: ['color.text.primary'],
+        },
+      ],
+      images: [
+        {
+          id: 'dashboard',
+          alt: 'Dashboard preview',
+          sourceRef: 'figma://node/dashboard',
+        },
+      ],
+      buttons: [
+        {
+          id: 'primary',
+          label: 'Start free trial',
+          variant: 'primary',
+        },
+      ],
+    },
+  ],
+  tokens: {
+    colors: {
+      'color.text.primary': '#0f172a',
+      'color.background': '#ffffff',
+    },
+    spacing: {
+      'space.6': 24,
+    },
+    typography: {
+      'typography.display': {
+        fontFamily: 'Inter',
+        fontSize: 64,
+        lineHeight: 72,
+        fontWeight: 700,
+      },
+    },
+  },
+} as const;
+
+test('generates a maintainable Next.js project from Design IR', () => {
+  const project = generateNextJsProject({ designIr, projectName: 'cruip-simple-light' });
+  const paths = project.files.map((file) => file.path).sort();
+  const packageJson = JSON.parse(project.files.find((file) => file.path === 'package.json')?.contents ?? '{}');
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.deepEqual(paths, [
+    'app/globals.css',
+    'app/layout.tsx',
+    'app/page.tsx',
+    'next.config.mjs',
+    'package.json',
+    'public/assets/design-ir/dashboard.svg',
+    'tsconfig.json',
+  ]);
+  assert.equal(packageJson.scripts.build, 'next build');
+  assert.equal(packageJson.dependencies.next, '^15.0.0');
+  assert.match(page, /<main className="page-shell">/);
+  assert.match(page, /<section className="section section-hero">/);
+  assert.match(page, /<h1>Landing template for startups<\/h1>/);
+  assert.match(page, /<p>A simple light landing page generated from Design IR\.<\/p>/);
+  assert.match(page, /<button className="button button-primary">Start free trial<\/button>/);
+  assert.match(page, /alt="Dashboard preview"/);
+  assert.match(page, /src="\/assets\/design-ir\/dashboard.svg"/);
+  assert.doesNotMatch(page, /\/placeholder\.svg/);
+  assert.doesNotMatch(page, /asset-visual-positioned/);
+  assert.match(css, /--color-text-primary: #0f172a;/);
+  assert.match(css, /gap: 24px;/);
+});
+
+test('writes generated files under the selected output directory', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'project-generator-'));
+
+  try {
+    const project = generateNextJsProject({ designIr, projectName: 'cruip-simple-light' });
+    await writeGeneratedProject(project, workspace);
+
+    const packageJson = JSON.parse(await readFile(path.join(workspace, 'package.json'), 'utf8'));
+    const page = await readFile(path.join(workspace, 'app/page.tsx'), 'utf8');
+
+    assert.equal(packageJson.name, 'cruip-simple-light');
+    assert.match(page, /Generated from Design IR source cruip-simple-light/);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('runs a stable project generation stage from a Design IR file', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'project-generator-stage-'));
+  const designIrPath = path.join(workspace, 'design-ir.json');
+  const outputDirectory = path.join(workspace, 'generated', 'cruip-simple-light');
+
+  try {
+    await writeFile(designIrPath, `${JSON.stringify(designIr, null, 2)}\n`, 'utf8');
+
+    const result = await runProjectGenerationStage({
+      designIrPath,
+      outputDirectory,
+      projectName: 'Cruip Simple Light',
+      generatedAt: '2026-08-21T00:00:00.000Z',
+    });
+
+    const page = await readFile(path.join(outputDirectory, 'app/page.tsx'), 'utf8');
+
+    assert.equal(result.status, 'passed');
+    assert.equal(result.framework, 'nextjs');
+    assert.equal(result.projectName, 'cruip-simple-light');
+    assert.equal(result.designIrPath, designIrPath);
+    assert.equal(result.outputDirectory, outputDirectory);
+    assert.equal(result.generatedAt, '2026-08-21T00:00:00.000Z');
+    assert.deepEqual(result.generatedFiles.sort(), [
+      'app/globals.css',
+      'app/layout.tsx',
+      'app/page.tsx',
+      'next.config.mjs',
+      'package.json',
+      'public/assets/design-ir/dashboard.svg',
+      'tsconfig.json',
+    ]);
+    assert.match(page, /Generated from Design IR source cruip-simple-light/);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('generates semantic major sections from multi-section Design IR', () => {
+  const project = generateNextJsProject({ designIr: multiSectionDesignIr, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /<header className="section section-header" data-section-kind="header">/);
+  assert.match(page, /<section className="section section-hero" data-section-kind="hero">/);
+  assert.match(page, /<section className="section section-product-preview" data-section-kind="product-preview">/);
+  assert.match(page, /<section className="section section-feature-section" data-section-kind="feature-section">/);
+  assert.match(page, /<section className="section section-testimonial" data-section-kind="testimonial">/);
+  assert.match(page, /<section className="section section-cta" data-section-kind="cta">/);
+  assert.match(page, /<footer className="section section-footer" data-section-kind="footer">/);
+  assert.match(page, /The website builder you’re looking for/);
+  assert.match(page, /Instant Analytics/);
+  assert.match(page, /Top startups love Simple/);
+});
+
+test('uses Design IR asset references instead of placeholder assets', () => {
+  const project = generateNextJsProject({ designIr: multiSectionDesignIr, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path).filter((filePath) => filePath.startsWith('public/assets/design-ir/')).sort();
+
+  assert.deepEqual(assetPaths, [
+    'public/assets/design-ir/globe-asset.svg',
+    'public/assets/design-ir/integration-asset.svg',
+    'public/assets/design-ir/product-preview-asset.svg',
+  ]);
+  assert.match(page, /src="\/assets\/design-ir\/product-preview-asset.svg"/);
+  assert.match(page, /data-source-ref="figma:\/\/image\/terminal-preview"/);
+  assert.match(page, /data-source-ref="figma:\/\/image\/integration-network"/);
+  assert.match(page, /data-source-ref="figma:\/\/image\/globe-visual"/);
+  assert.doesNotMatch(page, /\/placeholder\.svg/);
+});
+
+test('references provider-exported Design IR node assets from generated public assets', () => {
+  const project = generateNextJsProject({ designIr: designIrWithProviderExportedAssets, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const exportedAsset = project.files.find((file) => file.path === 'public/assets/design-ir/product-preview-node-export.png');
+
+  assert.equal(exportedAsset?.sourcePath, '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/product-preview.png');
+  assert.equal(exportedAsset?.contents, undefined);
+  assert.match(page, /src="\/assets\/design-ir\/product-preview-node-export\.png"/);
+  assert.match(page, /data-source-ref="figma:\/\/node\/product-preview"/);
+  assert.match(page, /data-asset-kind="node-export"/);
+  assert.doesNotMatch(page, /product-preview-node-export\.svg/);
+  assert.doesNotMatch(page, /\/placeholder\.svg/);
+});
+
+test('copies provider-exported Design IR assets when writing a generated project', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'project-generator-assets-'));
+
+  try {
+    const sourceAssetPath = path.join(workspace, 'artifacts', 'experiment-01-cruip-simple-light', 'source', 'assets', 'product-preview.png');
+    const outputDirectory = path.join(workspace, 'generated', 'cruip-simple-light');
+    await mkdir(path.dirname(sourceAssetPath), { recursive: true });
+    await writeFile(sourceAssetPath, new Uint8Array([137, 80, 78, 71]));
+
+    const project = generateNextJsProject({
+      designIr: designIrWithProviderExportedAssetsFrom(sourceAssetPath),
+      projectName: 'Cruip Simple Light',
+    });
+    await writeGeneratedProject(project, outputDirectory);
+
+    const copiedAsset = await readFile(path.join(outputDirectory, 'public/assets/design-ir/product-preview-node-export.png'));
+    const page = await readFile(path.join(outputDirectory, 'app/page.tsx'), 'utf8');
+
+    assert.equal(copiedAsset.toString('hex'), '89504e47');
+    assert.match(page, /src="\/assets\/design-ir\/product-preview-node-export\.png"/);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('rejects provider-exported Design IR assets outside the source artifact tree', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'project-generator-unsafe-assets-'));
+
+  try {
+    const unsafeAssetPath = path.join(workspace, 'outside-source', 'secret.png');
+    const outputDirectory = path.join(workspace, 'generated', 'cruip-simple-light');
+    await mkdir(path.dirname(unsafeAssetPath), { recursive: true });
+    await writeFile(unsafeAssetPath, new Uint8Array([1, 2, 3]));
+
+    const project = generateNextJsProject({
+      designIr: designIrWithProviderExportedAssetsFrom(
+        unsafeAssetPath,
+        path.join(workspace, 'artifacts', 'experiment-01-cruip-simple-light', 'source')
+      ),
+      projectName: 'Cruip Simple Light',
+    });
+
+    await assert.rejects(
+      writeGeneratedProject(project, outputDirectory),
+      /Provider asset sourcePath must be inside the source artifact tree/
+    );
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('removes stale generated Design IR assets before writing regenerated output', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'project-generator-stale-assets-'));
+
+  try {
+    const sourceAssetPath = path.join(workspace, 'artifacts', 'experiment-01-cruip-simple-light', 'source', 'assets', 'product-preview.png');
+    const outputDirectory = path.join(workspace, 'generated', 'cruip-simple-light');
+    const staleAssetPath = path.join(outputDirectory, 'public/assets/design-ir/stale-asset.svg');
+    await mkdir(path.dirname(sourceAssetPath), { recursive: true });
+    await mkdir(path.dirname(staleAssetPath), { recursive: true });
+    await writeFile(sourceAssetPath, new Uint8Array([137, 80, 78, 71]));
+    await writeFile(staleAssetPath, '<svg />', 'utf8');
+
+    const project = generateNextJsProject({
+      designIr: designIrWithProviderExportedAssetsFrom(sourceAssetPath),
+      projectName: 'Cruip Simple Light',
+    });
+    await writeGeneratedProject(project, outputDirectory);
+
+    await assert.rejects(readFile(staleAssetPath), /ENOENT/);
+    assert.equal(
+      (await readFile(path.join(outputDirectory, 'public/assets/design-ir/product-preview-node-export.png'))).toString('hex'),
+      '89504e47'
+    );
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('keeps multi-section generated pages instead of full-page screenshot substitution', () => {
+  const project = generateNextJsProject({ designIr: multiSectionDesignIr, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const majorSectionCount = (page.match(/data-section-kind=/g) ?? []).length;
+
+  assert.equal(majorSectionCount, 8);
+  assert.doesNotMatch(page, /figma-frame\.png/);
+  assert.doesNotMatch(page, /full-page-node-export/);
+  assert.doesNotMatch(page, /full-page-screenshot/);
+});
+
+test('does not collapse generated pages into a root-frame node export', () => {
+  const project = generateNextJsProject({ designIr: designIrWithRootNodeExport, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const majorSectionCount = (page.match(/data-section-kind=/g) ?? []).length;
+
+  assert.equal(majorSectionCount, 8);
+  assert.doesNotMatch(page, /full-page-node-export/);
+  assert.doesNotMatch(page, /figma-frame\.png/);
+});
+
+test('does not render full-section visual-region exports over semantic section content', () => {
+  const project = generateNextJsProject({ designIr: designIrWithFullSectionVisualRegionExport, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path);
+
+  assert.match(page, /The website builder you’re looking for/);
+  assert.match(page, /Start Free Trial/);
+  assert.doesNotMatch(page, /hero-full-section-node-export/);
+  assert.equal(assetPaths.some((filePath) => filePath.includes('hero-full-section-node-export')), false);
+});
+
+test('renders full-section visual-region exports when the section has no semantic content', () => {
+  const project = generateNextJsProject({ designIr: designIrWithEmptyFullSectionVisualRegionExport, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path);
+
+  assert.match(page, /product-preview-node-export\.png/);
+  assert.match(page, /data-source-ref="figma:\/\/node\/product-preview"/);
+  assert.ok(assetPaths.includes('public/assets/design-ir/product-preview-node-export.png'));
+});
+
+test('skips semantic section exports and fallback assets covered by provider node exports', () => {
+  const project = generateNextJsProject({ designIr: designIrWithHybridProviderAssets, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path).filter((filePath) => filePath.startsWith('public/assets/design-ir/')).sort();
+
+  assert.ok(assetPaths.includes('public/assets/design-ir/illustration-node-export.png'));
+  assert.equal(assetPaths.some((filePath) => filePath.includes('hero-node-export')), false);
+  assert.equal(assetPaths.some((filePath) => filePath.includes('terminal-image-asset')), false);
+  assert.match(page, /src="\/assets\/design-ir\/illustration-node-export\.png"/);
+  assert.doesNotMatch(page, /hero-node-export\.png/);
+  assert.doesNotMatch(page, /terminal-image-asset\.svg/);
+  assert.doesNotMatch(page, /npm login --registry/);
+  assert.doesNotMatch(page, /data-source-ref="\/workspace\//);
+  assert.match(page, /data-source-ref="figma:\/\/node\/illustration"/);
+});
+
+test('suppresses covered decorative text while preserving primary semantic content', () => {
+  const project = generateNextJsProject({ designIr: designIrWithCoveredDecorativeText, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /The website builder you’re looking for/);
+  assert.match(page, /Simple is a modern website builder powered by AI\./);
+  assert.match(page, /Start Free Trial/);
+  assert.doesNotMatch(page, /npm login --registry/);
+  assert.match(page, /src="\/assets\/design-ir\/illustration-node-export\.png"/);
+});
+
+test('renders Figma bounds-aware sections and visual assets without generic vertical stacking', () => {
+  const project = generateNextJsProject({ designIr: designIrWithBoundsAwareProviderAssets, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<section className="section section-hero section-bounds" data-section-kind="hero" style=\{\{ minHeight: 600 \}\}>/);
+  assert.match(page, /<div className="section-content section-content-bounds" style=\{\{ maxWidth: 720 \}\}>/);
+  assert.match(page, /className="asset-visual asset-visual-positioned asset-visual-source-backed" src="\/assets\/design-ir\/illustration-node-export\.png"/);
+  assert.match(page, /style=\{\{ left: 100, top: 220, width: 520, height: 260, objectFit: 'fill' \}\}/);
+  assert.match(css, /\.section-content-bounds/);
+  assert.match(css, /\.asset-visual-positioned/);
+});
+
+test('renders source-backed provider assets without fallback image chrome', () => {
+  const project = generateNextJsProject({ designIr: designIrWithBoundsAwareProviderAssets, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /className="asset-visual asset-visual-positioned asset-visual-source-backed" src="\/assets\/design-ir\/illustration-node-export\.png"/);
+  assert.match(css, /\.asset-visual-source-backed \{\n  border: 0;\n  border-radius: 0;\n\}/);
+  assert.match(css, /\.asset-visual \{\n  width: min\(100%, 720px\);\n  border: 1px solid #d1d5db;\n  border-radius: 24px;\n\}/);
+});
+
+test('keeps provider export failure diagnostics out of visible generated pages', () => {
+  const project = generateNextJsProject({ designIr: designIrWithFailedProviderExportDiagnostic, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path).filter((filePath) => filePath.startsWith('public/assets/design-ir/'));
+
+  assert.doesNotMatch(page, /Layout needs review/);
+  assert.doesNotMatch(page, /Figma node asset export failed/);
+  assert.doesNotMatch(page, /fetch failed/);
+  assert.equal(assetPaths.some((filePath) => filePath.includes('failed-shapes-node-export')), false);
+});
+
+test('renders positioned semantic text and buttons when source bounds are available', () => {
+  const project = generateNextJsProject({ designIr: designIrWithPositionedSemanticElements, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<h1 className="text-node text-node-positioned" style=\{\{ left: 40, top: 30, width: 480, minHeight: 120, fontFamily: 'Inter Display, Inter, system-ui, sans-serif', fontSize: 64, lineHeight: '64px', fontWeight: 700, letterSpacing: '-0\.5px', textAlign: 'center', transform: 'translateX\(-3px\)' \}\}>The website builder you’re looking for<\/h1>/);
+  assert.match(page, /<p className="text-node text-node-positioned" style=\{\{ left: 72, top: 170, width: 420, minHeight: 56, fontSize: 20, lineHeight: '28px', fontWeight: 400, textAlign: 'left' \}\}>Simple is powered by AI\.<\/p>/);
+  assert.match(page, /<button className="button button-primary button-positioned" style=\{\{ left: 220, top: 260, width: 140, minHeight: 44 \}\}>Start Free Trial<\/button>/);
+  assert.doesNotMatch(page, /<span className="text-label">Start Free Trial<\/span>/);
+  assert.match(css, /\.text-node-positioned/);
+  assert.match(css, /\.button-positioned \{[\s\S]*padding: 0;[\s\S]*display: flex;[\s\S]*align-items: center;[\s\S]*justify-content: center;/);
+  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+});
+
+test('copies declared source font assets and emits font-face rules', () => {
+  const project = generateNextJsProject({ designIr: designIrWithSourceFontAssets, projectName: 'Cruip Simple Light' });
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+  const fontFiles = project.files.filter((file) => file.path.startsWith('public/fonts/')).sort((left, right) => left.path.localeCompare(right.path));
+
+  assert.deepEqual(fontFiles.map((file) => file.path), [
+    'public/fonts/Inter-Bold.woff2',
+    'public/fonts/Inter-Regular.woff2',
+    'public/fonts/InterTight-Bold.woff2',
+  ]);
+  assert.equal(fontFiles[0].sourcePath, '/workspace/artifacts/experiment-01-cruip-simple-light/source/fonts/Inter-Bold.woff2');
+  assert.equal(fontFiles[0].allowedSourceRoot, '/workspace/artifacts/experiment-01-cruip-simple-light/source/fonts');
+  assert.match(css, /@font-face \{\n  font-family: 'Inter';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url\('\/fonts\/Inter-Regular\.woff2'\) format\('woff2'\);\n\}/);
+  assert.match(css, /@font-face \{\n  font-family: 'Inter Display';\n  font-style: normal;\n  font-weight: 700;\n  font-display: swap;\n  src: url\('\/fonts\/Inter-Bold\.woff2'\) format\('woff2'\);\n\}/);
+  assert.match(css, /@font-face \{\n  font-family: 'Inter Tight';\n  font-style: normal;\n  font-weight: 700;\n  font-display: swap;\n  src: url\('\/fonts\/InterTight-Bold\.woff2'\) format\('woff2'\);\n\}/);
+});
+
+test('preserves explicit Figma text line breaks in generated semantic text', () => {
+  const project = generateNextJsProject({ designIr: designIrWithExplicitLineBreakText, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /The website builder you’re <br \/>looking for/);
+  assert.match(page, /Simple is powered by AI <br \/>for startup teams\./);
+  assert.match(css, /\.text-node-positioned \{[\s\S]*-webkit-font-smoothing: antialiased;[\s\S]*text-rendering: geometricPrecision;[\s\S]*font-synthesis: none;/);
+});
+
+test('renders source-styled buttons with Figma frame dimensions and visual fills', () => {
+  const project = generateNextJsProject({ designIr: designIrWithSourceStyledButtons, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<button className="button button-primary button-positioned" style=\{\{ left: 220, top: 300, width: 148, height: 44, backgroundImage: 'linear-gradient\(to bottom, rgba\(59, 130, 246, 1\) 0%, rgba\(37, 99, 235, 1\) 100%\)', borderRadius: 8, color: '#eff6ff' \}\}>Start Free Trial -&gt;<\/button>/);
+  assert.match(css, /\.button \{[\s\S]*white-space: nowrap;/);
+});
+
+test('renders Figma text linear gradients as clipped text fills', () => {
+  const project = generateNextJsProject({ designIr: designIrWithGradientText, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /<h2 className="text-node text-node-positioned" style=\{\{ left: 162, top: 198, width: 1117, minHeight: 348, fontSize: 348, lineHeight: '348px', fontWeight: 700, backgroundImage: 'linear-gradient\(to bottom, rgba\(229, 231, 235, 1\) 0%, rgba\(243, 244, 246, 0\.31\) 96\.5%\)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent' \}\}>Simple<\/h2>/);
+});
+
+test('uses Figma source section bounds as page coordinates for multi-section pages', () => {
+  const project = generateNextJsProject({ designIr: designIrWithPageCoordinateSections, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<main className="page-shell page-shell-bounds" style=\{\{ width: 1440, minHeight: 1600 \}\}>/);
+  assert.match(css, /\.page-shell-bounds \{\n  position: relative;\n  width: 100%;\n  max-width: 100%;\n  margin: 0 auto;/);
+  assert.match(page, /<header className="section section-header section-bounds section-page-positioned" data-section-kind="header" style=\{\{ left: 168, top: 20, width: 1104, minHeight: 56 \}\}>/);
+  assert.match(page, /<section className="section section-hero section-bounds section-page-positioned" data-section-kind="hero" style=\{\{ left: 196, top: -136, width: 1313, minHeight: 1171 \}\}>/);
+  assert.match(page, /<section className="section section-feature-section section-bounds section-page-positioned" data-section-kind="feature-section" style=\{\{ left: 0, top: 1501, width: 1440, minHeight: 99 \}\}>/);
+  assert.match(page, /style=\{\{ left: 12, top: 351, width: 1024, minHeight: 128, fontSize: 64, lineHeight: '64px', fontWeight: 700 \}\}/);
+  assert.match(page, /style=\{\{ left: 12, top: 659, width: 1024, height: 512, objectFit: 'fill' \}\}/);
+  assert.match(css, /\.page-shell-bounds/);
+  assert.match(css, /\.section-page-positioned/);
+  assert.match(css, /\.section-header \.section-content:not\(\.section-content-bounds\),\n\.section-footer \.section-content:not\(\.section-content-bounds\)/);
+});
+
+test('renders source visual style on bounded sections without conflicting CTA fallback background', () => {
+  const project = generateNextJsProject({ designIr: designIrWithSourceVisualStyleSections, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<section className="section section-cta section-bounds section-page-positioned section-source-visual" data-section-kind="cta" style=\{\{ left: 150, top: 3295, width: 1140, minHeight: 300, backgroundColor: '#111827', borderRadius: 16, boxShadow: '0px 20px 25px -5px rgba\(3, 7, 18, 0\.12\)' \}\}>/);
+  assert.match(page, /<div className="section-content section-content-bounds section-content-source-visual" style=\{\{ maxWidth: 1140 \}\}>/);
+  assert.match(page, /<h2 className="text-node text-node-positioned" style=\{\{ left: 276, top: 80, width: 589, minHeight: 48, fontSize: 36, lineHeight: '48px', fontWeight: 700, color: '#e5e7eb' \}\}>Create your next project with Simple<\/h2>/);
+  assert.match(css, /\.section-source-visual\.section-cta \.section-content/);
+});
+
+test('renders bounded section background layers behind source-positioned content', () => {
+  const project = generateNextJsProject({ designIr: designIrWithBoundedBackgroundLayer, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<section className="section section-feature-section section-bounds section-page-positioned section-source-visual" data-section-kind="feature-section" style=\{\{ left: 0, top: 1501, width: 1440, minHeight: 1505 \}\}>/);
+  assert.match(page, /<div className="section-source-background" aria-hidden="true" style=\{\{ left: 0, top: 0, width: 1440, height: 1305, backgroundColor: '#111827' \}\}><\/div>/);
+  assert.match(css, /\.section-source-background/);
+  assert.match(css, /\.section-source-visual\.section-feature-section/);
+  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+});
+
+test('renders gradient and blurred section background layers behind content', () => {
+  const project = generateNextJsProject({ designIr: designIrWithGradientBackgroundLayer, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /<div className="section-source-background" aria-hidden="true" style=\{\{ left: 25, top: 0, width: 1440, height: 639, backgroundImage: 'linear-gradient\(to bottom, rgba\(243, 244, 246, 1\) 0%, rgba\(243, 244, 246, 0\) 100%\)' \}\}><\/div>/);
+  assert.match(page, /<div className="section-source-background" aria-hidden="true" style=\{\{ left: 697, top: 294, width: 360, height: 360, backgroundImage: 'linear-gradient\(to bottom, rgba\(59, 130, 246, 0\.24\) 0%, rgba\(59, 130, 246, 0\.24\) 100%\)', borderRadius: 9999, filter: 'blur\(320px\)' \}\}><\/div>/);
+});
+
+const multiSectionDesignIr = {
+  ...designIr,
+  sourceArtifact: {
+    ...designIr.sourceArtifact,
+    sourceKind: 'figma-api',
+    sourceMode: 'figma-api',
+  },
+  page: {
+    id: '201:2',
+    name: 'Cruip Simple Light',
+    width: 720,
+    height: 2042,
+  },
+  sections: [
+    section('header', 'Header / Navigation', 'header', ['Login', 'Register'], [], [button('Login', 'secondary'), button('Register', 'primary')]),
+    section('hero', 'Hero', 'hero', ['The website builder you’re looking for', 'Simple is a modern website builder powered by AI.'], [], [button('Start Free Trial', 'primary'), button('Learn More', 'secondary')]),
+    section('product-preview', 'Terminal product preview', 'product-preview', [], [asset('product-preview-asset', 'Terminal product preview', 'figma://image/terminal-preview')], []),
+    section('integration-graphic', 'Integration logo network', 'integration-graphic', [], [asset('integration-asset', 'Integration logo network', 'figma://image/integration-network')], []),
+    section('dark-features', 'Dark feature section', 'feature-section', ['Simple helps your teams work more efficiently together', 'Instant Analytics', 'Metadata', 'SEO & Performance'], [asset('globe-asset', 'Globe visual', 'figma://image/globe-visual')], []),
+    section('testimonial', 'Testimonial', 'testimonial', ['Top startups love Simple', 'Simple has simplified my life in more ways than one.'], [], []),
+    section('cta', 'CTA panel', 'cta', ['Create your next project with Simple'], [], [button('Start Free Trial', 'primary')]),
+    section('footer', 'Footer', 'footer', ['Product', 'Company', 'Resources', 'Social'], [], []),
+  ],
+} as const;
+
+const designIrWithProviderExportedAssets = designIrWithProviderExportedAssetsFrom(
+  '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/product-preview.png'
+);
+
+const designIrWithRootNodeExport = {
+  ...multiSectionDesignIr,
+  sections: [
+    section('header', 'Header / Navigation', 'header', ['Login', 'Register'], [], [button('Login', 'secondary'), button('Register', 'primary')]),
+    section('hero', 'Hero', 'hero', ['The website builder you’re looking for', 'Simple is a modern website builder powered by AI.'], [], [button('Start Free Trial', 'primary'), button('Learn More', 'secondary')]),
+    section('product-preview', 'Terminal product preview', 'product-preview', [], [nodeExportAsset('full-page-node-export', 'Full page render', '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-frame.png', '201:2')], []),
+    ...multiSectionDesignIr.sections.slice(3),
+  ],
+} as const;
+
+const designIrWithFullSectionVisualRegionExport = {
+  ...multiSectionDesignIr,
+  sourceArtifact: {
+    ...multiSectionDesignIr.sourceArtifact,
+    nodeTreePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-node-tree.json',
+    baselineImagePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-frame.png',
+  },
+  sections: [
+    {
+      ...section('hero', 'Hero', 'hero', ['The website builder you’re looking for'], [
+        {
+          ...nodeExportAsset('hero-full-section-node-export', 'Full hero visual region', '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/hero.png', 'hero'),
+          sourceRef: 'figma://node/hero',
+          renderRole: 'visual-region',
+          coveredNodeIds: ['hero', 'hero-text-1'],
+        },
+      ], [button('Start Free Trial', 'primary')]),
+      sourceNode: {
+        id: 'hero',
+        name: 'Hero',
+        type: 'FRAME',
+        bounds: { x: 0, y: 0, width: 720, height: 600 },
+      },
+    },
+    ...multiSectionDesignIr.sections.slice(2),
+  ],
+} as const;
+
+const designIrWithEmptyFullSectionVisualRegionExport = {
+  ...multiSectionDesignIr,
+  sourceArtifact: {
+    ...multiSectionDesignIr.sourceArtifact,
+    nodeTreePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-node-tree.json',
+    baselineImagePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-frame.png',
+  },
+  sections: [
+    section('product-preview', 'Terminal product preview', 'product-preview', [], [
+      {
+        ...nodeExportAsset('product-preview-node-export', 'Terminal product preview', '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/product-preview.png', 'product-preview'),
+        sourceRef: 'figma://node/product-preview',
+        renderRole: 'visual-region',
+        coveredNodeIds: ['product-preview'],
+      },
+    ], []),
+    ...multiSectionDesignIr.sections.slice(3),
+  ],
+} as const;
+
+const designIrWithHybridProviderAssets = {
+  ...multiSectionDesignIr,
+  sourceArtifact: {
+    ...multiSectionDesignIr.sourceArtifact,
+    nodeTreePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-node-tree.json',
+    baselineImagePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-frame.png',
+  },
+  sections: [
+    {
+      ...section(
+        'hero',
+        'Hero',
+        'hero',
+        ['The website builder you’re looking for'],
+        [
+          {
+            ...asset('terminal-image-asset', 'Terminal image', 'figma://image/terminal-image'),
+            nodeId: 'terminal-image',
+          },
+          {
+            ...nodeExportAsset('hero-node-export', 'Full hero render', '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/hero.png', 'hero'),
+            sourceRef: 'figma://node/hero',
+            renderRole: 'semantic-section-export',
+            coveredNodeIds: ['hero', 'hero-title', 'illustration', 'terminal-command', 'terminal-image'],
+          },
+          {
+            ...nodeExportAsset('illustration-node-export', 'Hero illustration', '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/illustration.png', 'illustration'),
+            sourceRef: 'figma://node/illustration',
+            renderRole: 'visual-region',
+            coveredNodeIds: ['illustration', 'terminal-command', 'terminal-image'],
+          },
+        ],
+        [button('Start Free Trial', 'primary')]
+      ),
+      text: [
+        {
+          id: 'hero-title',
+          text: 'The website builder you’re looking for',
+          role: 'heading',
+          tokenRefs: [],
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithCoveredDecorativeText = {
+  ...designIrWithHybridProviderAssets,
+  sections: [
+    {
+      ...designIrWithHybridProviderAssets.sections[0],
+      text: [
+        {
+          id: 'hero-title',
+          text: 'The website builder you’re looking for',
+          role: 'heading',
+          tokenRefs: [],
+        },
+        {
+          id: 'hero-body',
+          text: 'Simple is a modern website builder powered by AI.',
+          role: 'body',
+          tokenRefs: [],
+        },
+        {
+          id: 'terminal-command',
+          text: 'npm login --registry=https://npm.pkg.github.com',
+          role: 'caption',
+          tokenRefs: [],
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithBoundsAwareProviderAssets = {
+  ...designIrWithHybridProviderAssets,
+  sections: [
+    {
+      ...designIrWithHybridProviderAssets.sections[0],
+      sourceNode: {
+        id: 'hero',
+        name: 'Hero',
+        type: 'FRAME',
+        bounds: { x: 0, y: 0, width: 720, height: 600 },
+      },
+      assets: designIrWithHybridProviderAssets.sections[0].assets.map((assetValue) => assetValue.nodeId === 'illustration'
+        ? {
+            ...assetValue,
+            sourceBounds: { x: 100, y: 220, width: 520, height: 260 },
+          }
+        : assetValue),
+    },
+  ],
+} as const;
+
+const designIrWithFailedProviderExportDiagnostic = {
+  ...multiSectionDesignIr,
+  sections: [
+    {
+      ...section('cta', 'CTA panel', 'cta', ['Create your next project with Simple'], [
+        {
+          ...nodeExportAsset('failed-shapes-node-export', 'Failed CTA shapes', '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/failed-shapes.png', 'cta-shapes'),
+          status: 'failed',
+          fallbackReason: 'fetch failed',
+          renderRole: 'visual-region',
+        },
+      ], [button('Start Free Trial', 'primary')]),
+      layout: {
+        ...section('cta', 'CTA panel', 'cta', [], [], []).layout,
+        ambiguities: ['Figma node asset export failed for cta-shapes: fetch failed'],
+      },
+    },
+  ],
+} as const;
+
+const designIrWithPositionedSemanticElements = {
+  ...multiSectionDesignIr,
+  sections: [
+    {
+      ...section('hero', 'Hero', 'hero', [], [], [
+        {
+          ...button('Start Free Trial', 'primary'),
+          sourceBounds: { x: 220, y: 260, width: 140, height: 44 },
+        },
+      ]),
+      sourceNode: {
+        id: 'hero',
+        name: 'Hero',
+        type: 'FRAME',
+        bounds: { x: 0, y: 0, width: 640, height: 500 },
+      },
+      text: [
+        {
+          id: 'hero-title',
+          text: 'The website builder you’re looking for',
+          role: 'heading',
+          tokenRefs: [],
+          sourceBounds: { x: 40, y: 30, width: 480, height: 120 },
+          typography: { fontFamily: 'Inter Display', fontSize: 64, lineHeight: 64, fontWeight: 700, letterSpacing: -0.5, textAlign: 'center' },
+        },
+        {
+          id: 'hero-body',
+          text: 'Simple is powered by AI.',
+          role: 'body',
+          tokenRefs: [],
+          sourceBounds: { x: 72, y: 170, width: 420, height: 56 },
+          typography: { fontSize: 20, lineHeight: 28, fontWeight: 400, textAlign: 'left' },
+        },
+        {
+          id: 'hero-cta-label',
+          text: 'Start Free Trial',
+          role: 'label',
+          tokenRefs: [],
+          sourceBounds: { x: 220, y: 260, width: 140, height: 44 },
+          typography: { fontSize: 14, lineHeight: 22, fontWeight: 600 },
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithPageCoordinateSections = {
+  ...multiSectionDesignIr,
+  page: {
+    id: 'landing-page',
+    name: 'Cruip Simple Light',
+    width: 1440,
+    height: 1600,
+  },
+  sections: [
+    {
+      ...section('header', 'Header', 'header', [], [], [button('Register', 'primary')]),
+      sourceNode: {
+        id: 'header',
+        name: 'Header',
+        type: 'FRAME',
+        bounds: { x: 168, y: 20, width: 1104, height: 56 },
+      },
+    },
+    {
+      ...section('hero', 'Hero', 'hero', [], [
+        {
+          ...nodeExportAsset('terminal-node-export', 'Terminal preview', '/workspace/artifacts/experiment-01-cruip-simple-light/source/assets/terminal.png', 'terminal'),
+          renderRole: 'visual-region',
+          sourceBounds: { x: 12, y: 659, width: 1024, height: 512 },
+        },
+      ], []),
+      sourceNode: {
+        id: 'hero',
+        name: 'Hero',
+        type: 'FRAME',
+        bounds: { x: 196, y: -136, width: 1313, height: 1171 },
+      },
+      text: [
+        {
+          id: 'hero-title',
+          text: 'The website builder you’re looking for',
+          role: 'heading',
+          tokenRefs: [],
+          sourceBounds: { x: 12, y: 351, width: 1024, height: 128 },
+          typography: { fontSize: 64, lineHeight: 64, fontWeight: 700 },
+        },
+      ],
+    },
+    {
+      ...section('feature', 'Feature', 'feature-section', ['Simple helps your teams work more efficiently together'], [], []),
+      sourceNode: {
+        id: 'feature',
+        name: 'Feature',
+        type: 'FRAME',
+        bounds: { x: 0, y: 1501, width: 1440, height: 99 },
+      },
+    },
+  ],
+} as const;
+
+const designIrWithGradientText = {
+  ...multiSectionDesignIr,
+  page: {
+    id: 'landing-page',
+    name: 'Cruip Simple Light',
+    width: 1440,
+    height: 440,
+  },
+  sections: [
+    {
+      ...section('footer', 'Footer', 'footer', [], [], []),
+      sourceNode: {
+        id: 'footer',
+        name: 'Footer',
+        type: 'FRAME',
+        bounds: { x: 0, y: 0, width: 1440, height: 440 },
+      },
+      text: [
+        {
+          id: 'footer-wordmark',
+          text: 'Simple',
+          role: 'heading',
+          tokenRefs: [],
+          sourceBounds: { x: 162, y: 198, width: 1117, height: 348 },
+          typography: { fontSize: 348, lineHeight: 348, fontWeight: 700 },
+          visualStyle: {
+            linearGradient: {
+              direction: 'vertical',
+              stops: [
+                { color: '#e5e7eb', opacity: 1, position: 0 },
+                { color: '#f3f4f6', opacity: 0.31, position: 0.965 },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithExplicitLineBreakText = {
+  ...designIrWithPositionedSemanticElements,
+  sections: [
+    {
+      ...designIrWithPositionedSemanticElements.sections[0],
+      text: [
+        {
+          ...designIrWithPositionedSemanticElements.sections[0].text[0],
+          text: 'The website builder you’re \nlooking for',
+        },
+        {
+          ...designIrWithPositionedSemanticElements.sections[0].text[1],
+          text: 'Simple is powered by AI \nfor startup teams.',
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithSourceFontAssets = {
+  ...designIrWithPositionedSemanticElements,
+  sourceArtifact: {
+    ...designIrWithPositionedSemanticElements.sourceArtifact,
+    fontAssets: [
+      {
+        family: 'Inter',
+        weight: 400,
+        style: 'normal',
+        format: 'woff2',
+        sourcePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/fonts/Inter-Regular.woff2',
+      },
+      {
+        family: 'Inter Display',
+        weight: 700,
+        style: 'normal',
+        format: 'woff2',
+        sourcePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/fonts/Inter-Bold.woff2',
+      },
+      {
+        family: 'Inter Tight',
+        weight: 700,
+        style: 'normal',
+        format: 'woff2',
+        sourcePath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/fonts/InterTight-Bold.woff2',
+      },
+    ],
+  },
+} as const;
+
+const designIrWithSourceStyledButtons = {
+  ...multiSectionDesignIr,
+  page: {
+    id: 'landing-page',
+    name: 'Cruip Simple Light',
+    width: 720,
+    height: 600,
+  },
+  sections: [
+    {
+      ...section('hero', 'Hero', 'hero', [], [], []),
+      sourceNode: {
+        id: 'hero',
+        name: 'Hero',
+        type: 'FRAME',
+        bounds: { x: 0, y: 0, width: 720, height: 600 },
+      },
+      buttons: [
+        {
+          id: 'primary-button',
+          label: 'Start Free Trial ->',
+          variant: 'primary',
+          sourceBounds: { x: 220, y: 300, width: 148, height: 44 },
+          visualStyle: {
+            color: '#eff6ff',
+            backgroundLinearGradient: {
+              direction: 'vertical',
+              stops: [
+                { color: '#3b82f6', opacity: 1, position: 0 },
+                { color: '#2563eb', opacity: 1, position: 1 },
+              ],
+            },
+            borderRadius: 8,
+          },
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithSourceVisualStyleSections = {
+  ...multiSectionDesignIr,
+  page: {
+    id: 'landing-page',
+    name: 'Cruip Simple Light',
+    width: 1440,
+    height: 4083,
+  },
+  sections: [
+    {
+      ...section('cta', 'Bottom CTA', 'cta', [], [], [button('Start Free Trial', 'primary')]),
+      sourceNode: {
+        id: 'cta',
+        name: 'Bottom CTA',
+        type: 'FRAME',
+        bounds: { x: 150, y: 3295, width: 1140, height: 300 },
+        visualStyle: {
+          backgroundColor: '#111827',
+          borderRadius: 16,
+          boxShadows: [
+            {
+              color: '#030712',
+              opacity: 0.12,
+              offsetX: 0,
+              offsetY: 20,
+              blurRadius: 25,
+              spreadRadius: -5,
+            },
+          ],
+        },
+      },
+      text: [
+        {
+          id: 'cta-heading',
+          text: 'Create your next project with Simple',
+          role: 'heading',
+          tokenRefs: [],
+          sourceBounds: { x: 276, y: 80, width: 589, height: 48 },
+          typography: { fontSize: 36, lineHeight: 48, fontWeight: 700 },
+          visualStyle: { color: '#e5e7eb' },
+        },
+      ],
+    },
+    {
+      ...section('footer', 'Footer', 'footer', ['Product'], [], []),
+      sourceNode: {
+        id: 'footer',
+        name: 'Footer',
+        type: 'FRAME',
+        bounds: { x: 0, y: 3643, width: 1440, height: 440 },
+      },
+    },
+  ],
+} as const;
+
+const designIrWithBoundedBackgroundLayer = {
+  ...multiSectionDesignIr,
+  page: {
+    id: 'landing-page',
+    name: 'Cruip Simple Light',
+    width: 1440,
+    height: 4083,
+  },
+  sections: [
+    {
+      ...section('feature', 'Feature', 'feature-section', [], [], []),
+      sourceNode: {
+        id: 'feature',
+        name: 'Feature',
+        type: 'FRAME',
+        bounds: { x: 0, y: 1501, width: 1440, height: 1505 },
+        visualStyle: {
+          backgroundLayers: [
+            {
+              id: 'feature-bg',
+              backgroundColor: '#111827',
+              bounds: { x: 0, y: 0, width: 1440, height: 1305 },
+            },
+          ],
+        },
+      },
+      text: [
+        {
+          id: 'feature-heading',
+          text: 'Simple helps your teams work more efficiently together',
+          role: 'heading',
+          tokenRefs: [],
+          sourceBounds: { x: 336, y: 82, width: 768, height: 92 },
+          typography: { fontSize: 36, lineHeight: 46, fontWeight: 700 },
+          visualStyle: { color: '#e5e7eb' },
+        },
+      ],
+    },
+    {
+      ...section('testimonial', 'Testimonial', 'testimonial', ['Top startups love Simple'], [], []),
+      sourceNode: {
+        id: 'testimonial',
+        name: 'Testimonial',
+        type: 'FRAME',
+        bounds: { x: -25, y: 2806, width: 1489.856, height: 687 },
+      },
+    },
+  ],
+} as const;
+
+const designIrWithGradientBackgroundLayer = {
+  ...multiSectionDesignIr,
+  sections: [
+    {
+      ...section('testimonial', 'Testimonial', 'testimonial', ['Top startups love Simple'], [], []),
+      sourceNode: {
+        id: 'testimonial',
+        name: 'Testimonial',
+        type: 'FRAME',
+        bounds: { x: -25, y: 2806, width: 1489.856, height: 687 },
+        visualStyle: {
+          backgroundLayers: [
+            {
+              id: 'testimonial-bg',
+              backgroundLinearGradient: {
+                direction: 'vertical',
+                stops: [
+                  { color: '#f3f4f6', opacity: 1, position: 0 },
+                  { color: '#f3f4f6', opacity: 0, position: 1 },
+                ],
+              },
+              bounds: { x: 25, y: 0, width: 1440, height: 639 },
+            },
+            {
+              id: 'testimonial-glow',
+              backgroundLinearGradient: {
+                direction: 'vertical',
+                stops: [
+                  { color: '#3b82f6', opacity: 0.24, position: 0 },
+                  { color: '#3b82f6', opacity: 0.24, position: 1 },
+                ],
+              },
+              borderRadius: 9999,
+              filterBlur: 320,
+              bounds: { x: 697, y: 294, width: 360, height: 360 },
+            },
+          ],
+        },
+      },
+    },
+  ],
+} as const;
+
+function designIrWithProviderExportedAssetsFrom(sourcePath: string, sourceRoot = path.dirname(path.dirname(sourcePath))) {
+  return {
+    ...multiSectionDesignIr,
+    sourceArtifact: {
+      ...multiSectionDesignIr.sourceArtifact,
+      nodeTreePath: path.join(sourceRoot, 'figma-node-tree.json'),
+      baselineImagePath: path.join(sourceRoot, 'figma-frame.png'),
+    },
+    sections: [
+      section('header', 'Header / Navigation', 'header', ['Login', 'Register'], [], [button('Login', 'secondary'), button('Register', 'primary')]),
+      section('hero', 'Hero', 'hero', ['The website builder you’re looking for', 'Simple is a modern website builder powered by AI.'], [], [button('Start Free Trial', 'primary'), button('Learn More', 'secondary')]),
+      section('product-preview', 'Terminal product preview', 'product-preview', [], [nodeExportAsset('product-preview-node-export', 'Terminal product preview', sourcePath, 'product-preview')], []),
+      ...multiSectionDesignIr.sections.slice(3),
+    ],
+  } as const;
+}
+
+function section(id: string, name: string, kind: string, text: string[], assets: ReturnType<typeof asset>[], buttons: ReturnType<typeof button>[]) {
+  return {
+    id,
+    name,
+    kind,
+    layout: {
+      intent: kind === 'feature-section' ? 'feature-grid' : kind === 'footer' ? 'footer-columns' : kind === 'header' ? 'navigation-row' : 'centered-stack',
+      direction: kind === 'feature-section' ? 'grid' : kind === 'header' || kind === 'footer' ? 'horizontal' : 'vertical',
+      alignment: kind === 'header' ? 'space-between' : 'center',
+      gap: 24,
+      ambiguities: [],
+    },
+    spacing: {
+      paddingTop: 64,
+      paddingRight: 24,
+      paddingBottom: 64,
+      paddingLeft: 24,
+    },
+    text: text.map((textValue, index) => ({
+      id: `${id}-text-${index + 1}`,
+      text: textValue,
+      role: index === 0 ? 'heading' : 'body',
+      tokenRefs: [],
+    })),
+    images: assets.map((assetValue) => ({
+      id: assetValue.id,
+      alt: assetValue.name,
+      sourceRef: assetValue.sourceRef,
+    })),
+    buttons,
+    assets,
+  };
+}
+
+function asset(id: string, name: string, sourceRef: string) {
+  return {
+    id,
+    name,
+    kind: 'image',
+    sourceRef,
+  };
+}
+
+function nodeExportAsset(id: string, name: string, sourceRef: string, nodeId: string) {
+  return {
+    id,
+    name,
+    kind: 'node-export',
+    sourceRef,
+    nodeId,
+    path: sourceRef,
+    format: 'png',
+    status: 'available',
+    evidence: 'provider-backed',
+    sha256: 'd'.repeat(64),
+  };
+}
+
+function button(label: string, variant: string) {
+  return {
+    id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    label,
+    variant,
+  };
+}

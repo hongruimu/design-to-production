@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "metadata": {
+    "name": "design-to-production-agent-workflow",
+    "description": "Agent delivery workspace for turning a design source into generated code, verified runtime output, deployment handoff, and an accessible website.",
+    "status": "generated"
+  },
+  "workflow": {
+    "scope": "Design To Production workspace generated from the design-to-production blueprint.",
+    "sourceOfTruth": [
+      {
+        "label": "Agent Registry",
+        "path": "agent-workflow/agents.json"
+      },
+      {
+        "label": "Quality Gates",
+        "path": "agent-workflow/policies.json"
+      },
+      {
+        "label": "Phase Wrappers",
+        "path": "agent-workflow/phase-wrappers.json"
+      },
+      {
+        "label": "OpenSpec Specs",
+        "path": "openspec/specs/"
+      },
+      {
+        "label": "GSD State",
+        "path": ".planning/"
+      },
+      {
+        "label": "Workflow Capabilities",
+        "path": "agent-workflow/capabilities.json"
+      }
+    ],
+    "runtimeRules": [
+      "Confirm the selected project boundary before editing implementation files.",
+      "Keep changes inside the selected project write scope unless a cross-project task is explicitly split.",
+      "Do not edit protected scopes directly from another project task.",
+      "Record verification evidence before claiming completion."
+    ]
+  },
+  "defaults": {
+    "deviationPolicy": "Changes that diverge from specs or plans must be recorded before continuing implementation.",
+    "contextFile": "docs/current/CONTEXT.md",
+    "tddPolicy": "Use test-first development when the task or risk profile calls for it.",
+    "responseContract": "Project-specific response contracts must be documented in specs."
+  },
+  "projects": {
+    "source-adapters": {
+      "id": "source-adapters",
+      "displayName": "Source Adapters",
+      "agentName": "source-adapters-agent",
+      "root": "packages/source-adapters",
+      "purpose": "Ingest design sources such as Figma frames, screenshots, SVG, HTML, or future design tools into traceable source artifacts",
+      "stack": "typescript-package",
+      "writeScope": [
+        "packages/source-adapters/**"
+      ],
+      "protectedScope": [
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/source-adapters.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Treat Figma as the first source adapter, not the whole product boundary.",
+        "Persist raw source artifacts for traceability before deriving Design IR.",
+        "Source artifacts used by the delivery workflow must be reproducible from provider APIs when credentials are available; manual artifacts are fallback evidence and must be marked as such."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/source-adapters-agent.md"
+    },
+    "design-understanding": {
+      "id": "design-understanding",
+      "displayName": "Design Understanding",
+      "agentName": "design-understanding-agent",
+      "root": "packages/design-understanding",
+      "purpose": "Normalize design source artifacts into Design IR, layout intent, component hints, and design token candidates",
+      "stack": "typescript-package",
+      "writeScope": [
+        "packages/design-understanding/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/design-ir.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Keep Design IR independent from Next.js, Vercel, and any single source adapter.",
+        "Record ambiguous layout intent instead of silently forcing absolute positioning."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/design-understanding-agent.md"
+    },
+    "project-generator": {
+      "id": "project-generator",
+      "displayName": "Project Generator",
+      "agentName": "project-generator-agent",
+      "root": "packages/project-generator",
+      "purpose": "Generate runnable web projects such as Next.js or static HTML from Design IR and delivery constraints",
+      "stack": "typescript-package-nextjs-output",
+      "writeScope": [
+        "packages/project-generator/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/project-generator.md",
+        "docs/architecture/design-ir.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Generate maintainable project structure, not only pixel-positioned HTML.",
+        "Keep framework-specific output behind generator adapters.",
+        "Expose a stable stage entrypoint that delivery-runner can invoke to regenerate generated projects from Design IR without hand-written page edits."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/project-generator-agent.md"
+    },
+    "agent-environment": {
+      "id": "agent-environment",
+      "displayName": "Agent Environment",
+      "agentName": "agent-environment-agent",
+      "root": "packages/agent-environment",
+      "purpose": "Provide the build/run environment for generated projects, including dependencies, environment variables, build runtime, browser runtime, and agent tools",
+      "stack": "typescript-package-docker-playwright",
+      "writeScope": [
+        "packages/agent-environment/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/agent-environment.md",
+        "docs/architecture/delivery-pipeline.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Use Docker as the first isolation boundary before designing a hosted agent platform.",
+        "Make install, build, run, and browser availability explicit in environment reports."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/agent-environment-agent.md"
+    },
+    "verification-loop": {
+      "id": "verification-loop",
+      "displayName": "Verification Loop",
+      "agentName": "verification-loop-agent",
+      "root": "packages/verification-loop",
+      "purpose": "Run browser checks, Playwright screenshots, visual comparison, and verification reports for generated websites",
+      "stack": "typescript-package-playwright",
+      "writeScope": [
+        "packages/verification-loop/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/verification-loop.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Treat build success, browser rendering, screenshot capture, and visual diff as separate evidence.",
+        "Do not mark delivery complete without fresh browser verification evidence."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/verification-loop-agent.md"
+    },
+    "deployment-adapters": {
+      "id": "deployment-adapters",
+      "displayName": "Deployment Adapters",
+      "agentName": "deployment-adapters-agent",
+      "root": "packages/deployment-adapters",
+      "purpose": "Expose deployment tool contracts for Vercel, Cloudflare, AWS, or self-hosted preview targets without binding agents to one provider",
+      "stack": "typescript-package-deployment-adapters",
+      "writeScope": [
+        "packages/deployment-adapters/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/deployment-adapters.md",
+        "docs/architecture/delivery-pipeline.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Do not build a hosting platform; use existing providers through replaceable adapters.",
+        "Expose deploy, getDeploymentUrl, rollback, and inspect as provider-neutral operations."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/deployment-adapters-agent.md"
+    },
+    "delivery-runner": {
+      "id": "delivery-runner",
+      "displayName": "Delivery Runner",
+      "agentName": "delivery-runner-agent",
+      "root": "packages/delivery-runner",
+      "purpose": "Orchestrate source ingest, design understanding, project generation, agent environment execution, verification, deployment, and accessible website reporting",
+      "stack": "typescript-package-cli",
+      "writeScope": [
+        "packages/delivery-runner/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**"
+      ],
+      "readBefore": [
+        "docs/architecture/delivery-pipeline.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Preserve step artifacts so failed deliveries can be debugged and retried.",
+        "The delivery endpoint is an accessible website plus a verification report, not merely generated code.",
+        "Expose a project-local workflow entrypoint that runs source ingest or reuse, Design IR generation, project generation, environment build/run, screenshot capture, visual diff, deploy dry-run, and delivery report.",
+        "Do not mark final delivery complete with report-only helpers; the delivery-runner entrypoint is the end-to-end acceptance surface."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ],
+      "runtimeAgentFile": ".claude/agents/delivery-runner-agent.md"
+    }
+  }
+}

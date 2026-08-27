@@ -1,0 +1,110 @@
+{
+  "name": "Cruip Simple Light",
+  "version": "generation-quality-fixture-v1",
+  "nodes": {
+    "201:2": {
+      "document": {
+        "id": "201:2",
+        "name": "Cruip Simple Light",
+        "type": "FRAME",
+        "absoluteBoundingBox": { "x": 0, "y": 0, "width": 720, "height": 2042 },
+        "fills": [{ "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }],
+        "children": [
+          {
+            "id": "header",
+            "name": "Header / Navigation",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 84, "y": 12, "width": 552, "height": 28 },
+            "cornerRadius": 12,
+            "children": [
+              { "id": "logo", "name": "Logo mark", "type": "VECTOR", "fills": [{ "type": "IMAGE", "imageRef": "logo-mark" }] },
+              { "id": "login", "name": "Login", "type": "TEXT", "characters": "Login", "style": { "fontFamily": "Inter", "fontSize": 12, "fontWeight": 500 } },
+              { "id": "register", "name": "Register", "type": "TEXT", "characters": "Register", "style": { "fontFamily": "Inter", "fontSize": 12, "fontWeight": 600 } }
+            ]
+          },
+          {
+            "id": "hero",
+            "name": "Hero",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 88, "y": 80, "width": 544, "height": 420 },
+            "children": [
+              { "id": "hero-title", "name": "Hero headline", "type": "TEXT", "characters": "The website builder you’re looking for", "style": { "fontFamily": "Inter", "fontSize": 42, "fontWeight": 700 } },
+              { "id": "hero-body", "name": "Hero body", "type": "TEXT", "characters": "Simple is a modern website builder powered by AI that changes how companies create user interfaces together.", "style": { "fontFamily": "Inter", "fontSize": 14, "fontWeight": 400 } },
+              { "id": "hero-primary", "name": "Start Free Trial", "type": "TEXT", "characters": "Start Free Trial" },
+              { "id": "hero-secondary", "name": "Learn More", "type": "TEXT", "characters": "Learn More" }
+            ]
+          },
+          {
+            "id": "product-preview",
+            "name": "Terminal product preview",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 168, "y": 282, "width": 384, "height": 217 },
+            "effects": [{ "type": "DROP_SHADOW", "visible": true, "radius": 24 }],
+            "fills": [{ "type": "IMAGE", "imageRef": "terminal-preview" }]
+          },
+          {
+            "id": "integration-graphic",
+            "name": "Integration logo network",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 200, "y": 560, "width": 320, "height": 140 },
+            "fills": [{ "type": "IMAGE", "imageRef": "integration-network" }]
+          },
+          {
+            "id": "dark-features",
+            "name": "Dark feature section",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 0, "y": 752, "width": 720, "height": 650 },
+            "fills": [{ "type": "SOLID", "color": { "r": 0.04, "g": 0.07, "b": 0.12, "a": 1 } }],
+            "children": [
+              { "id": "feature-title", "name": "Feature heading", "type": "TEXT", "characters": "Simple helps your teams work more efficiently together" },
+              { "id": "feature-analytics", "name": "Instant Analytics", "type": "TEXT", "characters": "Instant Analytics" },
+              { "id": "feature-metadata", "name": "Metadata", "type": "TEXT", "characters": "Metadata" },
+              { "id": "feature-seo", "name": "SEO & Performance", "type": "TEXT", "characters": "SEO & Performance" },
+              { "id": "globe", "name": "Globe visual", "type": "RECTANGLE", "fills": [{ "type": "IMAGE", "imageRef": "globe-visual" }] }
+            ]
+          },
+          {
+            "id": "testimonial",
+            "name": "Testimonial",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 120, "y": 1420, "width": 480, "height": 210 },
+            "children": [
+              { "id": "testimonial-title", "name": "Testimonial heading", "type": "TEXT", "characters": "Top startups love Simple" },
+              { "id": "testimonial-quote", "name": "Quote", "type": "TEXT", "characters": "Simple has simplified my life in more ways than one." },
+              { "id": "avatar", "name": "Mary avatar", "type": "ELLIPSE", "fills": [{ "type": "IMAGE", "imageRef": "mary-avatar" }] }
+            ]
+          },
+          {
+            "id": "cta",
+            "name": "CTA panel",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 76, "y": 1660, "width": 568, "height": 150 },
+            "cornerRadius": 8,
+            "children": [
+              { "id": "cta-title", "name": "CTA heading", "type": "TEXT", "characters": "Create your next project with Simple" },
+              { "id": "cta-button", "name": "Start Free Trial", "type": "TEXT", "characters": "Start Free Trial" }
+            ]
+          },
+          {
+            "id": "footer",
+            "name": "Footer",
+            "type": "FRAME",
+            "absoluteBoundingBox": { "x": 80, "y": 1830, "width": 560, "height": 160 },
+            "children": [
+              { "id": "footer-product", "name": "Product", "type": "TEXT", "characters": "Product" },
+              { "id": "footer-company", "name": "Company", "type": "TEXT", "characters": "Company" },
+              { "id": "footer-resources", "name": "Resources", "type": "TEXT", "characters": "Resources" },
+              { "id": "footer-social", "name": "Social", "type": "TEXT", "characters": "Social" }
+            ]
+          },
+          {
+            "id": "decorative-overlap",
+            "name": "Decorative overlapping glow cluster",
+            "type": "GROUP",
+            "absoluteBoundingBox": { "x": 160, "y": 500, "width": 400, "height": 500 }
+          }
+        ]
+      }
+    }
+  }
+}

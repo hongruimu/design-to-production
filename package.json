@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@hongruimu/agent-fabric-requirements": "^0.2.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "devDependencies": {
+    "@hongruimu/agent-fabric": "file:../agent-fabric"
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "agent-fabric.requirement-candidate/v1",
+  "id": "REQ-CAND-EXPERIMENT-01-CRUIP-SIMPLE-LIGHT",
+  "sourceId": "experiment-01-cruip-simple-light",
+  "title": "Experiment 01: Cruip Simple Light Design To Production",
+  "statement": "Validate the first agent delivery loop for turning a real design source into a generated, verifiable, and eventually deployable website.",
+  "status": "approved",
+  "acceptanceCriteria": [
+    {
+      "id": "AC-001",
+      "statement": "The source artifact is preserved with stable metadata and traceable file paths."
+    },
+    {
+      "id": "AC-002",
+      "statement": "The Design IR v0 includes page, section, text, image, button, layout, spacing, and token fields."
+    },
+    {
+      "id": "AC-003",
+      "statement": "A generated Next.js project can run npm run build successfully."
+    },
+    {
+      "id": "AC-004",
+      "statement": "Playwright can render the generated page and capture a screenshot."
+    },
+    {
+      "id": "AC-005",
+      "statement": "The verification report records screenshot paths, known visual differences, and manual follow-up items."
+    },
+    {
+      "id": "AC-006",
+      "statement": "The deploy dry-run manifest records provider, mode, artifact path, build command, and expected URL fields."
+    },
+    {
+      "id": "AC-007",
+      "statement": "The delivery report links source artifact, Design IR, generated project path, build evidence, browser evidence, and deployment handoff."
+    },
+    {
+      "id": "AC-008",
+      "statement": "The workflow does not require building a custom hosting platform."
+    }
+  ],
+  "openQuestions": [],
+  "sourceReferences": [
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Experiment 01: Cruip Simple Light Design To Production",
+      "locator": "line=1"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Goal",
+      "locator": "line=5"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Goal",
+      "locator": "line=7"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=11"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=13"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=14"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=15"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=16"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=17"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=18"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Scope",
+      "locator": "line=19"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=23"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=25"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=26"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=27"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=28"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=29"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=30"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=31"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=32"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Phase 1 Scope",
+      "locator": "line=33"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=37"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=38"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=39"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=40"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=41"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=42"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=43"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Acceptance Criteria",
+      "locator": "line=44"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=48"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=49"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=50"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=51"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=52"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=53"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Non-Goals",
+      "locator": "line=54"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=58"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=59"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=60"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=61"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=62"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=63"
+    },
+    {
+      "sourceId": "experiment-01-cruip-simple-light",
+      "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+      "heading": "Related Projects",
+      "locator": "line=64"
+    }
+  ],
+  "relatedProjects": [
+    {
+      "id": "source-adapters",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    },
+    {
+      "id": "design-understanding",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    },
+    {
+      "id": "project-generator",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    },
+    {
+      "id": "agent-environment",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    },
+    {
+      "id": "verification-loop",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    },
+    {
+      "id": "deployment-adapters",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    },
+    {
+      "id": "delivery-runner",
+      "reason": "Provided by extraction options.",
+      "confidence": 1
+    }
+  ],
+  "traceLinks": [
+    {
+      "type": "source",
+      "target": "experiment-01-cruip-simple-light"
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "approved",
+      "reviewer": "product-owner",
+      "reviewedAt": "2026-08-19T09:55:48.099Z",
+      "candidateHash": "sha256:2fb53a6b1a074d8384f84d5af2e9ee6f863dd11137923cbf1b1e7e69e16628f2",
+      "sourceHashes": []
+    }
+  ],
+  "automation": {
+    "confidence": 0.85,
+    "reviewRequired": false,
+    "reviewReasons": [],
+    "generatedBy": {
+      "adapter": "@hongruimu/agent-fabric-adapters",
+      "mode": "json-import",
+      "upstream": {
+        "tool": "agent-fabric-requirements",
+        "version": "0.1.0",
+        "mode": "normalized-document-extract"
+      }
+    }
+  }
+}

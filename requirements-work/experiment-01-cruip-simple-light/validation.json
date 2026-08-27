@@ -1,0 +1,15 @@
+{
+  "kind": "candidate-validation",
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "summary": {
+    "candidates": 1,
+    "withAcceptanceCriteria": 1,
+    "withOpenQuestions": 0,
+    "withSourceReferences": 1,
+    "withRelatedProjects": 1,
+    "reviewRequired": 1,
+    "lowConfidence": 0
+  }
+}

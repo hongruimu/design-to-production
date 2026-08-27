@@ -1,0 +1,655 @@
+{
+  "schemaVersion": "agent-fabric.normalized-document/v1",
+  "source": {
+    "id": "experiment-01-cruip-simple-light",
+    "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+    "mediaType": "text/markdown",
+    "parser": {
+      "name": "agent-fabric-requirements",
+      "version": "0.1.0",
+      "mode": "deterministic-normalize"
+    }
+  },
+  "elements": [
+    {
+      "id": "el-001",
+      "type": "Title",
+      "text": "Experiment 01: Cruip Simple Light Design To Production",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=1"
+      }
+    },
+    {
+      "id": "el-002",
+      "type": "NarrativeText",
+      "text": "Validate the first agent delivery loop for turning a real design source into a generated, verifiable, and eventually deployable website.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=5"
+      },
+      "metadata": {
+        "headingPath": [
+          "Goal"
+        ]
+      }
+    },
+    {
+      "id": "el-003",
+      "type": "NarrativeText",
+      "text": "The experiment starts with Cruip Simple Light as the reference landing page design. Figma is the first design source adapter, but the system must stay source-agnostic enough to support future screenshot, SVG, HTML, or other design inputs.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=7"
+      },
+      "metadata": {
+        "headingPath": [
+          "Goal"
+        ]
+      }
+    },
+    {
+      "id": "el-004",
+      "type": "NarrativeText",
+      "text": "Build the first workflow handoff for:",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=11"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-005",
+      "type": "ListItem",
+      "text": "ingesting a design source artifact,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=13"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-006",
+      "type": "ListItem",
+      "text": "preserving raw source evidence,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=14"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-007",
+      "type": "ListItem",
+      "text": "producing an initial Design IR,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=15"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-008",
+      "type": "ListItem",
+      "text": "generating a Next.js landing page project,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=16"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-009",
+      "type": "ListItem",
+      "text": "running build/browser verification,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=17"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-010",
+      "type": "ListItem",
+      "text": "preparing deployment adapter handoff metadata,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=18"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-011",
+      "type": "ListItem",
+      "text": "producing a delivery report.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=19"
+      },
+      "metadata": {
+        "headingPath": [
+          "Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-012",
+      "type": "NarrativeText",
+      "text": "Phase 1 is local delivery only:",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=23"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-013",
+      "type": "ListItem",
+      "text": "read or import a Figma frame artifact,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=25"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-014",
+      "type": "ListItem",
+      "text": "save node tree JSON,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=26"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-015",
+      "type": "ListItem",
+      "text": "save rendered design screenshot,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=27"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-016",
+      "type": "ListItem",
+      "text": "generate design-ir.json,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=28"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-017",
+      "type": "ListItem",
+      "text": "generate a minimal Next.js project,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=29"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-018",
+      "type": "ListItem",
+      "text": "run install/build locally or in Docker,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=30"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-019",
+      "type": "ListItem",
+      "text": "capture a Playwright screenshot,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=31"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-020",
+      "type": "ListItem",
+      "text": "produce a visual verification report,",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=32"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-021",
+      "type": "ListItem",
+      "text": "produce a deploy dry-run manifest.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=33"
+      },
+      "metadata": {
+        "headingPath": [
+          "Phase 1 Scope"
+        ]
+      }
+    },
+    {
+      "id": "el-022",
+      "type": "ListItem",
+      "text": "The source artifact is preserved with stable metadata and traceable file paths.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=37"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-023",
+      "type": "ListItem",
+      "text": "The Design IR v0 includes page, section, text, image, button, layout, spacing, and token fields.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=38"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-024",
+      "type": "ListItem",
+      "text": "A generated Next.js project can run npm run build successfully.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=39"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-025",
+      "type": "ListItem",
+      "text": "Playwright can render the generated page and capture a screenshot.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=40"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-026",
+      "type": "ListItem",
+      "text": "The verification report records screenshot paths, known visual differences, and manual follow-up items.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=41"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-027",
+      "type": "ListItem",
+      "text": "The deploy dry-run manifest records provider, mode, artifact path, build command, and expected URL fields.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=42"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-028",
+      "type": "ListItem",
+      "text": "The delivery report links source artifact, Design IR, generated project path, build evidence, browser evidence, and deployment handoff.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=43"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-029",
+      "type": "ListItem",
+      "text": "The workflow does not require building a custom hosting platform.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=44"
+      },
+      "metadata": {
+        "headingPath": [
+          "Acceptance Criteria"
+        ]
+      }
+    },
+    {
+      "id": "el-030",
+      "type": "ListItem",
+      "text": "Do not build a Figma Plugin yet.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=48"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-031",
+      "type": "ListItem",
+      "text": "Do not build a SaaS dashboard.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=49"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-032",
+      "type": "ListItem",
+      "text": "Do not implement payment.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=50"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-033",
+      "type": "ListItem",
+      "text": "Do not build a custom deployment platform.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=51"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-034",
+      "type": "ListItem",
+      "text": "Do not manage DNS, SSL, CDN, or Kubernetes.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=52"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-035",
+      "type": "ListItem",
+      "text": "Do not implement automatic visual repair yet.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=53"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-036",
+      "type": "ListItem",
+      "text": "Do not require a real production deployment in Phase 1.",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=54"
+      },
+      "metadata": {
+        "headingPath": [
+          "Non-Goals"
+        ]
+      }
+    },
+    {
+      "id": "el-037",
+      "type": "ListItem",
+      "text": "source-adapters",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=58"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    },
+    {
+      "id": "el-038",
+      "type": "ListItem",
+      "text": "design-understanding",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=59"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    },
+    {
+      "id": "el-039",
+      "type": "ListItem",
+      "text": "project-generator",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=60"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    },
+    {
+      "id": "el-040",
+      "type": "ListItem",
+      "text": "agent-environment",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=61"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    },
+    {
+      "id": "el-041",
+      "type": "ListItem",
+      "text": "verification-loop",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=62"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    },
+    {
+      "id": "el-042",
+      "type": "ListItem",
+      "text": "deployment-adapters",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=63"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    },
+    {
+      "id": "el-043",
+      "type": "ListItem",
+      "text": "delivery-runner",
+      "sourceReference": {
+        "sourceId": "experiment-01-cruip-simple-light",
+        "path": "/Users/ligen120/code/acgn/design-to-production/requirements-work/experiment-01-cruip-simple-light/source/experiment-01-cruip-simple-light.md",
+        "locator": "line=64"
+      },
+      "metadata": {
+        "headingPath": [
+          "Related Projects"
+        ]
+      }
+    }
+  ]
+}

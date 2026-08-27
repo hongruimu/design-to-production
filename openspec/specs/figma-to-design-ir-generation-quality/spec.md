@@ -1,0 +1,217 @@
+# Spec: Figma To Design IR Generation Quality
+
+## Purpose
+
+Defines the first generation-quality milestone for converting Figma structure into richer Design IR and asset-backed generated pages that materially reduce visual mismatch while preserving maintainable output.
+
+## Requirements
+
+### Requirement: Multi-section Design IR generation
+The system SHALL derive a multi-section Design IR from Figma source structure when enough Figma node data is available.
+
+#### Scenario: Derive major landing page sections
+- **WHEN** Design IR is generated from an API-backed Experiment 01 Figma node tree containing the Cruip Simple Light page structure
+- **THEN** the Design IR includes logical representations for header, hero, product preview, integration graphic area, dark feature section, testimonial, CTA, and footer sections.
+
+#### Scenario: Preserve visible content
+- **WHEN** Figma nodes contain visible text, button labels, and footer link labels
+- **THEN** the Design IR preserves that content in section-specific nodes instead of replacing it with generic placeholder copy.
+
+#### Scenario: Record incomplete understanding
+- **WHEN** a Figma region cannot be confidently mapped to a semantic section, layout intent, or asset reference
+- **THEN** the Design IR records an ambiguity or follow-up note for that region instead of silently omitting it.
+
+### Requirement: Token and layout candidate preservation
+The system SHALL preserve token and layout candidates from Figma source data when they are available for generation.
+
+#### Scenario: Preserve visual token candidates
+- **WHEN** Figma nodes expose colors, typography, spacing, corner radii, or effects
+- **THEN** Design IR records token candidates or section-level style hints that downstream generation can consume.
+
+#### Scenario: Preserve section layout intent
+- **WHEN** Figma nodes expose hierarchy, bounds, and child ordering
+- **THEN** Design IR records layout intent such as stack, grid, navigation row, feature grid, CTA panel, or footer columns when those intents can be inferred.
+
+### Requirement: Asset reference preservation
+The system SHALL preserve asset references for complex visual regions that are not practical to recreate semantically in the first generation-quality milestone.
+
+#### Scenario: Preserve complex visual assets
+- **WHEN** a Figma region represents complex graphics such as terminal mockups, globe or network illustrations, integration icon clusters, avatars, decorative gradients, logos, or icons
+- **THEN** Design IR includes an asset reference or exportable source node reference for that region.
+
+#### Scenario: Avoid full-page screenshot substitution
+- **WHEN** complex assets are preserved for generation
+- **THEN** the generated website does not collapse into a single full-page screenshot used as the complete implementation.
+
+### Requirement: Asset-backed multi-section generation
+The system SHALL generate a maintainable multi-section web page from the richer Design IR and SHALL use preserved asset references for complex visual regions.
+
+#### Scenario: Generate matching major sections
+- **WHEN** project generation receives a multi-section Design IR for Experiment 01
+- **THEN** the generated page includes the same major content sections represented by the Design IR.
+
+#### Scenario: Use source-backed assets
+- **WHEN** Design IR includes source asset references for visual regions
+- **THEN** project generation copies or references those assets in the generated project and renders them in the appropriate sections.
+
+#### Scenario: Remove broken placeholder asset dependency
+- **WHEN** a generated page represents Figma-derived visual content
+- **THEN** it does not emit a broken `/placeholder.svg` reference for that content.
+
+### Requirement: Generation quality evidence
+The system SHALL use the existing delivery workflow evidence to measure generation-quality improvement without weakening visual review gates.
+
+#### Scenario: Measure mismatch improvement
+- **WHEN** the Experiment 01 workflow runs after generation-quality improvements
+- **THEN** the delivery evidence records the generated screenshot, visual diff, mismatch ratio, known differences, and review gate status.
+
+#### Scenario: Materially reduce mismatch
+- **WHEN** the generated page includes the major source sections and asset-backed visuals
+- **THEN** the mismatch ratio is materially reduced from the observed `0.456` baseline, with a first milestone target below `0.25` unless remaining mismatch is explicitly attributed to deferred complex visual regions.
+
+#### Scenario: Preserve review gate for remaining gaps
+- **WHEN** visual comparison still exceeds the configured threshold
+- **THEN** the delivery report records a review gate and known differences instead of silently marking the result as pixel-perfect or fully ready.
+
+### Requirement: Recursive Figma section coverage
+The system SHALL recursively inspect nested Figma containers to discover logical sections when top-level nodes are generic wrappers.
+
+#### Scenario: Expand generic section container
+- **WHEN** Design IR generation receives an API-backed Figma node tree whose root contains a generic container such as `Sections`
+- **THEN** it inspects nested children to identify logical landing-page regions instead of treating the wrapper as one ambiguous section.
+
+#### Scenario: Preserve nested ordering and bounds
+- **WHEN** nested Figma children are classified as logical sections
+- **THEN** the Design IR preserves their source ordering, source node ids, bounds, and section-level traceability.
+
+#### Scenario: Record ambiguous nested regions
+- **WHEN** a nested region cannot be confidently classified as a section, content node, or asset node
+- **THEN** the Design IR records the ambiguity with source node traceability rather than silently omitting the region.
+
+### Requirement: Generation coverage diagnostics
+The system SHALL report section, text, asset, and ambiguity coverage for Figma-derived Design IR.
+
+#### Scenario: Report section coverage
+- **WHEN** Design IR is generated from a Figma API node tree
+- **THEN** the evidence records discovered section count, classified section count, ambiguous region count, and source-backed section identifiers.
+
+#### Scenario: Report text coverage
+- **WHEN** Figma source nodes contain visible text
+- **THEN** the evidence records mapped and unmapped text node counts with enough traceability to diagnose omitted text.
+
+#### Scenario: Report asset coverage
+- **WHEN** Figma source nodes contain selected or detected complex visual regions
+- **THEN** the evidence records exported, linked, failed, and deferred asset counts.
+
+### Requirement: Asset-aware Design IR linkage
+The system SHALL link provider-exported Figma assets to Design IR sections without replacing the page with a full-page screenshot.
+
+#### Scenario: Link exported assets by source node
+- **WHEN** source artifacts include provider-backed exported node assets
+- **THEN** Design IR references those assets from the corresponding section or visual region using source node ids and artifact metadata.
+
+#### Scenario: Record failed asset linkage
+- **WHEN** an expected exported asset cannot be linked to a Design IR section or visual region
+- **THEN** Design IR records a failed linkage or fallback reason with source node traceability.
+
+#### Scenario: Avoid full-page screenshot implementation
+- **WHEN** Design IR contains source-backed assets for complex regions
+- **THEN** downstream generation can use those region assets while preserving semantic HTML/CSS for document structure, text, and calls to action.
+
+### Requirement: Section-and-asset quality target
+The system SHALL measure whether recursive section extraction and provider-backed assets materially improve Experiment 01 visual quality.
+
+#### Scenario: Compare against latest mismatch evidence
+- **WHEN** the Experiment 01 workflow runs after this change
+- **THEN** delivery evidence compares the new mismatch ratio against the latest observed `0.5154` mismatch evidence.
+
+#### Scenario: First milestone target
+- **WHEN** generated output includes recursive section coverage and provider-backed complex assets
+- **THEN** the mismatch ratio is below `0.25` or delivery evidence records concrete known differences tied to omitted sections, failed exports, or deferred visual regions.
+
+### Requirement: Composite visual-region ownership
+The system SHALL associate provider-exported composite visual regions with the logical Design IR section that visually owns them, even when the exported Figma node is nested inside a generic visual group or partially overlaps decorative elements.
+
+#### Scenario: Link composite region by section overlap
+- **WHEN** a provider-exported Figma node has bounds that substantially overlap a logical hero or feature section
+- **THEN** Design IR links that node asset to the owning section with source node traceability and source-relative bounds.
+
+#### Scenario: Prefer the strongest owning section
+- **WHEN** a provider-exported Figma node overlaps multiple logical sections or generic containers
+- **THEN** Design IR assigns it to the non-generic section with the strongest visual ownership evidence instead of leaving it unlinked.
+
+#### Scenario: Preserve unresolved ownership evidence
+- **WHEN** no logical section can be selected with enough confidence for a provider-exported composite node
+- **THEN** Design IR records an ambiguity with source node traceability and does not silently omit the exported asset.
+
+### Requirement: Composite visual-region de-duplication
+The system SHALL prevent semantic or nested visual content from being rendered twice when a provider-exported composite visual region intentionally covers that content.
+
+#### Scenario: Suppress covered non-critical text and icons
+- **WHEN** a visual-region export covers nested decorative icons, labels, or small annotation text that are part of the exported region
+- **THEN** generated output avoids rendering duplicate semantic nodes for those covered children while preserving the provider-backed visual evidence.
+
+#### Scenario: Preserve primary semantic content outside composites
+- **WHEN** primary headings, body copy, or calls to action are outside the bounds of a composite visual-region export
+- **THEN** generated output keeps those elements semantic and source-positioned instead of hiding them behind an unrelated image.
+
+#### Scenario: Avoid whole-page screenshot substitution
+- **WHEN** composite visual-region exports are used to improve hero or feature fidelity
+- **THEN** the generated website still renders section structure, primary text, and calls to action as maintainable HTML/CSS rather than a single full-page screenshot.
+
+### Requirement: Source text line-break fidelity
+The system SHALL preserve explicit provider source text line breaks when rendering semantic generated text.
+
+#### Scenario: Preserve explicit Figma text line breaks
+- **WHEN** a mapped Figma text node contains explicit newline characters from the source node tree
+- **THEN** generated semantic text renders those breaks as visible line breaks instead of relying on browser whitespace wrapping.
+
+#### Scenario: Preserve single-line source labels
+- **WHEN** a generated button label is sourced from a single-line Figma text node
+- **THEN** the generated button does not introduce browser text wrapping that is absent from the source.
+
+#### Scenario: Keep source-bounds content coordinates local
+- **WHEN** a generated section uses source-bounds positioning for its semantic children
+- **THEN** generic header or footer content-width layout rules do not offset those source-relative coordinates.
+
+### Requirement: Source text alignment fidelity
+The system SHALL preserve provider text alignment metadata for source-positioned semantic text and avoid fallback CSS that moves text away from source bounds.
+
+#### Scenario: Preserve Figma horizontal text alignment
+- **WHEN** a mapped Figma text node includes `textAlignHorizontal`
+- **THEN** Design IR records the equivalent CSS text alignment in the text typography metadata.
+
+#### Scenario: Compensate centered text under fallback font rendering
+- **WHEN** source-positioned semantic text is center-aligned and rendered with generated CSS
+- **THEN** the generated style keeps the source `textAlign` and applies a small deterministic horizontal fallback-font compensation instead of changing Design IR source bounds.
+
+#### Scenario: Keep source-positioned button dimensions exact
+- **WHEN** generated buttons include Figma source bounds
+- **THEN** fallback button padding is disabled and labels are centered inside the source frame dimensions.
+
+### Requirement: Source font asset fidelity
+The system SHALL support explicit source font assets so generated previews can load verified local fonts without hand-editing generated business pages.
+
+#### Scenario: Copy declared font assets into generated projects
+- **WHEN** Design IR declares source font assets with local source paths
+- **THEN** project generation copies those files to generated `public/fonts` output with source-path safety checks.
+
+#### Scenario: Emit local font-face declarations
+- **WHEN** generated CSS references typography families that have declared source font assets
+- **THEN** generated CSS emits matching `@font-face` rules before page styles so browser rendering can use the local font files.
+
+#### Scenario: Enable only validated font assets for Experiment 01
+- **WHEN** a downloaded font asset worsens Experiment 01 visual diff despite matching a source family name
+- **THEN** the workflow leaves that font asset available as source evidence but does not enable it in the default Experiment 01 run.
+
+### Requirement: Source canvas centering fidelity
+The system SHALL center source-coordinate generated pages within browser viewports wider than the source design canvas while preserving the original source coordinate system.
+
+#### Scenario: Center source-coordinate previews on wide viewports
+- **GIVEN** a generated page uses Figma source section bounds as absolute page coordinates
+- **WHEN** the browser viewport is wider than the Figma page canvas width
+- **THEN** the generated page shell uses the source page width as its natural canvas width and centers that canvas with automatic horizontal margins.
+
+#### Scenario: Preserve source coordinates after centering
+- **WHEN** the source-coordinate page shell is centered in a wide viewport
+- **THEN** section, text, button, and asset coordinates remain relative to the source page canvas rather than being recalculated against the browser viewport.

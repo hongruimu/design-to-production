@@ -1,0 +1,9 @@
+{
+  "commands": [
+    {
+      "id": "runtime-drift",
+      "command": "agent-fabric generate --runtime all --target . --check",
+      "description": "Ensure generated runtime instructions match Agent Fabric workflow sources."
+    }
+  ]
+}

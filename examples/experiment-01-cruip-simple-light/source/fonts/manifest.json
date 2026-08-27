@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "design-to-production.font-assets.v0",
+  "generatedAt": "2026-08-26T09:12:00.000Z",
+  "packageManager": "npm pack",
+  "fonts": [
+    {
+      "file": "Inter-Bold.woff2",
+      "source": "@fontsource/inter@5.3.0 files/inter-latin-700-normal.woff2",
+      "license": "OFL-1.1",
+      "sha256": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+      "sizeBytes": 24356
+    },
+    {
+      "file": "Inter-Medium.woff2",
+      "source": "@fontsource/inter@5.3.0 files/inter-latin-500-normal.woff2",
+      "license": "OFL-1.1",
+      "sha256": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
+      "sizeBytes": 24272
+    },
+    {
+      "file": "Inter-Regular.woff2",
+      "source": "@fontsource/inter@5.3.0 files/inter-latin-400-normal.woff2",
+      "license": "OFL-1.1",
+      "sha256": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+      "sizeBytes": 23664
+    },
+    {
+      "file": "InterTight-Bold.woff2",
+      "source": "@fontsource/inter-tight@5.3.0 files/inter-tight-latin-700-normal.woff2",
+      "license": "OFL-1.1",
+      "sha256": "9c4f02f38678f2628292d66c4f7a1a6a06af7ffac4d279359b09074e7d0f1fe0",
+      "sizeBytes": 22748
+    }
+  ]
+}

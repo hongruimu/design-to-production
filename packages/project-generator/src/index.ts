@@ -1,0 +1,1145 @@
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+export interface DesignIrV0Like {
+  schemaVersion: string;
+  sourceArtifact: {
+    sourceId: string;
+    sourceKind: string;
+    originalPath: string;
+    rawPath: string;
+    metadataPath: string;
+    sha256: string;
+    capturedAt: string;
+    nodeTreePath?: string;
+    baselineImagePath?: string;
+    fontAssets?: DesignIrFontAssetReferenceLike[];
+  };
+  page: {
+    id: string;
+    name: string;
+    width: number;
+    height: number;
+  };
+  sections: DesignIrSectionLike[];
+  tokens: {
+    colors: Record<string, string>;
+    spacing: Record<string, number>;
+    typography: Record<string, TypographyToken>;
+  };
+}
+
+export interface DesignIrSectionLike {
+  id: string;
+  name: string;
+  kind?: string;
+  layout: {
+    intent: string;
+    direction?: string;
+    alignment?: string;
+    gap?: number;
+    ambiguities: string[];
+  };
+  spacing: {
+    paddingTop: number;
+    paddingRight: number;
+    paddingBottom: number;
+    paddingLeft: number;
+  };
+  text: Array<{
+    id: string;
+    text: string;
+    role: string;
+    tokenRefs: string[];
+    sourceBounds?: SourceBounds;
+    typography?: {
+      fontFamily?: string;
+      fontSize: number;
+      lineHeight: number;
+      fontWeight: number;
+      letterSpacing?: number;
+      textAlign?: 'left' | 'center' | 'right' | 'justify';
+    };
+    visualStyle?: {
+      color?: string;
+      linearGradient?: {
+        direction: 'horizontal' | 'vertical';
+        stops: Array<{
+          color: string;
+          opacity: number;
+          position: number;
+        }>;
+      };
+    };
+  }>;
+  images: Array<{
+    id: string;
+    alt: string;
+    sourceRef: string;
+  }>;
+  assets?: DesignIrAssetReferenceLike[];
+  buttons: Array<{
+    id: string;
+    label: string;
+    variant: string;
+    sourceBounds?: SourceBounds;
+    visualStyle?: {
+      color?: string;
+      backgroundColor?: string;
+      backgroundLinearGradient?: {
+        direction: 'horizontal' | 'vertical';
+        stops: Array<{
+          color: string;
+          opacity: number;
+          position: number;
+        }>;
+      };
+      borderRadius?: number;
+    };
+  }>;
+  sourceNode?: {
+    id: string;
+    name: string;
+    type: string;
+    bounds?: SourceBounds;
+    visualStyle?: SourceSectionVisualStyle;
+  };
+}
+
+export interface SourceSectionVisualStyle {
+  backgroundColor?: string;
+  borderRadius?: number;
+  backgroundLayers?: Array<{
+    id: string;
+    backgroundColor?: string;
+    backgroundLinearGradient?: {
+      direction: 'horizontal' | 'vertical';
+      stops: Array<{
+        color: string;
+        opacity: number;
+        position: number;
+      }>;
+    };
+    borderRadius?: number;
+    filterBlur?: number;
+    bounds: SourceBounds;
+  }>;
+  boxShadows?: Array<{
+    color: string;
+    opacity: number;
+    offsetX: number;
+    offsetY: number;
+    blurRadius: number;
+    spreadRadius: number;
+  }>;
+}
+
+export interface SourceBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface DesignIrFontAssetReferenceLike {
+  family: string;
+  weight: number;
+  style?: 'normal' | 'italic';
+  format?: 'woff2' | 'woff' | 'ttf' | 'otf';
+  sourcePath: string;
+}
+
+export interface DesignIrAssetReferenceLike {
+  id: string;
+  name: string;
+  kind: string;
+  sourceRef: string;
+  nodeId?: string;
+  path?: string;
+  format?: string;
+  status?: string;
+  evidence?: string;
+  sizeBytes?: number;
+  sha256?: string;
+  fallbackReason?: string;
+  renderRole?: string;
+  coveredNodeIds?: string[];
+  sourceBounds?: SourceBounds;
+}
+
+export interface TypographyToken {
+  fontFamily: string;
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: number;
+  letterSpacing?: number;
+  textAlign?: 'left' | 'center' | 'right' | 'justify';
+}
+
+export interface GenerateNextJsProjectInput {
+  designIr: DesignIrV0Like;
+  projectName: string;
+}
+
+export interface GeneratedProjectFile {
+  path: string;
+  contents?: string;
+  sourcePath?: string;
+  allowedSourceRoot?: string;
+}
+
+export interface GeneratedProject {
+  framework: 'nextjs';
+  projectName: string;
+  files: GeneratedProjectFile[];
+}
+
+export interface ProjectGenerationStageInput {
+  designIrPath: string;
+  outputDirectory: string;
+  projectName: string;
+  generatedAt?: string;
+}
+
+export interface ProjectGenerationStageResult {
+  status: 'passed';
+  framework: 'nextjs';
+  projectName: string;
+  designIrPath: string;
+  outputDirectory: string;
+  generatedFiles: string[];
+  generatedAt: string;
+}
+
+export function generateNextJsProject(input: GenerateNextJsProjectInput): GeneratedProject {
+  const projectName = normalizePackageName(input.projectName);
+  const assetFiles = renderProjectAssetFiles(input.designIr);
+  const fontFiles = renderProjectFontFiles(input.designIr);
+
+  return {
+    framework: 'nextjs',
+    projectName,
+    files: [
+      {
+        path: 'package.json',
+        contents: `${JSON.stringify(createPackageJson(projectName), null, 2)}\n`,
+      },
+      {
+        path: 'next.config.mjs',
+        contents: 'const nextConfig = {};\n\nexport default nextConfig;\n',
+      },
+      {
+        path: 'tsconfig.json',
+        contents: `${JSON.stringify(createTsConfig(), null, 2)}\n`,
+      },
+      {
+        path: 'app/layout.tsx',
+        contents: renderLayout(input.designIr.page.name),
+      },
+      {
+        path: 'app/page.tsx',
+        contents: renderPage(input.designIr),
+      },
+      {
+        path: 'app/globals.css',
+        contents: renderGlobalCss(input.designIr),
+      },
+      ...fontFiles,
+      ...assetFiles,
+    ],
+  };
+}
+
+export async function writeGeneratedProject(project: GeneratedProject, outputDirectory: string): Promise<void> {
+  const generatedAssetDirectory = path.join(outputDirectory, 'public/assets/design-ir');
+  const generatedFontDirectory = path.join(outputDirectory, 'public/fonts');
+  assertInsideDirectory(outputDirectory, generatedAssetDirectory);
+  assertInsideDirectory(outputDirectory, generatedFontDirectory);
+  await rm(generatedAssetDirectory, { recursive: true, force: true });
+  await rm(generatedFontDirectory, { recursive: true, force: true });
+
+  for (const file of project.files) {
+    const destination = path.join(outputDirectory, file.path);
+    assertInsideDirectory(outputDirectory, destination);
+    await mkdir(path.dirname(destination), { recursive: true });
+
+    if (file.sourcePath) {
+      if (!file.allowedSourceRoot) {
+        throw new Error(`Provider asset sourcePath must be inside the source artifact tree: ${file.sourcePath}`);
+      }
+
+      assertInsideSourceArtifactTree(file.allowedSourceRoot, file.sourcePath);
+      await copyFile(file.sourcePath, destination);
+    } else {
+      await writeFile(destination, file.contents ?? '', 'utf8');
+    }
+  }
+}
+
+export async function runProjectGenerationStage(input: ProjectGenerationStageInput): Promise<ProjectGenerationStageResult> {
+  const designIr = JSON.parse(await readFile(input.designIrPath, 'utf8')) as DesignIrV0Like;
+  const project = generateNextJsProject({ designIr, projectName: input.projectName });
+
+  await writeGeneratedProject(project, input.outputDirectory);
+
+  return {
+    status: 'passed',
+    framework: project.framework,
+    projectName: project.projectName,
+    designIrPath: input.designIrPath,
+    outputDirectory: input.outputDirectory,
+    generatedFiles: project.files.map((file) => file.path),
+    generatedAt: input.generatedAt ?? new Date().toISOString(),
+  };
+}
+
+function createPackageJson(projectName: string): Record<string, unknown> {
+  return {
+    name: projectName,
+    private: true,
+    scripts: {
+      dev: 'next dev',
+      build: 'next build',
+      start: 'next start',
+    },
+    dependencies: {
+      '@next/font': '^14.2.15',
+      next: '^15.0.0',
+      react: '^19.0.0',
+      'react-dom': '^19.0.0',
+    },
+    devDependencies: {
+      '@types/node': '^22.0.0',
+      '@types/react': '^19.0.0',
+      '@types/react-dom': '^19.0.0',
+      typescript: '^5.6.0',
+    },
+  };
+}
+
+function createTsConfig(): Record<string, unknown> {
+  return {
+    compilerOptions: {
+      target: 'ES2017',
+      lib: ['dom', 'dom.iterable', 'esnext'],
+      allowJs: true,
+      skipLibCheck: true,
+      strict: true,
+      noEmit: true,
+      esModuleInterop: true,
+      module: 'esnext',
+      moduleResolution: 'bundler',
+      resolveJsonModule: true,
+      isolatedModules: true,
+      jsx: 'preserve',
+      incremental: true,
+      plugins: [{ name: 'next' }],
+    },
+    include: ['next-env.d.ts', '**/*.ts', '**/*.tsx', '.next/types/**/*.ts'],
+    exclude: ['node_modules'],
+  };
+}
+
+function renderLayout(title: string): string {
+  return `import './globals.css';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: ${JSON.stringify(title)},
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+`;
+}
+
+function renderPage(designIr: DesignIrV0Like): string {
+  const usePageCoordinates = shouldUsePageCoordinateLayout(designIr);
+  const pageClassName = usePageCoordinates ? 'page-shell page-shell-bounds' : 'page-shell';
+  const pageStyle = usePageCoordinates
+    ? ` style={{ width: ${roundCssNumber(designIr.page.width)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
+    : '';
+  const sections = designIr.sections.map((section) => renderSection(section, designIr.page.id, usePageCoordinates)).join('\n\n');
+
+  return `const sourceArtifact = ${JSON.stringify(designIr.sourceArtifact, null, 2)};
+
+export default function Home() {
+  return (
+    <main className="${pageClassName}"${pageStyle}>
+      {/* Generated from Design IR source ${escapeComment(designIr.sourceArtifact.sourceId)} */}
+${indent(sections, 6)}
+    </main>
+  );
+}
+`;
+}
+
+function renderSection(section: DesignIrSectionLike, rootNodeId?: string, usePageCoordinates = false): string {
+  const tagName = section.kind === 'header' ? 'header' : section.kind === 'footer' ? 'footer' : 'section';
+  const sectionKind = section.kind ? ` data-section-kind="${escapeAttribute(section.kind)}"` : '';
+  const sourceVisualClass = section.sourceNode?.visualStyle ? ' section-source-visual' : '';
+  const className = `section ${sectionClassName(section)}${section.sourceNode?.bounds ? ' section-bounds' : ''}${usePageCoordinates && section.sourceNode?.bounds ? ' section-page-positioned' : ''}${sourceVisualClass}`;
+  const sectionStyle = sectionStyleFromBounds(section.sourceNode?.bounds, usePageCoordinates, section.sourceNode?.visualStyle);
+  const contentClassName = `${section.sourceNode?.bounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}`;
+  const contentStyle = section.sourceNode?.bounds?.width ? ` style={{ maxWidth: ${roundCssNumber(section.sourceNode.bounds.width)} }}` : '';
+  const backgrounds = renderSectionBackgroundLayers(section.sourceNode?.visualStyle).join('\n');
+  const buttonLabels = new Set(section.buttons.map((button) => button.label));
+  const coveredNodeIds = visualRegionCoveredNodeIds(section.assets ?? [], section);
+  const textNodes = section.text
+    .filter((node) => !isCoveredTextNode(node, coveredNodeIds))
+    .filter((node) => !(node.role === 'label' && buttonLabels.has(node.text)))
+    .map((node, nodeIndex) => renderTextNode(node, section, nodeIndex))
+    .join('\n');
+  const images = renderableAssets(section, rootNodeId).map(renderImageNode).join('\n');
+  const buttons = section.buttons.map(renderButtonNode).join('\n');
+  const visibleAmbiguities = section.layout.ambiguities.filter(isVisibleLayoutAmbiguity);
+  const ambiguity = visibleAmbiguities.length > 0
+    ? `\n      <p className="layout-note">Layout needs review: ${escapeText(visibleAmbiguities.join(' '))}</p>`
+    : '';
+
+  return `<${tagName} className="${className}"${sectionKind}${sectionStyle}>
+  <div className="${contentClassName}"${contentStyle}>
+${indent([backgrounds, textNodes, images, buttons].filter(Boolean).join('\n'), 4)}${ambiguity}
+  </div>
+</${tagName}>`;
+}
+
+function isVisibleLayoutAmbiguity(ambiguity: string): boolean {
+  return !/^Figma node asset export failed for /.test(ambiguity);
+}
+
+function renderSectionBackgroundLayers(visualStyle?: SourceSectionVisualStyle): string[] {
+  return (visualStyle?.backgroundLayers ?? []).map((layer) => {
+    const style = [
+      `left: ${roundCssNumber(layer.bounds.x)}`,
+      `top: ${roundCssNumber(layer.bounds.y)}`,
+      `width: ${roundCssNumber(layer.bounds.width)}`,
+      `height: ${roundCssNumber(layer.bounds.height)}`,
+      ...(layer.backgroundColor ? [`backgroundColor: ${quoteStyleString(layer.backgroundColor)}`] : []),
+      ...(layer.backgroundLinearGradient ? [`backgroundImage: ${quoteStyleString(cssLinearGradient(layer.backgroundLinearGradient))}`] : []),
+      ...(typeof layer.borderRadius === 'number' ? [`borderRadius: ${roundCssNumber(layer.borderRadius)}`] : []),
+      ...(typeof layer.filterBlur === 'number' ? [`filter: ${quoteStyleString(`blur(${roundCssNumber(layer.filterBlur)}px)`)}`] : []),
+    ];
+
+    return `<div className="section-source-background" aria-hidden="true" style={{ ${style.join(', ')} }}></div>`;
+  });
+}
+
+function renderTextNode(node: DesignIrSectionLike['text'][number], section: DesignIrSectionLike, nodeIndex: number): string {
+  const content = renderTextContent(node.text);
+  const className = node.sourceBounds ? ' className="text-node text-node-positioned"' : '';
+  const style = semanticNodeStyle(node.sourceBounds, node.typography, node.visualStyle);
+
+  if (node.role === 'heading') {
+    return section.kind === 'hero' || (!section.kind && nodeIndex === 0)
+      ? `<h1${className}${style}>${content}</h1>`
+      : `<h2${className}${style}>${content}</h2>`;
+  }
+
+  if (node.role === 'label') {
+    return node.sourceBounds
+      ? `<span className="text-label text-node text-node-positioned"${style}>${content}</span>`
+      : `<span className="text-label">${content}</span>`;
+  }
+
+  return `<p${className}${style}>${content}</p>`;
+}
+
+function renderImageNode(asset: RenderableAsset): string {
+  const className = ['asset-visual', asset.positioned ? 'asset-visual-positioned' : null, asset.sourceBacked ? 'asset-visual-source-backed' : null]
+    .filter(Boolean)
+    .join(' ');
+  const style = asset.sourceBounds
+    ? ` style={{ left: ${roundCssNumber(asset.sourceBounds.x)}, top: ${roundCssNumber(asset.sourceBounds.y)}, width: ${roundCssNumber(asset.sourceBounds.width)}, height: ${roundCssNumber(asset.sourceBounds.height)}${asset.sourceBacked ? `, objectFit: 'fill'` : ''} }}`
+    : '';
+
+  return `<img className="${className}" src="${escapeAttribute(assetPublicPath(asset))}" alt="${escapeAttribute(asset.name)}" data-source-ref="${escapeAttribute(asset.sourceRef)}" data-asset-kind="${escapeAttribute(asset.kind)}"${style} />`;
+}
+
+function renderButtonNode(node: DesignIrSectionLike['buttons'][number]): string {
+  const positionedClass = node.sourceBounds ? ' button-positioned' : '';
+  return `<button className="button ${className(`button-${node.variant}`)}${positionedClass}"${buttonNodeStyle(node.sourceBounds, node.visualStyle)}>${escapeText(node.label)}</button>`;
+}
+
+function buttonNodeStyle(
+  sourceBounds?: SourceBounds,
+  visualStyle?: DesignIrSectionLike['buttons'][number]['visualStyle']
+): string {
+  if (!sourceBounds && !visualStyle) {
+    return '';
+  }
+
+  const styleEntries = [
+    ...(sourceBounds ? [
+      `left: ${roundCssNumber(sourceBounds.x)}`,
+      `top: ${roundCssNumber(sourceBounds.y)}`,
+      `width: ${roundCssNumber(sourceBounds.width)}`,
+      visualStyle ? `height: ${roundCssNumber(sourceBounds.height)}` : `minHeight: ${roundCssNumber(sourceBounds.height)}`,
+    ] : []),
+    ...(visualStyle?.backgroundLinearGradient ? [`backgroundImage: ${quoteStyleString(cssLinearGradient(visualStyle.backgroundLinearGradient))}`] : []),
+    ...(visualStyle?.backgroundColor ? [`backgroundColor: ${quoteStyleString(visualStyle.backgroundColor)}`] : []),
+    ...(typeof visualStyle?.borderRadius === 'number' ? [`borderRadius: ${roundCssNumber(visualStyle.borderRadius)}`] : []),
+    ...(visualStyle?.color ? [`color: ${quoteStyleString(visualStyle.color)}`] : []),
+  ];
+
+  return ` style={{ ${styleEntries.join(', ')} }}`;
+}
+
+function shouldUsePageCoordinateLayout(designIr: DesignIrV0Like): boolean {
+  const boundedSections = designIr.sections.filter((section) => Boolean(section.sourceNode?.bounds));
+  return boundedSections.length > 1 && designIr.page.height > 0;
+}
+
+function sectionStyleFromBounds(
+  bounds: SourceBounds | undefined,
+  usePageCoordinates: boolean,
+  visualStyle?: SourceSectionVisualStyle
+): string {
+  if (!bounds && !visualStyle) {
+    return '';
+  }
+
+  const styleEntries = usePageCoordinates && bounds
+    ? [
+        `left: ${roundCssNumber(bounds.x)}`,
+        `top: ${roundCssNumber(bounds.y)}`,
+        `width: ${roundCssNumber(bounds.width)}`,
+        `minHeight: ${roundCssNumber(bounds.height)}`,
+      ]
+    : bounds
+      ? [`minHeight: ${roundCssNumber(bounds.height)}`]
+      : [];
+
+  if (visualStyle?.backgroundColor) {
+    styleEntries.push(`backgroundColor: ${quoteStyleString(visualStyle.backgroundColor)}`);
+  }
+
+  if (typeof visualStyle?.borderRadius === 'number') {
+    styleEntries.push(`borderRadius: ${roundCssNumber(visualStyle.borderRadius)}`);
+  }
+
+  if (visualStyle?.boxShadows?.length) {
+    styleEntries.push(`boxShadow: ${quoteStyleString(cssBoxShadow(visualStyle.boxShadows))}`);
+  }
+
+  return ` style={{ ${styleEntries.join(', ')} }}`;
+}
+
+function cssBoxShadow(boxShadows: NonNullable<SourceSectionVisualStyle['boxShadows']>): string {
+  return boxShadows
+    .map((shadow) => [
+      `${roundCssNumber(shadow.offsetX)}px`,
+      `${roundCssNumber(shadow.offsetY)}px`,
+      `${roundCssNumber(shadow.blurRadius)}px`,
+      `${roundCssNumber(shadow.spreadRadius)}px`,
+      hexToRgba(shadow.color, shadow.opacity),
+    ].join(' '))
+    .join(', ');
+}
+
+function renderGlobalCss(designIr: DesignIrV0Like): string {
+  const primaryTextColor = designIr.tokens.colors['color.text.primary'] ?? '#111827';
+  const backgroundColor = designIr.tokens.colors['color.background'] ?? '#ffffff';
+  const defaultGap = firstSpacingValue(designIr.tokens.spacing) ?? 24;
+  const displayTypography = firstTypographyValue(designIr.tokens.typography);
+  const fontFaceCss = renderFontFaceCss(designIr.sourceArtifact.fontAssets ?? []);
+
+  return `${fontFaceCss}:root {
+  --color-text-primary: ${primaryTextColor};
+  --color-background: ${backgroundColor};
+  --section-gap: ${defaultGap}px;
+  --display-font-size: ${displayTypography?.fontSize ?? 56}px;
+  --display-line-height: ${displayTypography?.lineHeight ?? 64}px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  font-family: ${displayTypography?.fontFamily ?? 'Inter'}, system-ui, sans-serif;
+}
+
+.page-shell {
+  min-height: 100vh;
+}
+
+.page-shell-bounds {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.section {
+  display: flex;
+  justify-content: center;
+  padding: 96px 24px;
+  position: relative;
+}
+
+.section-bounds {
+  padding: 0;
+}
+
+.section-page-positioned {
+  position: absolute;
+}
+
+.section-source-visual {
+  overflow: hidden;
+}
+
+.section-source-background {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${defaultGap}px;
+  max-width: 960px;
+  text-align: center;
+  position: relative;
+  width: min(100%, 100vw);
+}
+
+.section-content-bounds {
+  width: 100%;
+  isolation: isolate;
+}
+
+.section-header .section-content:not(.section-content-bounds),
+.section-footer .section-content:not(.section-content-bounds) {
+  width: min(100%, 1120px);
+  flex-direction: row;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.section-feature-section {
+  color: #f8fafc;
+  background: #0a0f1f;
+}
+
+.section-source-visual.section-feature-section {
+  background: transparent;
+}
+
+.section-cta .section-content {
+  border-radius: 24px;
+  background: #eef2ff;
+  padding: 48px;
+}
+
+.section-source-visual.section-cta .section-content {
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.section-source-visual .button-primary {
+  background: #3b82f6;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--display-font-size);
+  line-height: var(--display-line-height);
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.1;
+}
+
+p {
+  margin: 0;
+}
+
+.text-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.text-node-positioned {
+  position: absolute;
+  z-index: 1;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-synthesis: none;
+}
+
+.button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+
+.button-primary {
+  color: white;
+  background: var(--color-text-primary);
+}
+
+.button-positioned {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.asset-visual {
+  width: min(100%, 720px);
+  border: 1px solid #d1d5db;
+  border-radius: 24px;
+}
+
+.asset-visual-positioned {
+  position: absolute;
+  max-width: none;
+  object-fit: contain;
+  z-index: 0;
+}
+
+.asset-visual-source-backed {
+  border: 0;
+  border-radius: 0;
+}
+
+.section-content-bounds > :not(.section-source-background):not(.asset-visual-positioned):not(.text-node-positioned):not(.button-positioned) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .asset-visual-positioned,
+  .text-node-positioned,
+  .button-positioned {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+  }
+
+  .asset-visual-positioned {
+    width: min(100%, 720px) !important;
+    height: auto !important;
+  }
+
+  .text-node-positioned,
+  .button-positioned {
+    width: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+.layout-note {
+  color: #92400e;
+}
+`;
+}
+
+function renderFontFaceCss(fontAssets: DesignIrFontAssetReferenceLike[]): string {
+  if (fontAssets.length === 0) {
+    return '';
+  }
+
+  const uniqueFonts = new Map<string, DesignIrFontAssetReferenceLike>();
+  for (const fontAsset of fontAssets) {
+    uniqueFonts.set(`${fontAsset.family}:${fontAsset.weight}:${fontAsset.style ?? 'normal'}:${fontAsset.sourcePath}`, fontAsset);
+  }
+
+  return `${[...uniqueFonts.values()].map((fontAsset) => `@font-face {
+  font-family: ${quoteStyleString(fontAsset.family)};
+  font-style: ${fontAsset.style ?? 'normal'};
+  font-weight: ${roundCssNumber(fontAsset.weight)};
+  font-display: swap;
+  src: url('/fonts/${escapeCssUrlPath(path.basename(fontAsset.sourcePath))}') format('${fontAsset.format ?? fontFormatFromPath(fontAsset.sourcePath)}');
+}`).join('\n\n')}\n\n`;
+}
+
+interface RenderableAsset {
+  id: string;
+  name: string;
+  kind: string;
+  sourceRef: string;
+  sourcePath?: string;
+  format?: string;
+  sourceBounds?: SourceBounds;
+  positioned?: boolean;
+  sourceBacked?: boolean;
+}
+
+function renderProjectFontFiles(designIr: DesignIrV0Like): GeneratedProjectFile[] {
+  const fontAssetsByPath = new Map<string, DesignIrFontAssetReferenceLike>();
+  for (const fontAsset of designIr.sourceArtifact.fontAssets ?? []) {
+    fontAssetsByPath.set(`public/fonts/${path.basename(fontAsset.sourcePath)}`, fontAsset);
+  }
+
+  return [...fontAssetsByPath.entries()].map(([fontPath, fontAsset]) => ({
+    path: fontPath,
+    sourcePath: fontAsset.sourcePath,
+    allowedSourceRoot: path.dirname(fontAsset.sourcePath),
+  }));
+}
+
+function renderProjectAssetFiles(designIr: DesignIrV0Like): GeneratedProjectFile[] {
+  const assetsByPath = new Map<string, RenderableAsset>();
+  const allowedSourceRoot = sourceArtifactRoot(designIr);
+
+  for (const section of designIr.sections) {
+    for (const asset of renderableAssets(section, designIr.page.id)) {
+      assetsByPath.set(assetFilePath(asset), asset);
+    }
+  }
+
+  return [...assetsByPath.entries()].map(([assetPath, asset]) => asset.sourcePath
+    ? { path: assetPath, sourcePath: asset.sourcePath, ...(allowedSourceRoot ? { allowedSourceRoot } : {}) }
+    : { path: assetPath, contents: renderAssetSvg(asset) });
+}
+
+function renderableAssets(section: DesignIrSectionLike, rootNodeId?: string): RenderableAsset[] {
+  const assetsBySourceRef = new Map<string, RenderableAsset>();
+  const skippedSourceRefs = new Set<string>();
+  const coveredNodeIds = visualRegionCoveredNodeIds(section.assets ?? [], section);
+
+  for (const asset of section.assets ?? []) {
+    if (isCoveredFallbackAsset(asset, coveredNodeIds)) {
+      skippedSourceRefs.add(asset.sourceRef || asset.id);
+      skippedSourceRefs.add(asset.id);
+      continue;
+    }
+
+    if (isFullSectionVisualRegionExport(asset, section)) {
+      skippedSourceRefs.add(asset.sourceRef || asset.id);
+      skippedSourceRefs.add(asset.id);
+      continue;
+    }
+
+    if (!isRenderableDesignAsset(asset, rootNodeId)) {
+      skippedSourceRefs.add(asset.sourceRef || asset.id);
+      continue;
+    }
+
+    assetsBySourceRef.set(asset.sourceRef || asset.id, {
+      id: asset.id,
+      name: asset.name,
+      kind: asset.kind,
+      sourceRef: publicAssetSourceRef(asset),
+      ...(asset.kind === 'node-export' && asset.path ? { sourcePath: asset.path } : {}),
+      ...(asset.format ? { format: asset.format } : {}),
+      ...(asset.sourceBounds ? { sourceBounds: asset.sourceBounds, positioned: true } : {}),
+      ...(asset.kind === 'node-export' && asset.path ? { sourceBacked: true } : {}),
+    });
+  }
+
+  for (const image of section.images) {
+    const sourceRef = image.sourceRef || image.id;
+    if (!assetsBySourceRef.has(sourceRef) && !skippedSourceRefs.has(sourceRef) && !isCoveredImage(image, coveredNodeIds)) {
+      const sourceBounds = imageBoundsFromAsset(section.assets ?? [], image.id);
+      assetsBySourceRef.set(sourceRef, {
+        id: image.id,
+        name: image.alt || image.id,
+        kind: 'image',
+        sourceRef,
+        ...(sourceBounds ? { sourceBounds, positioned: true } : {}),
+      });
+    }
+  }
+
+  return [...assetsBySourceRef.values()];
+}
+
+function assetFilePath(asset: RenderableAsset): string {
+  return `public/assets/design-ir/${assetSlug(asset)}.${assetExtension(asset)}`;
+}
+
+function assetPublicPath(asset: RenderableAsset): string {
+  return `/assets/design-ir/${assetSlug(asset)}.${assetExtension(asset)}`;
+}
+
+function isRenderableDesignAsset(asset: DesignIrAssetReferenceLike, rootNodeId?: string): boolean {
+  if (asset.status === 'failed') {
+    return false;
+  }
+
+  if (asset.kind === 'node-export' && asset.renderRole === 'semantic-section-export') {
+    return false;
+  }
+
+  if (asset.kind === 'node-export' && rootNodeId && asset.nodeId === rootNodeId) {
+    return false;
+  }
+
+  return true;
+}
+
+function visualRegionCoveredNodeIds(assets: DesignIrAssetReferenceLike[], section?: DesignIrSectionLike): Set<string> {
+  return new Set(assets
+    .filter((asset) => asset.kind === 'node-export' && asset.renderRole === 'visual-region' && asset.status !== 'failed')
+    .filter((asset) => !isFullSectionVisualRegionExport(asset, section))
+    .flatMap((asset) => asset.coveredNodeIds ?? (asset.nodeId ? [asset.nodeId] : []))
+    .map(normalizeFigmaNodeId));
+}
+
+function isFullSectionVisualRegionExport(asset: DesignIrAssetReferenceLike, section?: DesignIrSectionLike): boolean {
+  if (!section || asset.kind !== 'node-export' || asset.renderRole !== 'visual-region' || !asset.nodeId) {
+    return false;
+  }
+
+  if (!hasSemanticSectionContent(section)) {
+    return false;
+  }
+
+  const nodeId = normalizeFigmaNodeId(asset.nodeId);
+  return nodeId === normalizeFigmaNodeId(section.sourceNode?.id ?? '') || nodeId === normalizeFigmaNodeId(section.id);
+}
+
+function hasSemanticSectionContent(section: DesignIrSectionLike): boolean {
+  return section.text.length > 0 || section.buttons.length > 0;
+}
+
+function isCoveredFallbackAsset(asset: DesignIrAssetReferenceLike, coveredNodeIds: Set<string>): boolean {
+  return asset.kind !== 'node-export' && Boolean(asset.nodeId && coveredNodeIds.has(normalizeFigmaNodeId(asset.nodeId)));
+}
+
+function isCoveredImage(image: DesignIrSectionLike['images'][number], coveredNodeIds: Set<string>): boolean {
+  return coveredNodeIds.has(normalizeFigmaNodeId(image.id.replace(/-asset$/, '')));
+}
+
+function isCoveredTextNode(node: DesignIrSectionLike['text'][number], coveredNodeIds: Set<string>): boolean {
+  return coveredNodeIds.has(normalizeFigmaNodeId(node.id));
+}
+
+function publicAssetSourceRef(asset: DesignIrAssetReferenceLike): string {
+  if (asset.kind === 'node-export' && asset.nodeId) {
+    return `figma://node/${normalizeFigmaNodeId(asset.nodeId)}`;
+  }
+
+  return asset.sourceRef;
+}
+
+function normalizeFigmaNodeId(nodeId: string): string {
+  return /^\d+-\d+$/.test(nodeId) ? nodeId.replace('-', ':') : nodeId;
+}
+
+function imageBoundsFromAsset(assets: DesignIrAssetReferenceLike[], imageId: string): SourceBounds | undefined {
+  const imageNodeId = normalizeFigmaNodeId(imageId.replace(/-asset$/, ''));
+  return assets.find((asset) => asset.kind !== 'node-export' && asset.nodeId && normalizeFigmaNodeId(asset.nodeId) === imageNodeId)?.sourceBounds;
+}
+
+function semanticNodeStyle(
+  sourceBounds?: SourceBounds,
+  typography?: DesignIrSectionLike['text'][number]['typography'],
+  visualStyle?: DesignIrSectionLike['text'][number]['visualStyle']
+): string {
+  if (!sourceBounds && !visualStyle) {
+    return '';
+  }
+
+  const styleEntries = [
+    ...(sourceBounds ? [
+      `left: ${roundCssNumber(sourceBounds.x)}`,
+      `top: ${roundCssNumber(sourceBounds.y)}`,
+      `width: ${roundCssNumber(sourceBounds.width)}`,
+      `minHeight: ${roundCssNumber(sourceBounds.height)}`,
+    ] : []),
+    ...(typography ? [
+      ...(typography.fontFamily ? [`fontFamily: ${quoteStyleString(cssFontStack(typography.fontFamily))}`] : []),
+      `fontSize: ${roundCssNumber(typography.fontSize)}`,
+      `lineHeight: '${roundCssNumber(typography.lineHeight)}px'`,
+      `fontWeight: ${roundCssNumber(typography.fontWeight)}`,
+      ...(typeof typography.letterSpacing === 'number' ? [`letterSpacing: '${roundCssNumber(typography.letterSpacing)}px'`] : []),
+      ...(typography.textAlign ? [`textAlign: ${quoteStyleString(typography.textAlign)}`] : []),
+      ...(shouldApplyCenteredTextFallbackOffset(sourceBounds, typography) ? [`transform: 'translateX(-3px)'`] : []),
+    ] : []),
+    ...(visualStyle?.linearGradient ? gradientTextStyleEntries(visualStyle.linearGradient) : []),
+    ...(visualStyle?.color ? [`color: ${quoteStyleString(visualStyle.color)}`] : []),
+  ];
+
+  return ` style={{ ${styleEntries.join(', ')} }}`;
+}
+
+function shouldApplyCenteredTextFallbackOffset(
+  sourceBounds: SourceBounds | undefined,
+  typography: DesignIrSectionLike['text'][number]['typography']
+): boolean {
+  return Boolean(sourceBounds && typography?.textAlign === 'center');
+}
+
+function cssFontStack(fontFamily: string): string {
+  const fallbackFamilies = ['Inter', 'system-ui', 'sans-serif'];
+  const families = [fontFamily, ...fallbackFamilies]
+    .map((family) => family.trim())
+    .filter((family, index, allFamilies) => family.length > 0 && allFamilies.indexOf(family) === index);
+
+  return families.join(', ');
+}
+
+function gradientTextStyleEntries(gradient: NonNullable<NonNullable<DesignIrSectionLike['text'][number]['visualStyle']>['linearGradient']>): string[] {
+  return [
+    `backgroundImage: ${quoteStyleString(cssLinearGradient(gradient))}`,
+    `backgroundClip: 'text'`,
+    `WebkitBackgroundClip: 'text'`,
+    `color: 'transparent'`,
+    `WebkitTextFillColor: 'transparent'`,
+  ];
+}
+
+function cssLinearGradient(gradient: NonNullable<NonNullable<DesignIrSectionLike['text'][number]['visualStyle']>['linearGradient']>): string {
+  const direction = gradient.direction === 'horizontal' ? 'to right' : 'to bottom';
+  const stops = gradient.stops.map((stop) => `${hexToRgba(stop.color, stop.opacity)} ${roundCssNumber(stop.position * 100)}%`);
+  return `linear-gradient(${direction}, ${stops.join(', ')})`;
+}
+
+function hexToRgba(color: string, opacity: number): string {
+  const match = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color);
+  if (!match) {
+    return color;
+  }
+
+  const [, red, green, blue] = match;
+  return `rgba(${parseInt(red, 16)}, ${parseInt(green, 16)}, ${parseInt(blue, 16)}, ${roundCssNumber(opacity)})`;
+}
+
+function quoteStyleString(value: string): string {
+  return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+}
+
+function roundCssNumber(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+function assetExtension(asset: RenderableAsset): string {
+  return asset.kind === 'node-export' && asset.format === 'png' ? 'png' : 'svg';
+}
+
+function assetSlug(asset: RenderableAsset): string {
+  return className(asset.id || asset.sourceRef || asset.name) || 'asset';
+}
+
+function fontFormatFromPath(sourcePath: string): string {
+  const extension = path.extname(sourcePath).slice(1).toLowerCase();
+  return extension === 'ttf' ? 'truetype' : extension || 'woff2';
+}
+
+function escapeCssUrlPath(value: string): string {
+  return value.replaceAll('\\', '/').replaceAll("'", '%27').replaceAll(' ', '%20');
+}
+
+function sourceArtifactRoot(designIr: DesignIrV0Like): string | undefined {
+  const sourcePath = designIr.sourceArtifact.nodeTreePath
+    ?? designIr.sourceArtifact.baselineImagePath
+    ?? designIr.sourceArtifact.rawPath
+    ?? designIr.sourceArtifact.metadataPath;
+
+  return sourcePath ? path.dirname(sourcePath) : undefined;
+}
+
+function renderAssetSvg(asset: RenderableAsset): string {
+  const title = escapeXml(asset.name);
+  const sourceRef = escapeXml(asset.sourceRef);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">${title}</title>
+  <desc id="desc">Generated local asset reference for ${sourceRef}</desc>
+  <defs>
+    <linearGradient id="asset-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="54%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" rx="36" fill="url(#asset-bg)"/>
+  <circle cx="760" cy="120" r="96" fill="#ffffff" opacity="0.16"/>
+  <circle cx="170" cy="390" r="132" fill="#818cf8" opacity="0.22"/>
+  <rect x="96" y="108" width="768" height="324" rx="24" fill="#ffffff" opacity="0.12" stroke="#ffffff" stroke-opacity="0.32"/>
+  <text x="120" y="252" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700">${title}</text>
+  <text x="120" y="306" fill="#c7d2fe" font-family="Inter, Arial, sans-serif" font-size="22">${sourceRef}</text>
+</svg>
+`;
+}
+
+function normalizePackageName(projectName: string): string {
+  return projectName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'generated-project';
+}
+
+function assertInsideDirectory(root: string, destination: string): void {
+  const relativePath = path.relative(path.resolve(root), path.resolve(destination));
+
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+    throw new Error(`Refusing to write outside output directory: ${destination}`);
+  }
+}
+
+function assertInsideSourceArtifactTree(root: string, sourcePath: string): void {
+  const relativePath = path.relative(path.resolve(root), path.resolve(sourcePath));
+
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+    throw new Error(`Provider asset sourcePath must be inside the source artifact tree: ${sourcePath}`);
+  }
+}
+
+function firstSpacingValue(spacing: Record<string, number>): number | undefined {
+  return Object.values(spacing)[0];
+}
+
+function firstTypographyValue(typography: Record<string, TypographyToken>): TypographyToken | undefined {
+  return Object.values(typography)[0];
+}
+
+function className(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+}
+
+function sectionClassName(section: DesignIrSectionLike): string {
+  const sectionIdentifier = section.kind ?? section.id;
+  const normalizedIdentifier = sectionIdentifier.startsWith('section-') ? sectionIdentifier : `section-${sectionIdentifier}`;
+
+  return className(normalizedIdentifier);
+}
+
+function indent(value: string, spaces: number): string {
+  const prefix = ' '.repeat(spaces);
+  return value.split('\n').map((line) => `${prefix}${line}`).join('\n');
+}
+
+function escapeText(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function renderTextContent(value: string): string {
+  return value.split(/\r?\n/).map((line) => escapeText(line)).join('<br />');
+}
+
+function escapeAttribute(value: string): string {
+  return escapeText(value).replaceAll('"', '&quot;');
+}
+
+function escapeXml(value: string): string {
+  return escapeAttribute(value).replaceAll("'", '&apos;');
+}
+
+function escapeComment(value: string): string {
+  return value.replaceAll('--', '—');
+}

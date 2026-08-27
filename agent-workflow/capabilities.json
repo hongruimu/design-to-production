@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "id": "openspec-codex-skills",
+      "purpose": "Use official OpenSpec Codex skills for durable facts, changes, specs, and archive workflows instead of reimplementing OpenSpec flows in AGENTS.md.",
+      "provider": "official-openspec-cli",
+      "runtimes": [
+        "codex"
+      ],
+      "installCommand": "npx --yes @fission-ai/openspec@1.10.0 init . --tools codex",
+      "updateCommand": "npx --yes @fission-ai/openspec@1.10.0 update",
+      "skillPaths": [
+        ".agents/skills/openspec-*/SKILL.md"
+      ],
+      "requiredFor": [
+        "OpenSpec change proposal, spec, task, and archive work"
+      ],
+      "notes": [
+        "Run the install command from the workspace root after agent-fabric init or blueprint create.",
+        "Keep the skill content maintained by the official OpenSpec CLI; Agent Fabric records and verifies the capability contract only."
+      ],
+      "version": "1.10.0"
+    },
+    {
+      "id": "gsd-codex-skills",
+      "purpose": "Use official GSD Core Codex skills for execution planning, phase loops, context capture, and verification handoffs instead of reimplementing GSD flows in AGENTS.md.",
+      "provider": "official-gsd-core-cli",
+      "runtimes": [
+        "codex"
+      ],
+      "installCommand": "npx --yes @opengsd/gsd-core@1.11.0 --codex --local --profile=core",
+      "skillPaths": [
+        ".codex/skills/gsd-*/SKILL.md",
+        ".codex/gsd-core/VERSION"
+      ],
+      "requiredFor": [
+        "GSD phase planning, execution loops, state capture, and verification handoff work"
+      ],
+      "notes": [
+        "Run the install command from the workspace root after agent-fabric init or blueprint create when Codex should use project-local GSD skills.",
+        "Keep GSD skill and runtime assets maintained by the official @opengsd/gsd-core installer; Agent Fabric records and verifies the capability contract only."
+      ],
+      "version": "1.11.0"
+    },
+    {
+      "id": "superpowers-codex-skills",
+      "purpose": "Use official Superpowers skill content for brainstorming, planning, TDD, review, and verification gates without depending on hand-written AGENTS.md workflow loops.",
+      "provider": "official-superpowers-repo",
+      "runtimes": [
+        "codex"
+      ],
+      "installCommand": "mkdir -p .codex/vendor .codex/skills && if [ ! -d .codex/vendor/superpowers/.git ]; then git clone https://github.com/obra/superpowers.git .codex/vendor/superpowers; fi && git -C .codex/vendor/superpowers fetch --tags origin && git -C .codex/vendor/superpowers checkout --force b36e0829c6d0140e93cfef2ca599b1b07d4a7797 && find .codex/skills -maxdepth 1 -type l -name \"superpowers-*\" -delete && for skill in .codex/vendor/superpowers/skills/*; do name=$(basename \"$skill\"); ln -sfn \"../vendor/superpowers/skills/$name\" \".codex/skills/superpowers-$name\"; done",
+      "skillPaths": [
+        ".codex/skills/superpowers-*/SKILL.md"
+      ],
+      "requiredFor": [
+        "Superpowers brainstorming, planning, TDD, code review, and verification quality gates"
+      ],
+      "notes": [
+        "Codex also exposes Superpowers through the official plugin marketplace; this project-local mirror keeps the capability visible and refreshable from the workspace root.",
+        "Keep the skill content maintained by the official Superpowers repository; Agent Fabric records and verifies the capability contract only."
+      ],
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "sourceRef": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797"
+    }
+  ]
+}

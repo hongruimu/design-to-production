@@ -1,0 +1,4 @@
+schema: spec-driven
+
+context: |
+  design-to-production uses Agent Fabric for portable agent workflow tooling.

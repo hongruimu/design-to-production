@@ -1,0 +1,465 @@
+{
+  "project": {
+    "name": "design-to-production",
+    "description": "Agent delivery workspace for turning a design source into generated code, verified runtime output, deployment handoff, and an accessible website.",
+    "docsDir": "docs",
+    "materialization": "workflow-only"
+  },
+  "workflow": {
+    "scope": "Design To Production workspace generated from the design-to-production blueprint.",
+    "sourceOfTruth": [
+      {
+        "label": "Agent Registry",
+        "path": "agent-workflow/agents.json"
+      },
+      {
+        "label": "Quality Gates",
+        "path": "agent-workflow/policies.json"
+      },
+      {
+        "label": "Phase Wrappers",
+        "path": "agent-workflow/phase-wrappers.json"
+      },
+      {
+        "label": "OpenSpec Specs",
+        "path": "openspec/specs/"
+      },
+      {
+        "label": "GSD State",
+        "path": ".planning/"
+      },
+      {
+        "label": "Workflow Capabilities",
+        "path": "agent-workflow/capabilities.json"
+      }
+    ],
+    "runtimeRules": [
+      "Confirm the selected project boundary before editing implementation files.",
+      "Keep changes inside the selected project write scope unless a cross-project task is explicitly split.",
+      "Do not edit protected scopes directly from another project task.",
+      "Record verification evidence before claiming completion."
+    ]
+  },
+  "capabilities": {
+    "version": 1,
+    "capabilities": [
+      {
+        "id": "openspec-codex-skills",
+        "purpose": "Use official OpenSpec Codex skills for durable facts, changes, specs, and archive workflows instead of reimplementing OpenSpec flows in AGENTS.md.",
+        "provider": "official-openspec-cli",
+        "runtimes": [
+          "codex"
+        ],
+        "installCommand": "npx --yes @fission-ai/openspec@1.10.0 init . --tools codex",
+        "updateCommand": "npx --yes @fission-ai/openspec@1.10.0 update",
+        "skillPaths": [
+          ".agents/skills/openspec-*/SKILL.md"
+        ],
+        "requiredFor": [
+          "OpenSpec change proposal, spec, task, and archive work"
+        ],
+        "notes": [
+          "Run the install command from the workspace root after agent-fabric init or blueprint create.",
+          "Keep the skill content maintained by the official OpenSpec CLI; Agent Fabric records and verifies the capability contract only."
+        ],
+        "version": "1.10.0"
+      },
+      {
+        "id": "gsd-codex-skills",
+        "purpose": "Use official GSD Core Codex skills for execution planning, phase loops, context capture, and verification handoffs instead of reimplementing GSD flows in AGENTS.md.",
+        "provider": "official-gsd-core-cli",
+        "runtimes": [
+          "codex"
+        ],
+        "installCommand": "npx --yes @opengsd/gsd-core@1.11.0 --codex --local --profile=core",
+        "skillPaths": [
+          ".codex/skills/gsd-*/SKILL.md",
+          ".codex/gsd-core/VERSION"
+        ],
+        "requiredFor": [
+          "GSD phase planning, execution loops, state capture, and verification handoff work"
+        ],
+        "notes": [
+          "Run the install command from the workspace root after agent-fabric init or blueprint create when Codex should use project-local GSD skills.",
+          "Keep GSD skill and runtime assets maintained by the official @opengsd/gsd-core installer; Agent Fabric records and verifies the capability contract only."
+        ],
+        "version": "1.11.0"
+      },
+      {
+        "id": "superpowers-codex-skills",
+        "purpose": "Use official Superpowers skill content for brainstorming, planning, TDD, review, and verification gates without depending on hand-written AGENTS.md workflow loops.",
+        "provider": "official-superpowers-repo",
+        "runtimes": [
+          "codex"
+        ],
+        "installCommand": "mkdir -p .codex/vendor .codex/skills && if [ ! -d .codex/vendor/superpowers/.git ]; then git clone https://github.com/obra/superpowers.git .codex/vendor/superpowers; fi && git -C .codex/vendor/superpowers fetch --tags origin && git -C .codex/vendor/superpowers checkout --force b36e0829c6d0140e93cfef2ca599b1b07d4a7797 && find .codex/skills -maxdepth 1 -type l -name \"superpowers-*\" -delete && for skill in .codex/vendor/superpowers/skills/*; do name=$(basename \"$skill\"); ln -sfn \"../vendor/superpowers/skills/$name\" \".codex/skills/superpowers-$name\"; done",
+        "skillPaths": [
+          ".codex/skills/superpowers-*/SKILL.md"
+        ],
+        "requiredFor": [
+          "Superpowers brainstorming, planning, TDD, code review, and verification quality gates"
+        ],
+        "notes": [
+          "Codex also exposes Superpowers through the official plugin marketplace; this project-local mirror keeps the capability visible and refreshable from the workspace root.",
+          "Keep the skill content maintained by the official Superpowers repository; Agent Fabric records and verifies the capability contract only."
+        ],
+        "sourceUrl": "https://github.com/obra/superpowers.git",
+        "sourceRef": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797"
+      }
+    ]
+  },
+  "policies": {
+    "principles": [
+      "OpenSpec captures durable facts and behavior.",
+      "GSD-style planning captures execution state and handoff context.",
+      "Superpowers-style quality gates define evidence before completion claims."
+    ],
+    "riskLevels": {
+      "low": {
+        "description": "Documentation, scaffolding, or isolated UI copy changes.",
+        "requiredGates": [
+          "verification_before_completion"
+        ]
+      },
+      "medium": {
+        "description": "Single-project feature or behavior changes.",
+        "requiredGates": [
+          "brainstorming",
+          "implementation_plan",
+          "verification_before_completion"
+        ]
+      },
+      "high": {
+        "description": "Cross-project contracts, authentication, data model, or release changes.",
+        "requiredGates": [
+          "brainstorming",
+          "implementation_plan",
+          "requesting_code_review",
+          "verification_before_completion"
+        ]
+      }
+    },
+    "qualityGates": {
+      "brainstorming": {
+        "skill": "brainstorming",
+        "appliesWhen": [
+          "Starting a new feature or behavior change."
+        ],
+        "evidence": [
+          "Goals, non-goals, acceptance criteria, and trade-offs are recorded."
+        ],
+        "superpowersSkill": "superpowers:brainstorming"
+      },
+      "implementation_plan": {
+        "skill": "writing-plans",
+        "appliesWhen": [
+          "Before multi-step implementation work."
+        ],
+        "evidence": [
+          "A concrete plan exists before code changes."
+        ],
+        "superpowersSkill": "superpowers:writing-plans"
+      },
+      "requesting_code_review": {
+        "skill": "requesting-code-review",
+        "appliesWhen": [
+          "High-risk or cross-project changes."
+        ],
+        "evidence": [
+          "Review findings are recorded or explicitly waived."
+        ],
+        "superpowersSkill": "superpowers:requesting-code-review"
+      },
+      "verification_before_completion": {
+        "skill": "verification-before-completion",
+        "appliesWhen": [
+          "Before claiming work is done."
+        ],
+        "evidence": [
+          "Fresh command output or skipped-check rationale is recorded."
+        ],
+        "superpowersSkill": "superpowers:verification-before-completion"
+      }
+    }
+  },
+  "phaseWrappers": {
+    "sourceLayers": {
+      "facts": "openspec",
+      "executionState": ".planning",
+      "qualityGates": "agent-workflow/policies.json"
+    },
+    "wrappers": [
+      {
+        "id": "discovery",
+        "role": "Clarify goal, scope, impacted projects, and acceptance criteria.",
+        "requiredReads": [
+          "openspec/project.md",
+          ".planning/STATE.md"
+        ],
+        "outputs": [
+          "OpenSpec change proposal",
+          "Phase context"
+        ]
+      },
+      {
+        "id": "implementation",
+        "role": "Execute planned work inside declared project boundaries.",
+        "requiredReads": [
+          "openspec/changes/{change-id}/tasks.md",
+          ".planning/features/{change-id}/PLAN.md"
+        ],
+        "outputs": [
+          "Code changes",
+          "Verification evidence",
+          "Phase summary"
+        ]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "source-adapters",
+      "displayName": "Source Adapters",
+      "agentName": "source-adapters-agent",
+      "root": "packages/source-adapters",
+      "purpose": "Ingest design sources such as Figma frames, screenshots, SVG, HTML, or future design tools into traceable source artifacts",
+      "stack": "typescript-package",
+      "writeScope": [
+        "packages/source-adapters/**"
+      ],
+      "protectedScope": [
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/source-adapters.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Treat Figma as the first source adapter, not the whole product boundary.",
+        "Persist raw source artifacts for traceability before deriving Design IR.",
+        "Source artifacts used by the delivery workflow must be reproducible from provider APIs when credentials are available; manual artifacts are fallback evidence and must be marked as such."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    },
+    {
+      "id": "design-understanding",
+      "displayName": "Design Understanding",
+      "agentName": "design-understanding-agent",
+      "root": "packages/design-understanding",
+      "purpose": "Normalize design source artifacts into Design IR, layout intent, component hints, and design token candidates",
+      "stack": "typescript-package",
+      "writeScope": [
+        "packages/design-understanding/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/design-ir.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Keep Design IR independent from Next.js, Vercel, and any single source adapter.",
+        "Record ambiguous layout intent instead of silently forcing absolute positioning."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    },
+    {
+      "id": "project-generator",
+      "displayName": "Project Generator",
+      "agentName": "project-generator-agent",
+      "root": "packages/project-generator",
+      "purpose": "Generate runnable web projects such as Next.js or static HTML from Design IR and delivery constraints",
+      "stack": "typescript-package-nextjs-output",
+      "writeScope": [
+        "packages/project-generator/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/project-generator.md",
+        "docs/architecture/design-ir.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Generate maintainable project structure, not only pixel-positioned HTML.",
+        "Keep framework-specific output behind generator adapters.",
+        "Expose a stable stage entrypoint that delivery-runner can invoke to regenerate generated projects from Design IR without hand-written page edits."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    },
+    {
+      "id": "agent-environment",
+      "displayName": "Agent Environment",
+      "agentName": "agent-environment-agent",
+      "root": "packages/agent-environment",
+      "purpose": "Provide the build/run environment for generated projects, including dependencies, environment variables, build runtime, browser runtime, and agent tools",
+      "stack": "typescript-package-docker-playwright",
+      "writeScope": [
+        "packages/agent-environment/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/agent-environment.md",
+        "docs/architecture/delivery-pipeline.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Use Docker as the first isolation boundary before designing a hosted agent platform.",
+        "Make install, build, run, and browser availability explicit in environment reports."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    },
+    {
+      "id": "verification-loop",
+      "displayName": "Verification Loop",
+      "agentName": "verification-loop-agent",
+      "root": "packages/verification-loop",
+      "purpose": "Run browser checks, Playwright screenshots, visual comparison, and verification reports for generated websites",
+      "stack": "typescript-package-playwright",
+      "writeScope": [
+        "packages/verification-loop/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/deployment-adapters/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/verification-loop.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Treat build success, browser rendering, screenshot capture, and visual diff as separate evidence.",
+        "Do not mark delivery complete without fresh browser verification evidence."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    },
+    {
+      "id": "deployment-adapters",
+      "displayName": "Deployment Adapters",
+      "agentName": "deployment-adapters-agent",
+      "root": "packages/deployment-adapters",
+      "purpose": "Expose deployment tool contracts for Vercel, Cloudflare, AWS, or self-hosted preview targets without binding agents to one provider",
+      "stack": "typescript-package-deployment-adapters",
+      "writeScope": [
+        "packages/deployment-adapters/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/delivery-runner/**"
+      ],
+      "readBefore": [
+        "docs/architecture/deployment-adapters.md",
+        "docs/architecture/delivery-pipeline.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Do not build a hosting platform; use existing providers through replaceable adapters.",
+        "Expose deploy, getDeploymentUrl, rollback, and inspect as provider-neutral operations."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    },
+    {
+      "id": "delivery-runner",
+      "displayName": "Delivery Runner",
+      "agentName": "delivery-runner-agent",
+      "root": "packages/delivery-runner",
+      "purpose": "Orchestrate source ingest, design understanding, project generation, agent environment execution, verification, deployment, and accessible website reporting",
+      "stack": "typescript-package-cli",
+      "writeScope": [
+        "packages/delivery-runner/**"
+      ],
+      "protectedScope": [
+        "packages/source-adapters/**",
+        "packages/design-understanding/**",
+        "packages/project-generator/**",
+        "packages/agent-environment/**",
+        "packages/verification-loop/**",
+        "packages/deployment-adapters/**"
+      ],
+      "readBefore": [
+        "docs/architecture/delivery-pipeline.md",
+        "docs/experiments/experiment-01.md"
+      ],
+      "verifyCommands": [],
+      "constraints": [
+        "Preserve step artifacts so failed deliveries can be debugged and retried.",
+        "The delivery endpoint is an accessible website plus a verification report, not merely generated code.",
+        "Expose a project-local workflow entrypoint that runs source ingest or reuse, Design IR generation, project generation, environment build/run, screenshot capture, visual diff, deploy dry-run, and delivery report.",
+        "Do not mark final delivery complete with report-only helpers; the delivery-runner entrypoint is the end-to-end acceptance surface."
+      ],
+      "completionReport": [
+        "Changed files",
+        "Verification evidence",
+        "Follow-up work"
+      ]
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "id": "runtime-drift",
+        "command": "agent-fabric generate --runtime all --target . --check",
+        "description": "Ensure generated runtime instructions match Agent Fabric workflow sources."
+      }
+    ]
+  }
+}

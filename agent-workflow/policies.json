@@ -1,0 +1,74 @@
+{
+  "principles": [
+    "OpenSpec captures durable facts and behavior.",
+    "GSD-style planning captures execution state and handoff context.",
+    "Superpowers-style quality gates define evidence before completion claims."
+  ],
+  "riskLevels": {
+    "low": {
+      "description": "Documentation, scaffolding, or isolated UI copy changes.",
+      "requiredGates": [
+        "verification_before_completion"
+      ]
+    },
+    "medium": {
+      "description": "Single-project feature or behavior changes.",
+      "requiredGates": [
+        "brainstorming",
+        "implementation_plan",
+        "verification_before_completion"
+      ]
+    },
+    "high": {
+      "description": "Cross-project contracts, authentication, data model, or release changes.",
+      "requiredGates": [
+        "brainstorming",
+        "implementation_plan",
+        "requesting_code_review",
+        "verification_before_completion"
+      ]
+    }
+  },
+  "qualityGates": {
+    "brainstorming": {
+      "skill": "brainstorming",
+      "appliesWhen": [
+        "Starting a new feature or behavior change."
+      ],
+      "evidence": [
+        "Goals, non-goals, acceptance criteria, and trade-offs are recorded."
+      ],
+      "superpowersSkill": "superpowers:brainstorming"
+    },
+    "implementation_plan": {
+      "skill": "writing-plans",
+      "appliesWhen": [
+        "Before multi-step implementation work."
+      ],
+      "evidence": [
+        "A concrete plan exists before code changes."
+      ],
+      "superpowersSkill": "superpowers:writing-plans"
+    },
+    "requesting_code_review": {
+      "skill": "requesting-code-review",
+      "appliesWhen": [
+        "High-risk or cross-project changes."
+      ],
+      "evidence": [
+        "Review findings are recorded or explicitly waived."
+      ],
+      "superpowersSkill": "superpowers:requesting-code-review"
+    },
+    "verification_before_completion": {
+      "skill": "verification-before-completion",
+      "appliesWhen": [
+        "Before claiming work is done."
+      ],
+      "evidence": [
+        "Fresh command output or skipped-check rationale is recorded."
+      ],
+      "superpowersSkill": "superpowers:verification-before-completion"
+    }
+  }
+}
