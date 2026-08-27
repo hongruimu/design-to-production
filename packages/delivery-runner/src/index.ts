@@ -39,6 +39,7 @@ export * from './visual-refinement-ledger.ts';
 export * from './visual-refinement-ownership.ts';
 export * from './visual-refinement-experiment.ts';
 export * from './visual-refinement-daily-runner.ts';
+export * from './visual-refinement-baseline.ts';
 
 export interface SourceArtifactLink {
   sourceId: string;
