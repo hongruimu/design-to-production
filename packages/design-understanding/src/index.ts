@@ -721,7 +721,7 @@ function collectButtonNodes(
     buttons.push({
       id: `${labelNode.id ?? child.id ?? `button-${buttons.length + 1}`}-button`,
       label: labelNode.characters,
-      variant: /start|register/i.test(labelNode.characters) ? 'primary' : 'secondary',
+      variant: buttonVariant(labelNode.characters),
       ...(child.absoluteBoundingBox ? { sourceBounds: normalizedBounds(child.absoluteBoundingBox, sectionBounds) } : {}),
       ...(visualStyle ? { visualStyle } : {}),
     });
@@ -739,7 +739,7 @@ function collectButtonNodes(
     buttons.push({
       id: `${textNode.id}-button`,
       label: textNode.text,
-      variant: /start|register/i.test(textNode.text) ? 'primary' : 'secondary',
+      variant: buttonVariant(textNode.text),
       ...(textNode.sourceBounds ? { sourceBounds: textNode.sourceBounds } : {}),
     });
   }
@@ -785,18 +785,27 @@ function isGenericContainer(node: FigmaNodeLike): boolean {
 }
 
 function classifySectionKind(node: FigmaNodeLike): string {
-  const value = figmaNodeSearchText(node);
+  const identityKind = classifySectionSearchText(`${node.id ?? ''} ${node.name ?? ''}`.toLowerCase());
+  if (identityKind) return identityKind;
 
-  if (/header|navigation|nav/.test(value)) return 'header';
-  if (/hero/.test(value)) return 'hero';
+  return classifySectionSearchText(figmaNodeSearchText(node)) ?? 'ambiguous';
+}
+
+function classifySectionSearchText(value: string): string | null {
+  if (/customer logos?|logo cloud/.test(value)) return 'integration-graphic';
+  if (/social proof|trusted worldwide|600 million users/.test(value)) return 'social-proof';
+  if (/pricing|pay as you grow/.test(value)) return 'pricing';
+  if (/(^|\s)faq($|\s)|frequently asked questions/.test(value)) return 'faq';
   if (/footer/.test(value)) return 'footer';
+  if (/(^|\s)(header|navigation|navbar|nav)($|\s)/.test(value)) return 'header';
+  if (/hero/.test(value)) return 'hero';
   if (/terminal|product[-\s]?preview/.test(value)) return 'product-preview';
   if (/integration|logo network/.test(value)) return 'integration-graphic';
   if (/dark|feature|simple helps your teams|instant analytics|metadata|seo/.test(value)) return 'feature-section';
   if (/testimonial|quote/.test(value)) return 'testimonial';
   if (/\bcta\b|call to action/.test(value)) return 'cta';
 
-  return 'ambiguous';
+  return null;
 }
 
 function visualSectionPriority(node: FigmaNodeLike): number {
@@ -1480,7 +1489,21 @@ function gradientDirection(handles?: Array<{ x?: number; y?: number }>): 'horizo
 }
 
 function isButtonText(value: string): boolean {
-  return /start free trial|learn more|register|login/i.test(value);
+  const normalized = value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*(?:->|→|›|»)\s*$/, '');
+
+  if (!normalized || normalized.length > 64) {
+    return false;
+  }
+
+  return /^(?:get started|start(?: your)?(?: \d+[- ]day)? free trial|free trial for \d+ days|learn more|register|log ?in|pricing\s*&\s*faq)$/.test(normalized);
+}
+
+function buttonVariant(value: string): string {
+  return /^(?:get started|start|free trial|register)/i.test(value.trim()) ? 'primary' : 'secondary';
 }
 
 function colorToHex(color: { r?: number; g?: number; b?: number }): string {

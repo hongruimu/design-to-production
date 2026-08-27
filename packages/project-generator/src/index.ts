@@ -194,6 +194,12 @@ export interface GeneratedProject {
   files: GeneratedProjectFile[];
 }
 
+interface FontAvailability {
+  defaultFamily: string;
+  sourceFontKeys: Set<string>;
+  bundledInterWeights: Set<number>;
+}
+
 export interface ProjectGenerationStageInput {
   designIrPath: string;
   outputDirectory: string;
@@ -215,6 +221,8 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
   const projectName = normalizePackageName(input.projectName);
   const assetFiles = renderProjectAssetFiles(input.designIr);
   const fontFiles = renderProjectFontFiles(input.designIr);
+  const bundledInterWeights = collectBundledInterWeights(input.designIr);
+  const fontAvailability = createFontAvailability(input.designIr, bundledInterWeights);
 
   return {
     framework: 'nextjs',
@@ -222,7 +230,7 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
     files: [
       {
         path: 'package.json',
-        contents: `${JSON.stringify(createPackageJson(projectName), null, 2)}\n`,
+        contents: `${JSON.stringify(createPackageJson(projectName, bundledInterWeights), null, 2)}\n`,
       },
       {
         path: 'next.config.mjs',
@@ -234,11 +242,11 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
       },
       {
         path: 'app/layout.tsx',
-        contents: renderLayout(input.designIr.page.name),
+        contents: renderLayout(input.designIr.page.name, bundledInterWeights),
       },
       {
         path: 'app/page.tsx',
-        contents: renderPage(input.designIr),
+        contents: renderPage(input.designIr, fontAvailability),
       },
       {
         path: 'app/globals.css',
@@ -293,7 +301,7 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
   };
 }
 
-function createPackageJson(projectName: string): Record<string, unknown> {
+function createPackageJson(projectName: string, bundledInterWeights: number[]): Record<string, unknown> {
   return {
     name: projectName,
     private: true,
@@ -303,7 +311,7 @@ function createPackageJson(projectName: string): Record<string, unknown> {
       start: 'next start',
     },
     dependencies: {
-      '@next/font': '^14.2.15',
+      ...(bundledInterWeights.length > 0 ? { '@fontsource/inter': '^5.3.0' } : {}),
       next: '^15.0.0',
       react: '^19.0.0',
       'react-dom': '^19.0.0',
@@ -340,8 +348,12 @@ function createTsConfig(): Record<string, unknown> {
   };
 }
 
-function renderLayout(title: string): string {
-  return `import './globals.css';
+function renderLayout(title: string, bundledInterWeights: number[]): string {
+  const fontImports = bundledInterWeights
+    .map((weight) => `import '@fontsource/inter/${weight}.css';`)
+    .join('\n');
+
+  return `${fontImports}${fontImports ? '\n' : ''}import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -358,13 +370,83 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 `;
 }
 
-function renderPage(designIr: DesignIrV0Like): string {
+function collectBundledInterWeights(designIr: DesignIrV0Like): number[] {
+  const sourceFonts = designIr.sourceArtifact.fontAssets ?? [];
+  const defaultFamily = firstTypographyValue(designIr.tokens.typography)?.fontFamily ?? 'Inter';
+  const requestedFonts = [
+    { family: defaultFamily, weight: 400 },
+    ...Object.values(designIr.tokens.typography).map((typography) => ({
+      family: typography.fontFamily,
+      weight: typography.fontWeight,
+    })),
+    ...designIr.sections.flatMap((section) => section.text.map((text) => ({
+      family: text.typography?.fontFamily ?? defaultFamily,
+      weight: text.typography?.fontWeight ?? 400,
+    }))),
+  ];
+  const weights = new Set<number>();
+
+  for (const requestedFont of requestedFonts) {
+    const family = requestedFont.family.trim().toLowerCase();
+    if (family !== 'inter' && !family.startsWith('inter ')) {
+      continue;
+    }
+
+    const normalizedWeight = normalizeFontWeight(requestedFont.weight);
+    const hasSourceFont = sourceFonts.some((fontAsset) => (
+      fontAsset.family.trim().toLowerCase() === family
+      && normalizeFontWeight(fontAsset.weight) === normalizedWeight
+    ));
+    if (!hasSourceFont) {
+      weights.add(normalizedWeight);
+    }
+  }
+
+  return [...weights].sort((left, right) => left - right);
+}
+
+function createFontAvailability(designIr: DesignIrV0Like, bundledInterWeights: number[]): FontAvailability {
+  return {
+    defaultFamily: firstTypographyValue(designIr.tokens.typography)?.fontFamily ?? 'Inter',
+    sourceFontKeys: new Set((designIr.sourceArtifact.fontAssets ?? []).map((fontAsset) => (
+      fontAvailabilityKey(fontAsset.family, fontAsset.weight)
+    ))),
+    bundledInterWeights: new Set(bundledInterWeights),
+  };
+}
+
+function hasReproducibleFont(
+  typography: DesignIrSectionLike['text'][number]['typography'],
+  availability: FontAvailability
+): boolean {
+  const family = typography?.fontFamily ?? availability.defaultFamily;
+  const weight = normalizeFontWeight(typography?.fontWeight ?? 400);
+  if (availability.sourceFontKeys.has(fontAvailabilityKey(family, weight))) {
+    return true;
+  }
+
+  const normalizedFamily = family.trim().toLowerCase();
+  return (normalizedFamily === 'inter' || normalizedFamily.startsWith('inter '))
+    && availability.bundledInterWeights.has(weight);
+}
+
+function fontAvailabilityKey(family: string, weight: number): string {
+  return `${family.trim().toLowerCase()}:${normalizeFontWeight(weight)}`;
+}
+
+function normalizeFontWeight(weight: number): number {
+  return Math.min(900, Math.max(100, Math.round(weight / 100) * 100));
+}
+
+function renderPage(designIr: DesignIrV0Like, fontAvailability: FontAvailability): string {
   const usePageCoordinates = shouldUsePageCoordinateLayout(designIr);
   const pageClassName = usePageCoordinates ? 'page-shell page-shell-bounds' : 'page-shell';
   const pageStyle = usePageCoordinates
     ? ` style={{ width: ${roundCssNumber(designIr.page.width)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
     : '';
-  const sections = designIr.sections.map((section) => renderSection(section, designIr.page.id, usePageCoordinates)).join('\n\n');
+  const sections = sectionsForRendering(designIr.sections, usePageCoordinates)
+    .map((section) => renderSection(section, designIr.page.id, usePageCoordinates, fontAvailability))
+    .join('\n\n');
 
   return `const sourceArtifact = ${JSON.stringify(designIr.sourceArtifact, null, 2)};
 
@@ -379,7 +461,34 @@ ${indent(sections, 6)}
 `;
 }
 
-function renderSection(section: DesignIrSectionLike, rootNodeId?: string, usePageCoordinates = false): string {
+function sectionsForRendering(sections: DesignIrSectionLike[], usePageCoordinates: boolean): DesignIrSectionLike[] {
+  if (!usePageCoordinates) {
+    return sections;
+  }
+
+  return sections
+    .map((section, sourceIndex) => ({ section, sourceIndex }))
+    .sort((left, right) => {
+      const leftBounds = left.section.sourceNode?.bounds;
+      const rightBounds = right.section.sourceNode?.bounds;
+
+      if (!leftBounds || !rightBounds) {
+        return leftBounds ? -1 : rightBounds ? 1 : left.sourceIndex - right.sourceIndex;
+      }
+
+      return leftBounds.y - rightBounds.y
+        || leftBounds.x - rightBounds.x
+        || left.sourceIndex - right.sourceIndex;
+    })
+    .map(({ section }) => section);
+}
+
+function renderSection(
+  section: DesignIrSectionLike,
+  rootNodeId: string | undefined,
+  usePageCoordinates: boolean,
+  fontAvailability: FontAvailability
+): string {
   const tagName = section.kind === 'header' ? 'header' : section.kind === 'footer' ? 'footer' : 'section';
   const sectionKind = section.kind ? ` data-section-kind="${escapeAttribute(section.kind)}"` : '';
   const sourceVisualClass = section.sourceNode?.visualStyle ? ' section-source-visual' : '';
@@ -388,12 +497,13 @@ function renderSection(section: DesignIrSectionLike, rootNodeId?: string, usePag
   const contentClassName = `${section.sourceNode?.bounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}`;
   const contentStyle = section.sourceNode?.bounds?.width ? ` style={{ maxWidth: ${roundCssNumber(section.sourceNode.bounds.width)} }}` : '';
   const backgrounds = renderSectionBackgroundLayers(section.sourceNode?.visualStyle).join('\n');
+  const decorations = renderSectionDecorations(section).join('\n');
   const buttonLabels = new Set(section.buttons.map((button) => button.label));
   const coveredNodeIds = visualRegionCoveredNodeIds(section.assets ?? [], section);
   const textNodes = section.text
     .filter((node) => !isCoveredTextNode(node, coveredNodeIds))
     .filter((node) => !(node.role === 'label' && buttonLabels.has(node.text)))
-    .map((node, nodeIndex) => renderTextNode(node, section, nodeIndex))
+    .map((node, nodeIndex) => renderTextNode(node, section, nodeIndex, fontAvailability))
     .join('\n');
   const images = renderableAssets(section, rootNodeId).map(renderImageNode).join('\n');
   const buttons = section.buttons.map(renderButtonNode).join('\n');
@@ -404,7 +514,7 @@ function renderSection(section: DesignIrSectionLike, rootNodeId?: string, usePag
 
   return `<${tagName} className="${className}"${sectionKind}${sectionStyle}>
   <div className="${contentClassName}"${contentStyle}>
-${indent([backgrounds, textNodes, images, buttons].filter(Boolean).join('\n'), 4)}${ambiguity}
+${indent([backgrounds, decorations, textNodes, images, buttons].filter(Boolean).join('\n'), 4)}${ambiguity}
   </div>
 </${tagName}>`;
 }
@@ -430,10 +540,73 @@ function renderSectionBackgroundLayers(visualStyle?: SourceSectionVisualStyle): 
   });
 }
 
-function renderTextNode(node: DesignIrSectionLike['text'][number], section: DesignIrSectionLike, nodeIndex: number): string {
+function renderSectionDecorations(section: DesignIrSectionLike): string[] {
+  if (section.kind === 'pricing') {
+    return renderPricingCardDecorations(section);
+  }
+
+  if (section.kind === 'faq') {
+    return renderFaqSeparatorDecorations(section);
+  }
+
+  return [];
+}
+
+function renderPricingCardDecorations(section: DesignIrSectionLike): string[] {
+  return section.buttons.flatMap((button) => {
+    const buttonBounds = button.sourceBounds;
+    if (!buttonBounds) {
+      return [];
+    }
+
+    const columnText = section.text.filter((node) => {
+      const bounds = node.sourceBounds;
+      if (!bounds || bounds.y >= buttonBounds.y || bounds.width > buttonBounds.width) {
+        return false;
+      }
+
+      const centerX = bounds.x + bounds.width / 2;
+      return centerX >= buttonBounds.x && centerX <= buttonBounds.x + buttonBounds.width;
+    });
+    if (columnText.length === 0) {
+      return [];
+    }
+
+    const cardPadding = 32;
+    const top = Math.max(0, Math.min(...columnText.map((node) => node.sourceBounds?.y ?? buttonBounds.y)) - cardPadding);
+    const left = Math.max(0, buttonBounds.x - cardPadding);
+    const width = buttonBounds.width + cardPadding * 2;
+    const height = buttonBounds.y + buttonBounds.height + cardPadding - top;
+
+    return [`<div className="section-decoration pricing-card-decoration" aria-hidden="true" style={{ left: ${roundCssNumber(left)}, top: ${roundCssNumber(top)}, width: ${roundCssNumber(width)}, height: ${roundCssNumber(height)} }}></div>`];
+  });
+}
+
+function renderFaqSeparatorDecorations(section: DesignIrSectionLike): string[] {
+  const questions = section.text
+    .filter((node) => node.role !== 'heading' && node.sourceBounds && (node.typography?.fontWeight ?? 0) >= 500)
+    .sort((left, right) => (left.sourceBounds?.y ?? 0) - (right.sourceBounds?.y ?? 0));
+
+  return questions.slice(1).map((question) => {
+    const bounds = question.sourceBounds as SourceBounds;
+    return `<div className="section-decoration faq-separator-decoration" aria-hidden="true" style={{ left: ${roundCssNumber(bounds.x)}, top: ${roundCssNumber(Math.max(0, bounds.y - 25))}, width: ${roundCssNumber(bounds.width)} }}></div>`;
+  });
+}
+
+function renderTextNode(
+  node: DesignIrSectionLike['text'][number],
+  section: DesignIrSectionLike,
+  nodeIndex: number,
+  fontAvailability: FontAvailability
+): string {
   const content = renderTextContent(node.text);
   const className = node.sourceBounds ? ' className="text-node text-node-positioned"' : '';
-  const style = semanticNodeStyle(node.sourceBounds, node.typography, node.visualStyle);
+  const style = semanticNodeStyle(
+    node.sourceBounds,
+    node.typography,
+    node.visualStyle,
+    hasReproducibleFont(node.typography, fontAvailability)
+  );
 
   if (node.role === 'heading') {
     return section.kind === 'hero' || (!section.kind && nodeIndex === 0)
@@ -463,7 +636,15 @@ function renderImageNode(asset: RenderableAsset): string {
 
 function renderButtonNode(node: DesignIrSectionLike['buttons'][number]): string {
   const positionedClass = node.sourceBounds ? ' button-positioned' : '';
-  return `<button className="button ${className(`button-${node.variant}`)}${positionedClass}"${buttonNodeStyle(node.sourceBounds, node.visualStyle)}>${escapeText(node.label)}</button>`;
+  const plainClass = node.sourceBounds
+    && node.variant === 'secondary'
+    && node.visualStyle?.color
+    && !node.visualStyle.backgroundColor
+    && !node.visualStyle.backgroundLinearGradient
+    && typeof node.visualStyle.borderRadius !== 'number'
+    ? ' button-plain'
+    : '';
+  return `<button className="button ${className(`button-${node.variant}`)}${plainClass}${positionedClass}"${buttonNodeStyle(node.sourceBounds, node.visualStyle)}>${escapeText(node.label)}</button>`;
 }
 
 function buttonNodeStyle(
@@ -605,6 +786,24 @@ body {
   pointer-events: none;
 }
 
+.section-decoration {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.pricing-card-decoration {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(17, 25, 40, 0.08);
+}
+
+.faq-separator-decoration {
+  height: 1px;
+  background: #e5e7eb;
+}
+
 .section-content {
   display: flex;
   flex-direction: column;
@@ -696,6 +895,17 @@ p {
   background: var(--color-text-primary);
 }
 
+.button-secondary {
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 1px solid #e5e7eb;
+}
+
+.button-plain {
+  border-color: transparent;
+  width: auto !important;
+}
+
 .button-positioned {
   position: absolute;
   z-index: 2;
@@ -723,12 +933,46 @@ p {
   border-radius: 0;
 }
 
-.section-content-bounds > :not(.section-source-background):not(.asset-visual-positioned):not(.text-node-positioned):not(.button-positioned) {
+.section-content-bounds > :not(.section-source-background):not(.section-decoration):not(.asset-visual-positioned):not(.text-node-positioned):not(.button-positioned) {
   position: relative;
   z-index: 1;
 }
 
 @media (max-width: 900px) {
+  .page-shell-bounds {
+    width: 100% !important;
+    min-height: 100vh !important;
+    overflow: visible;
+  }
+
+  .section-page-positioned {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .section-content-bounds {
+    padding: 48px 24px;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .section-header .section-content-bounds {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .section-header .text-node-positioned:first-child {
+    flex-basis: 100%;
+    text-align: center !important;
+  }
+
   .asset-visual-positioned,
   .text-node-positioned,
   .button-positioned {
@@ -746,6 +990,35 @@ p {
   .button-positioned {
     width: auto !important;
     min-height: 0 !important;
+  }
+
+  .button-positioned {
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 10px 16px;
+  }
+
+  .section-hero h1.text-node-positioned {
+    order: 1;
+    width: 100% !important;
+    font-size: clamp(2.5rem, 12vw, 3.75rem) !important;
+    line-height: 1.05 !important;
+  }
+
+  .section-hero p.text-node-positioned {
+    order: 2;
+  }
+
+  .section-hero .button-positioned {
+    order: 3;
+  }
+
+  .section-hero .asset-visual-positioned {
+    order: 4;
+  }
+
+  .section-decoration {
+    display: none;
   }
 }
 
@@ -947,7 +1220,8 @@ function imageBoundsFromAsset(assets: DesignIrAssetReferenceLike[], imageId: str
 function semanticNodeStyle(
   sourceBounds?: SourceBounds,
   typography?: DesignIrSectionLike['text'][number]['typography'],
-  visualStyle?: DesignIrSectionLike['text'][number]['visualStyle']
+  visualStyle?: DesignIrSectionLike['text'][number]['visualStyle'],
+  hasStableFont = false
 ): string {
   if (!sourceBounds && !visualStyle) {
     return '';
@@ -967,7 +1241,7 @@ function semanticNodeStyle(
       `fontWeight: ${roundCssNumber(typography.fontWeight)}`,
       ...(typeof typography.letterSpacing === 'number' ? [`letterSpacing: '${roundCssNumber(typography.letterSpacing)}px'`] : []),
       ...(typography.textAlign ? [`textAlign: ${quoteStyleString(typography.textAlign)}`] : []),
-      ...(shouldApplyCenteredTextFallbackOffset(sourceBounds, typography) ? [`transform: 'translateX(-3px)'`] : []),
+      ...(shouldApplyCenteredTextFallbackOffset(sourceBounds, typography, hasStableFont) ? [`transform: 'translateX(-3px)'`] : []),
     ] : []),
     ...(visualStyle?.linearGradient ? gradientTextStyleEntries(visualStyle.linearGradient) : []),
     ...(visualStyle?.color ? [`color: ${quoteStyleString(visualStyle.color)}`] : []),
@@ -978,9 +1252,10 @@ function semanticNodeStyle(
 
 function shouldApplyCenteredTextFallbackOffset(
   sourceBounds: SourceBounds | undefined,
-  typography: DesignIrSectionLike['text'][number]['typography']
+  typography: DesignIrSectionLike['text'][number]['typography'],
+  hasStableFont: boolean
 ): boolean {
-  return Boolean(sourceBounds && typography?.textAlign === 'center');
+  return Boolean(sourceBounds && typography?.textAlign === 'center' && !hasStableFont);
 }
 
 function cssFontStack(fontFamily: string): string {

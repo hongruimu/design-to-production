@@ -46,8 +46,12 @@ export interface FigmaReferenceInput {
   artifactRoot: string;
   includeSvg?: boolean;
   exportNodeIds?: string[];
+  autoExportImageFillNodes?: boolean;
+  autoExportVectorGroups?: boolean;
+  maxAutoExportVectorNodes?: number;
   capturedAt?: string;
   accessToken?: string;
+  renderRetryDelaysMs?: number[];
 }
 
 export interface ParsedFigmaReference {
@@ -64,8 +68,12 @@ export interface FigmaApiClient {
   getNodeTree(reference: ParsedFigmaReference, context: FigmaApiRequestContext): Promise<unknown>;
   getRenderedImage(
     reference: ParsedFigmaReference,
-    options: FigmaApiRequestContext & { format: FigmaImageFormat }
+    options: FigmaApiRequestContext & { format: FigmaImageFormat; scale?: number }
   ): Promise<Uint8Array | ArrayBuffer | string>;
+  getRenderedImages?(
+    reference: ParsedFigmaReference,
+    options: FigmaApiRequestContext & { nodeIds: string[]; format: FigmaImageFormat; scale?: number }
+  ): Promise<Record<string, Uint8Array | ArrayBuffer | string | null>>;
 }
 
 export interface FigmaArtifactRecord {
@@ -122,6 +130,7 @@ export interface FigmaSourceMetadata {
     fileKey: string;
     nodeId: string;
     sourceUrl: string | null;
+    renderScale?: number;
     version?: string;
   };
   artifacts: {
@@ -245,21 +254,58 @@ export async function fetchFigmaSourceArtifacts(
     const nodeTree = await client.getNodeTree(reference, { accessToken });
     const nodeTreeRecord = await writeArtifact(nodeTreePath, `${JSON.stringify(nodeTree, null, 2)}\n`);
 
-    const pngImage = await client.getRenderedImage(reference, { accessToken, format: 'png' });
-    const pngRecord = await writeArtifact(baselineImagePath, renderContentToBuffer(pngImage));
-
-    const svgRecord = svgPath
-      ? await writeArtifact(svgPath, renderContentToBuffer(await client.getRenderedImage(reference, { accessToken, format: 'svg' })))
-      : undefined;
-
     const warnings: string[] = [];
+    const renderScale = selectFigmaRenderScale(nodeTree, reference.nodeId);
+    if (renderScale < 1) {
+      warnings.push(`Figma baseline uses render scale ${renderScale} to keep the longest image dimension within 4096px.`);
+    }
+
+    const pngRender = await renderFigmaImageWithRetry(
+      client,
+      reference,
+      { accessToken, format: 'png', scale: renderScale },
+      input.renderRetryDelaysMs
+    );
+    if (pngRender.attempts > 1) {
+      warnings.push(`Figma png baseline render succeeded after ${pngRender.attempts} attempts.`);
+    }
+    const pngRecord = await writeArtifact(baselineImagePath, renderContentToBuffer(pngRender.content));
+
+    let svgRecord: FigmaArtifactRecord | undefined;
+    if (svgPath) {
+      const svgRender = await renderFigmaImageWithRetry(
+        client,
+        reference,
+        { accessToken, format: 'svg', scale: renderScale },
+        input.renderRetryDelaysMs
+      );
+      if (svgRender.attempts > 1) {
+        warnings.push(`Figma svg baseline render succeeded after ${svgRender.attempts} attempts.`);
+      }
+      svgRecord = await writeArtifact(svgPath, renderContentToBuffer(svgRender.content));
+    }
+
+    const discoveredImageNodeIds = input.autoExportImageFillNodes
+      ? discoverImageFillNodeIds(nodeTree, reference.nodeId)
+      : [];
+    const discoveredVectorGroupNodeIds = input.autoExportVectorGroups
+      ? discoverVectorGroupNodeIds(nodeTree, reference.nodeId)
+      : [];
+    const maxAutoExportVectorNodes = normalizeAutoExportVectorNodeLimit(input.maxAutoExportVectorNodes);
+    const selectedVectorGroupNodeIds = discoveredVectorGroupNodeIds.slice(0, maxAutoExportVectorNodes);
+    if (selectedVectorGroupNodeIds.length < discoveredVectorGroupNodeIds.length) {
+      warnings.push(
+        `Automatically discovered vector exports were limited from ${discoveredVectorGroupNodeIds.length} to ${selectedVectorGroupNodeIds.length} nodes.`
+      );
+    }
     const nodeAssets = await exportSelectedNodeAssets({
       artifactDirectory,
       accessToken,
       client,
       reference,
-      nodeIds: input.exportNodeIds ?? [],
+      nodeIds: [...(input.exportNodeIds ?? []), ...discoveredImageNodeIds, ...selectedVectorGroupNodeIds],
       warnings,
+      renderRetryDelaysMs: input.renderRetryDelaysMs,
     });
 
     const metadata: FigmaSourceMetadata = {
@@ -274,6 +320,7 @@ export async function fetchFigmaSourceArtifacts(
         fileKey: reference.fileKey,
         nodeId: reference.nodeId,
         sourceUrl: reference.sourceUrl,
+        renderScale,
         ...figmaVersionField(nodeTree),
       },
       artifacts: {
@@ -416,47 +463,113 @@ async function exportSelectedNodeAssets(input: {
   reference: ParsedFigmaReference;
   nodeIds: string[];
   warnings: string[];
+  renderRetryDelaysMs?: number[];
 }): Promise<FigmaNodeAssetRecord[]> {
   const normalizedNodeIds = [...new Set(input.nodeIds.map(normalizeNodeId))];
   const assetRecords: FigmaNodeAssetRecord[] = [];
 
-  for (const nodeId of normalizedNodeIds) {
-    const source: FigmaAssetExportSource = {
-      fileKey: input.reference.fileKey,
-      nodeId,
-      sourceUrl: input.reference.sourceUrl,
-    };
+  if (input.client.getRenderedImages) {
+    for (let index = 0; index < normalizedNodeIds.length; index += 20) {
+      const nodeIds = normalizedNodeIds.slice(index, index + 20);
 
+      try {
+        const renderedBatch = await renderFigmaImagesWithRetry(
+          input.client,
+          input.reference,
+          { accessToken: input.accessToken, nodeIds, format: 'png' },
+          input.renderRetryDelaysMs
+        );
+        if (renderedBatch.attempts > 1) {
+          input.warnings.push(`Figma node batch render succeeded after ${renderedBatch.attempts} attempts.`);
+        }
+
+        for (const nodeId of nodeIds) {
+          const renderedAsset = renderedBatch.content[nodeId];
+          if (renderedAsset === null || renderedAsset === undefined) {
+            recordFailedNodeAsset(
+              assetRecords,
+              input,
+              nodeId,
+              'Figma image render response did not include a URL for the selected node'
+            );
+            continue;
+          }
+
+          assetRecords.push(await writeExportedNodeAsset(input, nodeId, renderedAsset));
+        }
+      } catch (error) {
+        const reason = redactSecret(error instanceof Error ? error.message : String(error), input.accessToken);
+        for (const nodeId of nodeIds) {
+          recordFailedNodeAsset(assetRecords, input, nodeId, reason);
+        }
+      }
+    }
+
+    return assetRecords;
+  }
+
+  for (const nodeId of normalizedNodeIds) {
     try {
-      const renderedAsset = await input.client.getRenderedImage(
+      const renderedAsset = await renderFigmaImageWithRetry(
+        input.client,
         { ...input.reference, nodeId },
-        { accessToken: input.accessToken, format: 'png' }
+        { accessToken: input.accessToken, format: 'png' },
+        input.renderRetryDelaysMs
       );
-      const assetPath = path.join(input.artifactDirectory, 'assets', `${assetFileStem(nodeId)}.png`);
-      const artifact = await writeArtifact(assetPath, renderContentToBuffer(renderedAsset));
-      assetRecords.push({
-        ...artifact,
-        status: 'exported',
-        evidence: 'provider-backed',
-        nodeId,
-        source,
-        format: 'png',
-      });
+      if (renderedAsset.attempts > 1) {
+        input.warnings.push(`Figma node ${nodeId} render succeeded after ${renderedAsset.attempts} attempts.`);
+      }
+      assetRecords.push(await writeExportedNodeAsset(input, nodeId, renderedAsset.content));
     } catch (error) {
       const reason = redactSecret(error instanceof Error ? error.message : String(error), input.accessToken);
-      assetRecords.push({
-        status: 'failed',
-        evidence: 'provider-backed-unavailable',
-        nodeId,
-        source,
-        format: 'png',
-        reason,
-      });
-      input.warnings.push(`Failed to export Figma node ${nodeId} as png: ${reason}`);
+      recordFailedNodeAsset(assetRecords, input, nodeId, reason);
     }
   }
 
   return assetRecords;
+}
+
+async function writeExportedNodeAsset(
+  input: Pick<Parameters<typeof exportSelectedNodeAssets>[0], 'artifactDirectory' | 'reference'>,
+  nodeId: string,
+  renderedAsset: Uint8Array | ArrayBuffer | string
+): Promise<FigmaExportedNodeAssetRecord> {
+  const assetPath = path.join(input.artifactDirectory, 'assets', `${assetFileStem(nodeId)}.png`);
+  const artifact = await writeArtifact(assetPath, renderContentToBuffer(renderedAsset));
+
+  return {
+    ...artifact,
+    status: 'exported',
+    evidence: 'provider-backed',
+    nodeId,
+    source: nodeAssetSource(input.reference, nodeId),
+    format: 'png',
+  };
+}
+
+function recordFailedNodeAsset(
+  assetRecords: FigmaNodeAssetRecord[],
+  input: Pick<Parameters<typeof exportSelectedNodeAssets>[0], 'reference' | 'warnings'>,
+  nodeId: string,
+  reason: string
+): void {
+  assetRecords.push({
+    status: 'failed',
+    evidence: 'provider-backed-unavailable',
+    nodeId,
+    source: nodeAssetSource(input.reference, nodeId),
+    format: 'png',
+    reason,
+  });
+  input.warnings.push(`Failed to export Figma node ${nodeId} as png: ${reason}`);
+}
+
+function nodeAssetSource(reference: ParsedFigmaReference, nodeId: string): FigmaAssetExportSource {
+  return {
+    fileKey: reference.fileKey,
+    nodeId,
+    sourceUrl: reference.sourceUrl,
+  };
 }
 
 function assetFileStem(nodeId: string): string {
@@ -473,6 +586,257 @@ function renderContentToBuffer(content: Uint8Array | ArrayBuffer | string): Buff
   }
 
   return Buffer.from(content);
+}
+
+async function renderFigmaImageWithRetry(
+  client: FigmaApiClient,
+  reference: ParsedFigmaReference,
+  options: FigmaApiRequestContext & { format: FigmaImageFormat; scale?: number },
+  retryDelaysMs: number[] = [250, 1000]
+): Promise<{ content: Uint8Array | ArrayBuffer | string; attempts: number }> {
+  return runFigmaRenderWithRetry(
+    () => client.getRenderedImage(reference, options),
+    retryDelaysMs
+  );
+}
+
+async function renderFigmaImagesWithRetry(
+  client: FigmaApiClient,
+  reference: ParsedFigmaReference,
+  options: FigmaApiRequestContext & { nodeIds: string[]; format: FigmaImageFormat; scale?: number },
+  retryDelaysMs?: number[]
+): Promise<{ content: Record<string, Uint8Array | ArrayBuffer | string | null>; attempts: number }> {
+  if (!client.getRenderedImages) {
+    throw new Error('Figma client does not support batched image rendering');
+  }
+
+  return runFigmaRenderWithRetry(
+    () => client.getRenderedImages!(reference, options),
+    retryDelaysMs
+  );
+}
+
+async function runFigmaRenderWithRetry<T>(
+  render: () => Promise<T>,
+  retryDelaysMs: number[] = [1000, 5000, 15000]
+): Promise<{ content: T; attempts: number }> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return {
+        content: await render(),
+        attempts: attempt + 1,
+      };
+    } catch (error) {
+      if (!isRetryableFigmaRenderError(error) || attempt >= retryDelaysMs.length) {
+        throw error;
+      }
+
+      await delay(Math.max(retryDelaysMs[attempt] ?? 0, retryAfterMilliseconds(error) ?? 0));
+    }
+  }
+}
+
+function isRetryableFigmaRenderError(error: unknown): boolean {
+  if (error instanceof FigmaHttpError) {
+    return error.status === 429 || error.status >= 500;
+  }
+
+  return /\b429\b|\b5\d\d\b/.test(error instanceof Error ? error.message : String(error));
+}
+
+function retryAfterMilliseconds(error: unknown): number | null {
+  return error instanceof FigmaHttpError ? error.retryAfterMs : null;
+}
+
+async function delay(milliseconds: number): Promise<void> {
+  if (milliseconds <= 0) {
+    return;
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function selectFigmaRenderScale(nodeTree: unknown, nodeId: string): number {
+  const bounds = selectedNodeBounds(nodeTree, nodeId);
+  const longestDimension = Math.max(bounds?.width ?? 0, bounds?.height ?? 0);
+  let scale = 1;
+
+  while (longestDimension * scale > 4096 && scale > 0.01) {
+    scale /= 2;
+  }
+
+  return scale;
+}
+
+function selectedNodeBounds(nodeTree: unknown, nodeId: string): { width: number; height: number } | null {
+  const document = selectedNodeDocument(nodeTree, nodeId);
+  if (!document) return null;
+
+  const bounds = isRecord(document.absoluteRenderBounds)
+    ? document.absoluteRenderBounds
+    : document.absoluteBoundingBox;
+
+  if (!isRecord(bounds) || typeof bounds.width !== 'number' || typeof bounds.height !== 'number') {
+    return null;
+  }
+
+  return { width: bounds.width, height: bounds.height };
+}
+
+function discoverImageFillNodeIds(nodeTree: unknown, selectedNodeId: string): string[] {
+  const document = selectedNodeDocument(nodeTree, selectedNodeId);
+  if (!document) return [];
+
+  const nodeIds: string[] = [];
+  visit(document, true);
+  return [...new Set(nodeIds)];
+
+  function visit(value: unknown, ancestorsVisible: boolean): void {
+    if (!isRecord(value)) return;
+
+    const visible = ancestorsVisible && value.visible !== false;
+    const nodeId = typeof value.id === 'string' ? normalizeNodeId(value.id) : null;
+    if (
+      visible
+      && nodeId
+      && nodeId !== normalizeNodeId(selectedNodeId)
+      && Array.isArray(value.fills)
+      && value.fills.some(isVisibleImageFill)
+    ) {
+      nodeIds.push(nodeId);
+    }
+
+    if (!visible || !Array.isArray(value.children)) return;
+    value.children.forEach((child) => visit(child, visible));
+  }
+}
+
+function discoverVectorGroupNodeIds(nodeTree: unknown, selectedNodeId: string): string[] {
+  const document = selectedNodeDocument(nodeTree, selectedNodeId);
+  if (!document) return [];
+
+  const nodeIds: string[] = [];
+  visit(document, true);
+  return [...new Set(nodeIds)];
+
+  function visit(value: unknown, ancestorsVisible: boolean): void {
+    if (!isRecord(value)) return;
+
+    const visible = ancestorsVisible && value.visible !== false;
+    if (!visible) return;
+
+    const nodeId = typeof value.id === 'string' ? normalizeNodeId(value.id) : null;
+    if (
+      nodeId
+      && nodeId !== normalizeNodeId(selectedNodeId)
+      && isExportableVectorGroup(value)
+    ) {
+      nodeIds.push(nodeId);
+      return;
+    }
+
+    if (Array.isArray(value.children)) {
+      value.children.forEach((child) => visit(child, visible));
+    }
+  }
+}
+
+function isExportableVectorGroup(value: Record<string, unknown>): boolean {
+  if (!['FRAME', 'GROUP', 'COMPONENT', 'INSTANCE'].includes(String(value.type))) {
+    return false;
+  }
+
+  const bounds = isRecord(value.absoluteBoundingBox) ? value.absoluteBoundingBox : value.absoluteRenderBounds;
+  if (!isRecord(bounds) || typeof bounds.width !== 'number' || typeof bounds.height !== 'number') {
+    return false;
+  }
+
+  if (Array.isArray(value.fills) && value.fills.some(isVisiblePaint)) {
+    return false;
+  }
+
+  const content = summarizeVisibleVectorGroupContent(value);
+  if (content.textCount > 0 || content.imageFillCount > 0) {
+    return false;
+  }
+
+  const isWideVectorGroup = bounds.width >= 64
+    && bounds.height >= 16
+    && bounds.width / bounds.height >= 3
+    && content.vectorCount >= 2;
+  const isSmallVectorContainer = bounds.width >= 8
+    && bounds.height >= 8
+    && bounds.width <= 64
+    && bounds.height <= 64
+    && content.vectorCount >= 1;
+
+  return isWideVectorGroup || isSmallVectorContainer;
+}
+
+function normalizeAutoExportVectorNodeLimit(limit: number | undefined): number {
+  if (limit === undefined) {
+    return 48;
+  }
+
+  return Math.max(0, Math.floor(limit));
+}
+
+function summarizeVisibleVectorGroupContent(value: Record<string, unknown>): {
+  vectorCount: number;
+  textCount: number;
+  imageFillCount: number;
+} {
+  const summary = { vectorCount: 0, textCount: 0, imageFillCount: 0 };
+  for (const child of Array.isArray(value.children) ? value.children : []) {
+    visit(child, true);
+  }
+  return summary;
+
+  function visit(node: unknown, ancestorsVisible: boolean): void {
+    if (!isRecord(node)) return;
+    const visible = ancestorsVisible && node.visible !== false;
+    if (!visible) return;
+
+    if (node.type === 'VECTOR') summary.vectorCount += 1;
+    if (node.type === 'TEXT' || typeof node.characters === 'string') summary.textCount += 1;
+    if (Array.isArray(node.fills)) {
+      summary.imageFillCount += node.fills.filter(isVisibleImageFill).length;
+    }
+
+    if (Array.isArray(node.children)) {
+      node.children.forEach((child) => visit(child, visible));
+    }
+  }
+}
+
+function isVisiblePaint(value: unknown): boolean {
+  if (!isRecord(value) || value.visible === false || value.opacity === 0) {
+    return false;
+  }
+
+  if (isRecord(value.color) && value.color.a === 0) {
+    return false;
+  }
+
+  return typeof value.type === 'string';
+}
+
+function selectedNodeDocument(nodeTree: unknown, nodeId: string): Record<string, unknown> | null {
+  if (!isRecord(nodeTree) || !isRecord(nodeTree.nodes)) {
+    return null;
+  }
+
+  const normalizedNodeId = normalizeNodeId(nodeId);
+  const selectedNode = nodeTree.nodes[normalizedNodeId] ?? nodeTree.nodes[nodeId];
+  return isRecord(selectedNode) && isRecord(selectedNode.document) ? selectedNode.document : null;
+}
+
+function isVisibleImageFill(value: unknown): boolean {
+  return isRecord(value)
+    && value.type === 'IMAGE'
+    && value.visible !== false
+    && typeof value.imageRef === 'string'
+    && value.imageRef.length > 0;
 }
 
 function figmaVersionField(nodeTree: unknown): { version?: string } {
@@ -603,6 +967,18 @@ function redactSecret(message: string, secret: string): string {
   return secret ? message.split(secret).join('[REDACTED]') : message;
 }
 
+class FigmaHttpError extends Error {
+  readonly status: number;
+  readonly retryAfterMs: number | null;
+
+  constructor(message: string, status: number, retryAfterMs: number | null) {
+    super(message);
+    this.name = 'FigmaHttpError';
+    this.status = status;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
 const defaultFigmaApiClient: FigmaApiClient = {
   async getNodeTree(reference, context) {
     const response = await fetch(
@@ -613,24 +989,49 @@ const defaultFigmaApiClient: FigmaApiClient = {
     return response.json();
   },
   async getRenderedImage(reference, options) {
-    const imageResponse = await fetch(
-      `https://api.figma.com/v1/images/${encodeURIComponent(reference.fileKey)}?ids=${encodeURIComponent(reference.nodeId)}&format=${options.format}`,
-      { headers: figmaHeaders(options.accessToken) }
-    );
-    await assertOkResponse(imageResponse, 'Figma image render request failed');
-
-    const imagePayload = await imageResponse.json() as { images?: Record<string, string | null> };
-    const imageUrl = imagePayload.images?.[reference.nodeId];
-
-    if (!imageUrl) {
+    const renderedImages = await fetchRenderedFigmaImages(reference, [reference.nodeId], options);
+    const renderedImage = renderedImages[reference.nodeId];
+    if (renderedImage === null || renderedImage === undefined) {
       throw new Error('Figma image render response did not include a URL for the selected node');
+    }
+    return renderedImage;
+  },
+  async getRenderedImages(reference, options) {
+    return fetchRenderedFigmaImages(reference, options.nodeIds, options);
+  },
+};
+
+async function fetchRenderedFigmaImages(
+  reference: ParsedFigmaReference,
+  nodeIds: string[],
+  options: FigmaApiRequestContext & { format: FigmaImageFormat; scale?: number }
+): Promise<Record<string, Uint8Array | ArrayBuffer | string | null>> {
+  const query = new URLSearchParams({ ids: nodeIds.join(','), format: options.format });
+  if (options.scale !== undefined) {
+    query.set('scale', String(options.scale));
+  }
+  const imageResponse = await fetch(
+    `https://api.figma.com/v1/images/${encodeURIComponent(reference.fileKey)}?${query}`,
+    { headers: figmaHeaders(options.accessToken) }
+  );
+  await assertOkResponse(imageResponse, 'Figma image render request failed');
+
+  const imagePayload = await imageResponse.json() as { images?: Record<string, string | null> };
+  const renderedImages: Record<string, Uint8Array | ArrayBuffer | string | null> = {};
+  await Promise.all(nodeIds.map(async (nodeId) => {
+    const imageUrl = imagePayload.images?.[nodeId];
+    if (!imageUrl) {
+      renderedImages[nodeId] = null;
+      return;
     }
 
     const assetResponse = await fetch(imageUrl);
     await assertOkResponse(assetResponse, 'Figma rendered image download failed');
-    return assetResponse.arrayBuffer();
-  },
-};
+    renderedImages[nodeId] = await assetResponse.arrayBuffer();
+  }));
+
+  return renderedImages;
+}
 
 function figmaHeaders(accessToken: string): HeadersInit {
   return {
@@ -640,6 +1041,24 @@ function figmaHeaders(accessToken: string): HeadersInit {
 
 async function assertOkResponse(response: Response, failureMessage: string): Promise<void> {
   if (!response.ok) {
-    throw new Error(`${failureMessage}: ${response.status} ${response.statusText}`);
+    throw new FigmaHttpError(
+      `${failureMessage}: ${response.status} ${response.statusText}`,
+      response.status,
+      parseRetryAfterMilliseconds(response.headers.get('retry-after'))
+    );
   }
+}
+
+function parseRetryAfterMilliseconds(value: string | null): number | null {
+  if (!value) {
+    return null;
+  }
+
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) {
+    return Math.max(0, seconds * 1000);
+  }
+
+  const retryAt = Date.parse(value);
+  return Number.isNaN(retryAt) ? null : Math.max(0, retryAt - Date.now());
 }

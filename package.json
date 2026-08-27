@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "baseline:experiment-01": "node --experimental-strip-types ./run-experiment-01-regression-baseline.mjs"
+    "baseline:experiment-01": "node --experimental-strip-types ./run-experiment-01-regression-baseline.mjs",
+    "workflow:experiment-02": "node --experimental-strip-types ./run-experiment-02-workflow.mjs"
   },
   "dependencies": {
     "@hongruimu/agent-fabric-requirements": "^0.2.1"

@@ -40,6 +40,7 @@ export * from './visual-refinement-ownership.ts';
 export * from './visual-refinement-experiment.ts';
 export * from './visual-refinement-daily-runner.ts';
 export * from './visual-refinement-baseline.ts';
+export * from './experiment-02-generalization.ts';
 
 export interface SourceArtifactLink {
   sourceId: string;
@@ -199,6 +200,8 @@ export type LocalDeliveryWorkflowSourceInput =
       nodeId?: string;
       includeSvg?: boolean;
       exportNodeIds?: string[];
+      autoExportImageFillNodes?: boolean;
+      autoExportVectorGroups?: boolean;
       accessToken?: string;
     }
   | {
@@ -548,6 +551,8 @@ async function resolveSourceArtifacts(input: LocalDeliveryWorkflowInput): Promis
       nodeId: input.source.nodeId,
       includeSvg: input.source.includeSvg,
       exportNodeIds: input.source.exportNodeIds,
+      autoExportImageFillNodes: input.source.autoExportImageFillNodes,
+      autoExportVectorGroups: input.source.autoExportVectorGroups,
       accessToken: input.source.accessToken,
       capturedAt: input.generatedAt,
     });

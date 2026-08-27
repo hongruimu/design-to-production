@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "design-to-production.experiment-definition.v0",
+  "experimentId": "experiment-02-generalization-challenge",
+  "requirementId": "REQ-EXP02-GENERALIZATION",
+  "name": "Experiment 02: Landwind Component And Responsive Challenge",
+  "status": "source-selected",
+  "acceptanceIntent": "Verify reusable component recognition and desktop/mobile responsive behavior without using Landwind's existing implementation as generation input.",
+  "source": {
+    "sourceId": "experiment-02-generalization-challenge",
+    "sourceKind": "figma-api",
+    "sourceName": "Landwind - Tailwind CSS Landing Page (Community)",
+    "figmaUrl": "https://www.figma.com/design/xtCIZiSXjSEFKIiWHYuckn/Landwind---Tailwind-CSS-Landing-Page--Community-?node-id=1-16010&m=dev",
+    "fileKey": "xtCIZiSXjSEFKIiWHYuckn",
+    "nodeId": "1:16010",
+    "selectionStatus": "selected",
+    "finalAcceptanceBlockedUntilRealSource": false,
+    "referenceImplementationPolicy": "validation-only"
+  },
+  "challengeFocus": {
+    "primary": [
+      "component-reuse",
+      "responsive-layout"
+    ],
+    "expectedReusableRegions": [
+      "navigation",
+      "feature-groups",
+      "social-proof",
+      "pricing",
+      "faq",
+      "call-to-action",
+      "footer"
+    ],
+    "forbiddenGenerationInputs": [
+      "existing-landwind-html",
+      "existing-landwind-tailwind-source",
+      "full-page-screenshot"
+    ]
+  },
+  "paths": {
+    "experimentRoot": "examples/experiment-02-generalization-challenge",
+    "artifactRoot": "examples/experiment-02-generalization-challenge/artifacts",
+    "sourceRoot": "examples/experiment-02-generalization-challenge/source",
+    "generatedProjectRoot": "examples/experiment-02-generalization-challenge/generated/app"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 5344,
+    "status": "confirmed"
+  },
+  "responsiveViewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 5344,
+      "role": "primary-visual-baseline"
+    },
+    {
+      "id": "mobile",
+      "width": 390,
+      "height": 844,
+      "role": "responsive-behavior"
+    }
+  ],
+  "acceptanceGates": {
+    "requiresExperiment01BaselinePass": true,
+    "requiresFigmaApiSourceForFinalAcceptance": true,
+    "forbidFullPageScreenshotSubstitution": true,
+    "forbidHandEditedGeneratedBusinessCode": true,
+    "forbidReferenceImplementationAsGenerationInput": true,
+    "requiresResponsiveEvidence": true,
+    "firstRunMayFailIfEvidenceIsActionable": true
+  },
+  "nextRequiredOperatorInput": {
+    "description": "Rerun the token-backed workflow after generation changes to refresh visual and responsive evidence before final acceptance.",
+    "requiredFields": [
+      "responsive desktop screenshot",
+      "responsive mobile screenshot",
+      "responsive horizontal-overflow evidence",
+      "visual mismatch ratio at or below the acceptance threshold"
+    ]
+  }
+}

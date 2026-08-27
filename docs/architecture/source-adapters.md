@@ -20,3 +20,5 @@ Document the stable architecture facts an implementation agent must read before 
 - Required read path: `docs/architecture/source-adapters.md`
 - Keep this document current when architecture, dependencies, APIs, or runtime constraints change.
 - Source artifacts used by the delivery workflow must be reproducible from provider APIs when credentials are available; manual artifacts are fallback evidence and must be marked as such.
+- Figma frames whose longest rendered dimension exceeds 4096 pixels are exported with a power-of-two render scale that keeps the provider image within that bound; the selected scale is recorded in source metadata so browser screenshots can use matching pixel density.
+- Figma image-render requests retry transient HTTP 5xx failures with bounded delays; authentication, authorization, and other non-5xx failures fail immediately.

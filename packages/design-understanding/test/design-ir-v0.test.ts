@@ -469,6 +469,59 @@ test('orders real Figma landing sections visually and classifies feature and foo
   });
 });
 
+test('classifies named Landwind sections before descendant labels and rejects prose as buttons', () => {
+  const designIr = createDesignIrFromFigmaNodeTree({
+    sourceArtifact: figmaSourceArtifactWithGeneration(),
+    nodeTree: {
+      nodes: {
+        '201:2': {
+          document: {
+            id: '201:2',
+            name: 'Landwind',
+            type: 'FRAME',
+            absoluteBoundingBox: { x: 0, y: 0, width: 1440, height: 5344 },
+            children: [
+              namedSection('customer-logos', 'Customer logos', 629, [
+                textNode('google', 'Google'),
+              ]),
+              namedSection('social-proof', 'Social proof', 1961, [
+                textNode('social-heading', 'Trusted by over 600 million users'),
+              ]),
+              namedSection('testimonials', 'Testimonials', 2485, [
+                textNode('quote', 'Flowbite contains pages starting from login screen to complex dashboard.'),
+              ]),
+              namedSection('pricing', 'Pricing', 2911, [
+                namedFrame('pricing-header', 'Pricing Card Header', [textNode('starter', 'Starter')]),
+                namedFrame('pricing-button', 'Button', [textNode('pricing-cta', 'Get started')]),
+              ]),
+              namedSection('faq', 'FAQ', 3831, [
+                namedFrame('faq-header', 'Header', [textNode('faq-title', 'Frequently asked questions')]),
+              ]),
+              namedSection('cta', 'CTA', 4444, [
+                namedFrame('cta-button', 'Button', [textNode('cta-label', 'Free trial for 30 days')]),
+              ]),
+              namedSection('footer', 'Footer', 4807, [
+                namedFrame('footer-header', 'Header', [textNode('company', 'Company')]),
+              ]),
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  assert.equal(designIr.sections.find((section) => section.id === 'customer-logos')?.kind, 'integration-graphic');
+  assert.equal(designIr.sections.find((section) => section.id === 'social-proof')?.kind, 'social-proof');
+  assert.equal(designIr.sections.find((section) => section.id === 'pricing')?.kind, 'pricing');
+  assert.equal(designIr.sections.find((section) => section.id === 'faq')?.kind, 'faq');
+  assert.equal(designIr.sections.find((section) => section.id === 'footer')?.kind, 'footer');
+  assert.deepEqual(designIr.sections.find((section) => section.id === 'testimonials')?.buttons, []);
+  assert.equal(designIr.sections.find((section) => section.id === 'pricing')?.buttons[0]?.label, 'Get started');
+  assert.equal(designIr.sections.find((section) => section.id === 'pricing')?.buttons[0]?.variant, 'primary');
+  assert.equal(designIr.sections.find((section) => section.id === 'cta')?.buttons[0]?.label, 'Free trial for 30 days');
+  assert.equal(designIr.sections.find((section) => section.id === 'cta')?.buttons[0]?.variant, 'primary');
+});
+
 test('links provider-exported Figma node assets to matching Design IR sections', async () => {
   const nodeTree = JSON.parse(
     await readFile(path.join(import.meta.dirname, 'fixtures', 'figma-cruip-node-tree.json'), 'utf8')
@@ -513,6 +566,66 @@ test('links provider-exported Figma node assets to matching Design IR sections',
   assert.equal(exportedAsset?.sha256, 'd'.repeat(64));
   assert.equal(designIr.sections.some((section) => section.assets.some((asset) => asset.nodeId === '201:2')), false);
   assert.equal(designIr.coverage.assets.exported, 1);
+});
+
+test('links a provider-exported vector strip to an empty integration section', () => {
+  const designIr = createDesignIrFromFigmaNodeTree({
+    sourceArtifact: figmaSourceArtifactWithGeneration({
+      nodeAssets: [
+        {
+          status: 'exported',
+          evidence: 'provider-backed',
+          nodeId: 'logos-container',
+          source: { fileKey: 'AbC123', nodeId: 'logos-container', sourceUrl: null },
+          format: 'png',
+          path: '/workspace/artifacts/experiment-02-generalization-challenge/source/assets/logos-container.png',
+          sizeBytes: 2048,
+          sha256: 'e'.repeat(64),
+        },
+      ],
+    }),
+    nodeTree: {
+      nodes: {
+        '201:2': {
+          document: {
+            id: '201:2',
+            name: 'Landwind',
+            type: 'FRAME',
+            absoluteBoundingBox: { x: 0, y: 0, width: 1440, height: 900 },
+            children: [
+              {
+                id: 'customer-logos',
+                name: 'Customer logos',
+                type: 'FRAME',
+                absoluteBoundingBox: { x: 0, y: 100, width: 1440, height: 151 },
+                children: [
+                  {
+                    id: 'logos-container',
+                    name: 'Logos',
+                    type: 'FRAME',
+                    absoluteBoundingBox: { x: 80, y: 100, width: 1280, height: 55 },
+                    children: [
+                      { id: 'google-logo', name: 'Google', type: 'VECTOR' },
+                      { id: 'microsoft-logo', name: 'Microsoft', type: 'VECTOR' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  const logos = designIr.sections.find((section) => section.id === 'customer-logos');
+  const exportedAsset = logos?.assets.find((asset) => asset.nodeId === 'logos-container');
+
+  assert.equal(logos?.kind, 'integration-graphic');
+  assert.equal(exportedAsset?.renderRole, 'visual-region');
+  assert.deepEqual(exportedAsset?.sourceBounds, { x: 80, y: 0, width: 1280, height: 55 });
+  assert.equal(designIr.coverage.assets.exported, 1);
+  assert.equal(designIr.coverage.assets.deferred, 0);
 });
 
 test('records failed provider-exported Figma node assets as section fallback evidence', async () => {
@@ -1622,4 +1735,34 @@ function figmaSourceArtifactWithGeneration(input?: { nodeAssets?: unknown[] }) {
     },
     warnings: [],
   } as const;
+}
+
+function namedSection(id: string, name: string, y: number, children: Record<string, unknown>[]) {
+  return {
+    id,
+    name,
+    type: 'FRAME',
+    absoluteBoundingBox: { x: 0, y, width: 1440, height: 400 },
+    children,
+  };
+}
+
+function namedFrame(id: string, name: string, children: Record<string, unknown>[]) {
+  return {
+    id,
+    name,
+    type: 'FRAME',
+    absoluteBoundingBox: { x: 100, y: 100, width: 240, height: 48 },
+    children,
+  };
+}
+
+function textNode(id: string, characters: string) {
+  return {
+    id,
+    name: 'Text',
+    type: 'TEXT',
+    characters,
+    absoluteBoundingBox: { x: 110, y: 110, width: 200, height: 24 },
+  };
 }

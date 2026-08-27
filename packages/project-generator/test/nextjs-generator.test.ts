@@ -93,6 +93,7 @@ test('generates a maintainable Next.js project from Design IR', () => {
   const project = generateNextJsProject({ designIr, projectName: 'cruip-simple-light' });
   const paths = project.files.map((file) => file.path).sort();
   const packageJson = JSON.parse(project.files.find((file) => file.path === 'package.json')?.contents ?? '{}');
+  const layout = project.files.find((file) => file.path === 'app/layout.tsx')?.contents ?? '';
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
   const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
 
@@ -107,6 +108,10 @@ test('generates a maintainable Next.js project from Design IR', () => {
   ]);
   assert.equal(packageJson.scripts.build, 'next build');
   assert.equal(packageJson.dependencies.next, '^15.0.0');
+  assert.equal(typeof packageJson.dependencies['@fontsource/inter'], 'string');
+  assert.equal(packageJson.dependencies['@next/font'], undefined);
+  assert.match(layout, /import '@fontsource\/inter\/400\.css';/);
+  assert.match(layout, /import '@fontsource\/inter\/700\.css';/);
   assert.match(page, /<main className="page-shell">/);
   assert.match(page, /<section className="section section-hero">/);
   assert.match(page, /<h1>Landing template for startups<\/h1>/);
@@ -409,20 +414,30 @@ test('renders positioned semantic text and buttons when source bounds are availa
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
   const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
 
-  assert.match(page, /<h1 className="text-node text-node-positioned" style=\{\{ left: 40, top: 30, width: 480, minHeight: 120, fontFamily: 'Inter Display, Inter, system-ui, sans-serif', fontSize: 64, lineHeight: '64px', fontWeight: 700, letterSpacing: '-0\.5px', textAlign: 'center', transform: 'translateX\(-3px\)' \}\}>The website builder you’re looking for<\/h1>/);
+  assert.match(page, /<h1 className="text-node text-node-positioned" style=\{\{ left: 40, top: 30, width: 480, minHeight: 120, fontFamily: 'Inter Display, Inter, system-ui, sans-serif', fontSize: 64, lineHeight: '64px', fontWeight: 700, letterSpacing: '-0\.5px', textAlign: 'center' \}\}>The website builder you’re looking for<\/h1>/);
   assert.match(page, /<p className="text-node text-node-positioned" style=\{\{ left: 72, top: 170, width: 420, minHeight: 56, fontSize: 20, lineHeight: '28px', fontWeight: 400, textAlign: 'left' \}\}>Simple is powered by AI\.<\/p>/);
   assert.match(page, /<button className="button button-primary button-positioned" style=\{\{ left: 220, top: 260, width: 140, minHeight: 44 \}\}>Start Free Trial<\/button>/);
   assert.doesNotMatch(page, /<span className="text-label">Start Free Trial<\/span>/);
   assert.match(css, /\.text-node-positioned/);
   assert.match(css, /\.button-positioned \{[\s\S]*padding: 0;[\s\S]*display: flex;[\s\S]*align-items: center;[\s\S]*justify-content: center;/);
-  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.section-decoration\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+});
+
+test('keeps centered text fallback offset when the requested font is unavailable', () => {
+  const project = generateNextJsProject({ designIr: designIrWithUnavailableCenteredFont, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /fontFamily: 'Acme Sans, Inter, system-ui, sans-serif'[^}]*textAlign: 'center', transform: 'translateX\(-3px\)'/);
 });
 
 test('copies declared source font assets and emits font-face rules', () => {
   const project = generateNextJsProject({ designIr: designIrWithSourceFontAssets, projectName: 'Cruip Simple Light' });
+  const packageJson = JSON.parse(project.files.find((file) => file.path === 'package.json')?.contents ?? '{}');
+  const layout = project.files.find((file) => file.path === 'app/layout.tsx')?.contents ?? '';
   const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
   const fontFiles = project.files.filter((file) => file.path.startsWith('public/fonts/')).sort((left, right) => left.path.localeCompare(right.path));
 
+  assert.doesNotMatch(layout, /@fontsource\/inter\/400\.css/);
   assert.deepEqual(fontFiles.map((file) => file.path), [
     'public/fonts/Inter-Bold.woff2',
     'public/fonts/Inter-Regular.woff2',
@@ -454,6 +469,29 @@ test('renders source-styled buttons with Figma frame dimensions and visual fills
   assert.match(css, /\.button \{[\s\S]*white-space: nowrap;/);
 });
 
+test('distinguishes plain text actions from outlined secondary buttons', () => {
+  const project = generateNextJsProject({ designIr: designIrWithSecondaryButtonStyles, projectName: 'Responsive Landing Page' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(page, /<button className="button button-secondary button-plain button-positioned"[^>]*>Log In<\/button>/);
+  assert.match(page, /<button className="button button-secondary button-positioned"[^>]*borderRadius: 8[^>]*>Pricing &amp; FAQ<\/button>/);
+  assert.match(css, /\.button-secondary \{[\s\S]*background: transparent;[\s\S]*border: 1px solid #e5e7eb;/);
+  assert.match(css, /\.button-plain \{[\s\S]*border-color: transparent;[\s\S]*width: auto !important;/);
+});
+
+test('derives pricing cards and FAQ separators from semantic source bounds', () => {
+  const project = generateNextJsProject({ designIr: designIrWithSemanticSectionDecorations, projectName: 'Responsive Landing Page' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.equal((page.match(/pricing-card-decoration/g) ?? []).length, 2);
+  assert.match(page, /className="section-decoration pricing-card-decoration" aria-hidden="true" style=\{\{ left: 80, top: 265, width: 400, height: 559 \}\}/);
+  assert.equal((page.match(/faq-separator-decoration/g) ?? []).length, 2);
+  assert.match(css, /\.pricing-card-decoration \{[\s\S]*border: 1px solid #e5e7eb;[\s\S]*border-radius: 8px;[\s\S]*box-shadow:/);
+  assert.match(css, /\.faq-separator-decoration \{[\s\S]*height: 1px;[\s\S]*background: #e5e7eb;/);
+});
+
 test('renders Figma text linear gradients as clipped text fills', () => {
   const project = generateNextJsProject({ designIr: designIrWithGradientText, projectName: 'Cruip Simple Light' });
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
@@ -478,6 +516,29 @@ test('uses Figma source section bounds as page coordinates for multi-section pag
   assert.match(css, /\.section-header \.section-content:not\(\.section-content-bounds\),\n\.section-footer \.section-content:not\(\.section-content-bounds\)/);
 });
 
+test('restores bounded desktop pages to document flow on narrow screens', () => {
+  const project = generateNextJsProject({ designIr: designIrWithPageCoordinateSections, projectName: 'Cruip Simple Light' });
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-shell-bounds \{[\s\S]*width: 100% !important;[\s\S]*min-height: 100vh !important;[\s\S]*overflow: visible;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-page-positioned \{[\s\S]*position: relative;[\s\S]*left: auto !important;[\s\S]*top: auto !important;[\s\S]*width: 100% !important;[\s\S]*min-height: 0 !important;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-content-bounds \{[\s\S]*padding: 48px 24px;[\s\S]*gap: 20px;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-header \.section-content-bounds \{[\s\S]*flex-direction: row;[\s\S]*flex-wrap: wrap;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-hero h1\.text-node-positioned \{[\s\S]*font-size: clamp\(2\.5rem, 12vw, 3\.75rem\) !important;[\s\S]*line-height: 1\.05 !important;/);
+});
+
+test('orders page-positioned sections by vertical source position for responsive flow', () => {
+  const unsortedDesignIr = {
+    ...designIrWithPageCoordinateSections,
+    sections: [...designIrWithPageCoordinateSections.sections].reverse(),
+  } as const;
+  const project = generateNextJsProject({ designIr: unsortedDesignIr, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.ok(page.indexOf('data-section-kind="hero"') < page.indexOf('data-section-kind="header"'));
+  assert.ok(page.indexOf('data-section-kind="header"') < page.indexOf('data-section-kind="feature-section"'));
+});
+
 test('renders source visual style on bounded sections without conflicting CTA fallback background', () => {
   const project = generateNextJsProject({ designIr: designIrWithSourceVisualStyleSections, projectName: 'Cruip Simple Light' });
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
@@ -498,7 +559,7 @@ test('renders bounded section background layers behind source-positioned content
   assert.match(page, /<div className="section-source-background" aria-hidden="true" style=\{\{ left: 0, top: 0, width: 1440, height: 1305, backgroundColor: '#111827' \}\}><\/div>/);
   assert.match(css, /\.section-source-background/);
   assert.match(css, /\.section-source-visual\.section-feature-section/);
-  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.section-decoration\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
 });
 
 test('renders gradient and blurred section background layers behind content', () => {
@@ -758,6 +819,33 @@ const designIrWithPositionedSemanticElements = {
   ],
 } as const;
 
+const designIrWithUnavailableCenteredFont = {
+  ...designIrWithPositionedSemanticElements,
+  tokens: {
+    ...designIrWithPositionedSemanticElements.tokens,
+    typography: {
+      'typography.display': {
+        ...designIrWithPositionedSemanticElements.tokens.typography['typography.display'],
+        fontFamily: 'Acme Sans',
+      },
+    },
+  },
+  sections: [
+    {
+      ...designIrWithPositionedSemanticElements.sections[0],
+      text: designIrWithPositionedSemanticElements.sections[0].text.map((text) => text.id === 'hero-title'
+        ? {
+            ...text,
+            typography: {
+              ...text.typography,
+              fontFamily: 'Acme Sans',
+            },
+          }
+        : text),
+    },
+  ],
+} as const;
+
 const designIrWithPageCoordinateSections = {
   ...multiSectionDesignIr,
   page: {
@@ -937,6 +1025,84 @@ const designIrWithSourceStyledButtons = {
             borderRadius: 8,
           },
         },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithSecondaryButtonStyles = {
+  ...designIrWithSourceStyledButtons,
+  sections: [
+    {
+      ...designIrWithSourceStyledButtons.sections[0],
+      buttons: [
+        {
+          id: 'plain-secondary-button',
+          label: 'Log In',
+          variant: 'secondary',
+          sourceBounds: { x: 520, y: 24, width: 96, height: 37 },
+          visualStyle: {
+            color: '#111928',
+          },
+        },
+        {
+          id: 'outlined-secondary-button',
+          label: 'Pricing & FAQ',
+          variant: 'secondary',
+          sourceBounds: { x: 220, y: 370, width: 143, height: 48 },
+          visualStyle: {
+            color: '#1f2a37',
+            borderRadius: 8,
+          },
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithSemanticSectionDecorations = {
+  ...multiSectionDesignIr,
+  page: {
+    id: 'landing-page',
+    name: 'Responsive Landing Page',
+    width: 1440,
+    height: 1600,
+  },
+  sections: [
+    {
+      ...section('pricing', 'Pricing', 'pricing', [], [], []),
+      sourceNode: {
+        id: 'pricing',
+        name: 'Pricing',
+        type: 'FRAME',
+        bounds: { x: 0, y: 0, width: 1440, height: 920 },
+      },
+      text: [
+        positionedText('pricing-heading', 'Pay as you grow', 'heading', 40, 96, 1360, 45, 800),
+        positionedText('starter-title', 'Starter', 'body', 112, 297, 336, 36, 700),
+        positionedText('starter-price', '$49', 'heading', 195, 435, 98, 48, 800),
+        positionedText('company-title', 'Company', 'body', 552, 297, 336, 36, 700),
+        positionedText('company-price', '$99', 'heading', 635, 435, 98, 48, 800),
+      ],
+      buttons: [
+        positionedButton('starter-button', 'Get started', 112, 751, 336, 41),
+        positionedButton('company-button', 'Get started', 552, 751, 336, 41),
+      ],
+    },
+    {
+      ...section('faq', 'Frequently asked questions', 'faq', [], [], []),
+      sourceNode: {
+        id: 'faq',
+        name: 'Frequently asked questions',
+        type: 'FRAME',
+        bounds: { x: 0, y: 920, width: 1440, height: 613 },
+      },
+      text: [
+        positionedText('faq-heading', 'Frequently asked questions', 'heading', 40, 0, 1360, 45, 800),
+        positionedText('faq-question-1', 'Can I use this in open-source projects?', 'body', 372.5, 101, 679, 18, 500),
+        positionedText('faq-answer-1', 'Yes, provided the generated page remains maintainable.', 'body', 372.5, 164, 655, 72, 400),
+        positionedText('faq-question-2', 'Where can I access my files?', 'body', 372.5, 341, 679, 18, 500),
+        positionedText('faq-question-3', 'Can I use it commercially?', 'body', 372.5, 408, 679, 18, 500),
       ],
     },
   ],
@@ -1170,5 +1336,43 @@ function button(label: string, variant: string) {
     id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     label,
     variant,
+  };
+}
+
+function positionedText(
+  id: string,
+  text: string,
+  role: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  fontWeight: number
+) {
+  return {
+    id,
+    text,
+    role,
+    tokenRefs: [],
+    sourceBounds: { x, y, width, height },
+    typography: {
+      fontSize: height,
+      lineHeight: height,
+      fontWeight,
+    },
+  };
+}
+
+function positionedButton(id: string, label: string, x: number, y: number, width: number, height: number) {
+  return {
+    id,
+    label,
+    variant: 'primary',
+    sourceBounds: { x, y, width, height },
+    visualStyle: {
+      color: '#ffffff',
+      backgroundColor: '#7e3af2',
+      borderRadius: 8,
+    },
   };
 }

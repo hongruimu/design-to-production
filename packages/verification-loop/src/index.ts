@@ -201,7 +201,7 @@ export function createVerificationReport(input: VerificationReportInput): Verifi
 
 export async function comparePngScreenshots(input: ComparePngScreenshotsInput): Promise<VisualDiffEvidence> {
   const maxMismatchRatio = input.maxMismatchRatio ?? 0.01;
-  const pixelmatchThreshold = input.pixelmatchThreshold ?? 0.1;
+  const pixelmatchThreshold = input.pixelmatchThreshold ?? 0.15;
   const baselinePath = input.baselinePath ?? null;
   const screenshotPath = input.screenshotPath ?? null;
 

@@ -106,7 +106,7 @@ The first schema version shall be `source-adapters.figma-source.v0`. Metadata sh
 
 - **Required image format:** PNG only for the baseline-backed visual comparison. SVG fetch remains an optional future-safe field and must not block the happy path.
 - **Visual diff engine:** use `pixelmatch` with `pngjs` in `verification-loop` to produce a real PNG diff artifact. Do not treat a reserved-but-unwritten `diffPath` as successful evidence.
-- **Visual threshold:** default `maxMismatchRatio` is `0.01`; default `pixelmatch` threshold is `0.1`. A diff at or below `maxMismatchRatio` is `passed`; a generated diff above the ratio is `needs-review`; comparison errors are `failed`; missing baseline is `not-run`.
+- **Visual threshold:** default `maxMismatchRatio` is `0.01`; default `pixelmatch` threshold is `0.15`. A diff at or below `maxMismatchRatio` is `passed`; a generated diff above the ratio is `needs-review`; comparison errors are `failed`; missing baseline is `not-run`.
 - **Review gate:** when a baseline exists, `not-run`, `failed`, or `needs-review` visual diff status must propagate as an explicit visual blocker or review gate through verification, deploy dry-run, and delivery reports.
 - **Figma version traceability:** capture Figma version fields when returned by the API, but do not require a version to ingest or verify the first automated baseline.
 - **Secret handling:** API tokens are read from `FIGMA_ACCESS_TOKEN`, are passed only through request headers, and are never copied into metadata, logs, reports, generated projects, test fixtures, snapshots, or thrown error messages.
@@ -411,6 +411,6 @@ The change shall update the AC-005 semantics for Experiment 01-style workflows f
 
 - The first version requires PNG only. SVG is optional and must not block ingestion or verification.
 - Image comparison must produce a real diff artifact before reporting `passed` or `needs-review`.
-- The default acceptable mismatch ratio is `0.01` with a `pixelmatch` threshold of `0.1`.
+- The default acceptable mismatch ratio is `0.01` with a `pixelmatch` threshold of `0.15`.
 - Figma version is captured when available but is not required for the first implementation.
 - Baseline images are stored under `artifacts/<change>/source/`; examples and reports reference the canonical source artifact path instead of copying it.

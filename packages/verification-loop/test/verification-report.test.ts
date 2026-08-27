@@ -191,6 +191,34 @@ test('compares baseline and screenshot PNGs as passed when mismatch is within th
   }
 });
 
+test('uses the calibrated pixelmatch threshold unless an explicit threshold is provided', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'verification-loop-'));
+
+  try {
+    const baselinePath = path.join(workspace, 'baseline.png');
+    const screenshotPath = path.join(workspace, 'screenshot.png');
+    await writePng(baselinePath, [gray(128), white(), white(), white()]);
+    await writePng(screenshotPath, [gray(155), white(), white(), white()]);
+
+    const calibrated = await comparePngScreenshots({
+      baselinePath,
+      screenshotPath,
+      diffPath: path.join(workspace, 'calibrated-diff.png'),
+    });
+    const strict = await comparePngScreenshots({
+      baselinePath,
+      screenshotPath,
+      diffPath: path.join(workspace, 'strict-diff.png'),
+      pixelmatchThreshold: 0.1,
+    });
+
+    assert.equal(calibrated.mismatchPixels, 0);
+    assert.equal(strict.mismatchPixels, 1);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
 test('compares baseline and screenshot PNGs as needs-review when mismatch exceeds threshold', async () => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'verification-loop-'));
 
@@ -306,4 +334,8 @@ function white(): [number, number, number, number] {
 
 function black(): [number, number, number, number] {
   return [0, 0, 0, 255];
+}
+
+function gray(value: number): [number, number, number, number] {
+  return [value, value, value, 255];
 }
