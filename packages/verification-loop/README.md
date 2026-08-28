@@ -29,6 +29,7 @@ Stack: `typescript-package-playwright`
 
 - Builds a Playwright check plan from the upstream environment report, including run/build commands, browser engine, headless mode, route, and screenshot path.
 - Records build status, browser render status, screenshot path, known visual differences, and manual follow-up items.
+- Records SHA-256 identities for baseline, screenshot, and diff images alongside logical viewport, compared dimensions, render scale, device scale factor, per-pixel threshold, product mismatch threshold, mismatch pixels, and mismatch ratio.
 - Blocks deployment handoff when build, browser render, or screenshot evidence is missing.
 - Allows visual diff `needs-review` with documented known differences so manual follow-up is explicit.
 

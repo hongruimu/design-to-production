@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
+  createPortableFigmaSourceMetadataSnapshot,
   fetchFigmaSourceArtifacts,
   parseFigmaReference,
   preserveManualFigmaSourceArtifacts,
@@ -164,7 +165,7 @@ test('fetches Figma artifacts with stable metadata, hashes, optional SVG, and no
 
     const metadataJson = await readFile(result.metadataPath, 'utf8');
     assert.doesNotMatch(metadataJson, /secret-token/);
-    assert.deepEqual(JSON.parse(metadataJson), result.metadata);
+    assert.deepEqual(JSON.parse(metadataJson), createPortableFigmaSourceMetadataSnapshot(result.metadata));
     assert.deepEqual(JSON.parse(await readFile(result.nodeTreePath, 'utf8')), {
       name: 'Cruip Simple Light',
       document: { id: '1:2' },

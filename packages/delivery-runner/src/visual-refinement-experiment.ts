@@ -21,8 +21,10 @@ import {
   type WriteVisualRefinementIterationLedgerEntryResult,
 } from './visual-refinement-ledger.ts';
 import { ownerPackageForVisualRefinementPhase } from './visual-refinement-ownership.ts';
+import type { WorkflowEvidenceIdentity } from './workflow-run-identity.ts';
 
 export interface Experiment01VisualRefinementDeliveryReportLike extends VisualRefinementDeliveryReportLike {
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   generatedAt: string;
   requirementId: string;
   changeId: string;
@@ -61,6 +63,7 @@ export interface CreateExperiment01VisualRefinementLoopEvaluationInput {
 
 export interface Experiment01VisualRefinementLoopEvaluation {
   schemaVersion: 'delivery-runner.experiment-01-visual-refinement-evaluation.v0';
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   contract: VisualRefinementLoopContractV0;
   gateEvaluation: VisualRefinementPhaseGateEvaluation;
 }
@@ -166,6 +169,9 @@ export function createExperiment01VisualRefinementLoopEvaluation(
 
   return {
     schemaVersion: 'delivery-runner.experiment-01-visual-refinement-evaluation.v0',
+    ...(input.deliveryReport.evidenceIdentity
+      ? { evidenceIdentity: { ...input.deliveryReport.evidenceIdentity } }
+      : {}),
     contract: createVisualRefinementLoopContract({
       target: {
         requirementId: input.deliveryReport.requirementId,

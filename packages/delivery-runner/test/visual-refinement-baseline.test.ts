@@ -271,12 +271,33 @@ test('runs the Experiment 01 regression baseline from an existing evaluation fil
   try {
     const result = await runExperiment01RegressionBaseline({
       evaluationPath: workspace.evaluationPath,
-      scanEvidenceFiles: false,
     });
 
     assert.equal(result.status, 'passed');
     assert.equal(result.ownerPhase, 'polish-stop');
     assert.equal(result.nextRecommendedChange?.id, 'add-experiment-02-generalization-challenge');
+  } finally {
+    await rm(workspace.root, { recursive: true, force: true });
+  }
+});
+
+test('does not silently skip missing required Experiment 01 evidence files', async () => {
+  const workspace = await createBaselineWorkspace(
+    'baseline-runner-missing-evidence-',
+    acceptedEvaluation(),
+    { materializeEvidence: false }
+  );
+
+  try {
+    const input = {
+      evaluationPath: workspace.evaluationPath,
+      scanEvidenceFiles: false,
+    };
+    const result = await runExperiment01RegressionBaseline(input);
+
+    assert.equal(result.status, 'failed');
+    assert.equal(result.ownerPhase, 'workflow-readiness');
+    assert.match(result.failures[0].reason, /required evidence file .* is missing/i);
   } finally {
     await rm(workspace.root, { recursive: true, force: true });
   }
@@ -297,7 +318,6 @@ test('Experiment 01 regression baseline script exits zero on pass and non-zero o
         env: {
           ...process.env,
           EXPERIMENT_01_BASELINE_EVALUATION_PATH: passingWorkspace.evaluationPath,
-          EXPERIMENT_01_BASELINE_SCAN_EVIDENCE: '0',
         },
       }
     );
@@ -315,7 +335,6 @@ test('Experiment 01 regression baseline script exits zero on pass and non-zero o
           env: {
             ...process.env,
             EXPERIMENT_01_BASELINE_EVALUATION_PATH: failingWorkspace.evaluationPath,
-            EXPERIMENT_01_BASELINE_SCAN_EVIDENCE: '0',
           },
         }
       ),
@@ -457,15 +476,61 @@ function acceptedEvaluation(): Experiment01VisualRefinementLoopEvaluation {
   };
 }
 
-async function createBaselineWorkspace(prefix: string, evaluation: Experiment01VisualRefinementLoopEvaluation): Promise<{
+async function createBaselineWorkspace(
+  prefix: string,
+  evaluation: Experiment01VisualRefinementLoopEvaluation,
+  options: { materializeEvidence?: boolean } = {}
+): Promise<{
   root: string;
   evaluationPath: string;
 }> {
   const root = await mkdtemp(path.join(tmpdir(), prefix));
   const evaluationPath = path.join(root, 'evaluation.json');
+  const preparedEvaluation = structuredClone(evaluation);
+  const artifactRoot = path.join(root, 'artifacts');
+  const generatedProjectPath = path.join(root, 'generated', 'cruip-simple-light');
+  const artifactPaths = {
+    sourceMetadataPath: path.join(artifactRoot, 'source', 'metadata.json'),
+    designIrPath: path.join(artifactRoot, 'design-ir.json'),
+    generatedProjectPath,
+    environmentReportPath: path.join(artifactRoot, 'environment-report.json'),
+    screenshotPath: path.join(artifactRoot, 'screenshots', 'home-workflow.png'),
+    diffPath: path.join(artifactRoot, 'diff', 'home-workflow.png'),
+    verificationReportPath: path.join(artifactRoot, 'verification-report.json'),
+    deliveryReportPath: path.join(artifactRoot, 'delivery-report.json'),
+    deployDryRunPath: path.join(artifactRoot, 'deploy-dry-run.json'),
+  };
+
+  preparedEvaluation.contract.artifacts = artifactPaths;
+  preparedEvaluation.contract.evidence.source!.sourceMetadataPath = artifactPaths.sourceMetadataPath;
+  preparedEvaluation.contract.evidence.visual!.screenshotPath = artifactPaths.screenshotPath;
+  preparedEvaluation.contract.evidence.visual!.diffPath = artifactPaths.diffPath;
+  preparedEvaluation.contract.evidence.handoff!.deployDryRunPath = artifactPaths.deployDryRunPath;
 
   await mkdir(root, { recursive: true });
-  await writeFile(evaluationPath, `${JSON.stringify(evaluation, null, 2)}\n`, 'utf8');
+
+  if (options.materializeEvidence !== false) {
+    await mkdir(path.dirname(artifactPaths.sourceMetadataPath), { recursive: true });
+    await mkdir(path.dirname(artifactPaths.screenshotPath), { recursive: true });
+    await mkdir(path.dirname(artifactPaths.diffPath), { recursive: true });
+    await mkdir(generatedProjectPath, { recursive: true });
+
+    for (const filePath of [
+      artifactPaths.sourceMetadataPath,
+      artifactPaths.designIrPath,
+      artifactPaths.environmentReportPath,
+      artifactPaths.verificationReportPath,
+      artifactPaths.deliveryReportPath,
+      artifactPaths.deployDryRunPath,
+    ]) {
+      await writeFile(filePath, '{}\n', 'utf8');
+    }
+
+    await writeFile(artifactPaths.screenshotPath, 'png', 'utf8');
+    await writeFile(artifactPaths.diffPath, 'png', 'utf8');
+  }
+
+  await writeFile(evaluationPath, `${JSON.stringify(preparedEvaluation, null, 2)}\n`, 'utf8');
 
   return { root, evaluationPath };
 }

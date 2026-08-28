@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
 import {
+  collectRuntimeFingerprint,
   createEnvironmentReport,
   inspectGeneratedProjectEnvironment,
   runEnvironmentPlanningStage,
@@ -25,6 +27,10 @@ const generatedProjectPackage = {
     'react-dom': '^19.0.0',
   },
 };
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
 
 test('creates an explicit local Docker environment report for a generated Next.js project', () => {
   const report = createEnvironmentReport({
@@ -72,6 +78,92 @@ test('inspects and writes an environment report from generated package files', a
     assert.equal(saved.schemaVersion, 'agent-environment.report.v0');
     assert.equal(saved.commands.build, 'npm run build');
     assert.equal(saved.availability.browser, true);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('records actual runtime versions and generated-project hashes when available', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'agent-environment-fingerprint-'));
+  const packageManifest = `${JSON.stringify(generatedProjectPackage, null, 2)}\n`;
+  const lockfile = `${JSON.stringify({ name: generatedProjectPackage.name, lockfileVersion: 3 }, null, 2)}\n`;
+  const playwrightCorePath = path.join(workspace, 'node_modules', 'playwright-core');
+
+  try {
+    await mkdir(playwrightCorePath, { recursive: true });
+    await writeFile(path.join(workspace, 'package.json'), packageManifest, 'utf8');
+    await writeFile(path.join(workspace, 'package-lock.json'), lockfile, 'utf8');
+    await writeFile(
+      path.join(playwrightCorePath, 'package.json'),
+      `${JSON.stringify({ name: 'playwright-core', version: '1.55.0' }, null, 2)}\n`,
+      'utf8'
+    );
+    await writeFile(
+      path.join(playwrightCorePath, 'browsers.json'),
+      `${JSON.stringify(
+        {
+          browsers: [
+            {
+              name: 'chromium',
+              revision: '1187',
+              browserVersion: '140.0.7339.16',
+              installByDefault: true,
+            },
+          ],
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    );
+
+    const runtimeFingerprint = await collectRuntimeFingerprint({
+      projectPath: workspace,
+      browserVersionProbe: async () => '140.0.7339.16',
+    });
+    const report = createEnvironmentReport({
+      projectPath: workspace,
+      packageJson: generatedProjectPackage,
+      runtimeFingerprint,
+    });
+
+    assert.equal(report.runtimeFingerprint.nodeVersion, process.version);
+    assert.match(report.runtimeFingerprint.npmVersion ?? '', /^\d+\.\d+\.\d+/);
+    assert.equal(report.runtimeFingerprint.playwrightVersion, '1.55.0');
+    assert.equal(report.runtimeFingerprint.chromiumVersion, '140.0.7339.16');
+    assert.equal(report.runtimeFingerprint.chromiumRevision, '1187');
+    assert.equal(report.runtimeFingerprint.lockfileSha256, sha256(lockfile));
+    assert.equal(report.runtimeFingerprint.projectManifestSha256, sha256(packageManifest));
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('keeps reports valid when optional version and lockfile probes are unavailable', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'agent-environment-optional-probes-'));
+  const packageManifest = `${JSON.stringify(generatedProjectPackage, null, 2)}\n`;
+
+  try {
+    await writeFile(path.join(workspace, 'package.json'), packageManifest, 'utf8');
+
+    const runtimeFingerprint = await collectRuntimeFingerprint({
+      projectPath: workspace,
+      packageManagerVersionProbe: async () => {
+        throw new Error('npm is unavailable');
+      },
+    });
+    const report = createEnvironmentReport({
+      projectPath: workspace,
+      packageJson: generatedProjectPackage,
+      runtimeFingerprint,
+    });
+
+    assert.deepEqual(runtimeFingerprint, {
+      nodeVersion: process.version,
+      projectManifestSha256: sha256(packageManifest),
+    });
+    assert.deepEqual(report.runtimeFingerprint, runtimeFingerprint);
+    assert.deepEqual(report.issues, []);
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }

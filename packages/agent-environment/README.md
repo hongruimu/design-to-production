@@ -30,6 +30,8 @@ Stack: `typescript-package-docker-playwright`
 - Uses Docker as the first isolation boundary with the default image `node:24-bookworm`.
 - Records explicit `npm install`, `npm run build`, `npm run dev`, and `npm run start` commands when the generated project exposes matching scripts.
 - Reports Node.js minimum version, browser engine, headless mode, and availability flags for install, build, run, and browser use.
+- Records a runtime fingerprint with the actual Node.js and npm versions, installed Playwright version, bundled Chromium version and revision, and SHA-256 hashes for the generated project's package manifest and npm lockfile when each probe is available.
+- Treats unavailable optional version and lockfile probes as omitted fingerprint fields rather than environment issues.
 - Records missing build or run scripts as issues instead of silently treating the environment as ready.
 
 Run the package verification with:

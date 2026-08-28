@@ -3,6 +3,19 @@ import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
+import {
+  createPortableArtifactRecord,
+  resolveArtifactWorkspaceRoot,
+} from './artifact-references.ts';
+import { createPortableFigmaSourceMetadataSnapshot } from './figma-source-metadata.ts';
+
+export {
+  loadFrozenFigmaSourceArtifacts,
+  type FrozenFigmaSourceIdentity,
+  type LoadFrozenFigmaSourceArtifactsInput,
+} from './figma-source-completeness.ts';
+export { createPortableFigmaSourceMetadataSnapshot } from './figma-source-metadata.ts';
+
 export type SourceKind = 'figma-node-tree' | 'figma-rendered-screenshot' | 'screenshot' | 'svg' | 'html' | 'other';
 export type FigmaSourceMode = 'figma-api' | 'manual-fallback';
 export type FigmaImageFormat = 'png' | 'svg';
@@ -44,6 +57,7 @@ export interface FigmaReferenceInput {
   sourceId: string;
   changeId: string;
   artifactRoot: string;
+  workspaceRoot?: string;
   includeSvg?: boolean;
   exportNodeIds?: string[];
   autoExportImageFillNodes?: boolean;
@@ -78,6 +92,8 @@ export interface FigmaApiClient {
 
 export interface FigmaArtifactRecord {
   path: string;
+  locator: string;
+  diagnosticPath?: string;
   sizeBytes: number;
   sha256: string;
 }
@@ -109,6 +125,13 @@ export type FigmaNodeAssetRecord = FigmaExportedNodeAssetRecord | FigmaFailedNod
 
 export type FigmaGenerationEvidenceConfidence = 'api-node-tree' | 'manual-fallback';
 
+export interface FigmaEvidenceIdentity {
+  runId: string;
+  sourceId: string;
+  sourceArtifactHash?: string;
+  baselineHash?: string;
+}
+
 export interface FigmaGenerationEvidence {
   confidence: FigmaGenerationEvidenceConfidence;
   preservedNodeTreeFields: string[];
@@ -121,6 +144,7 @@ export interface FigmaGenerationEvidence {
 export interface FigmaSourceMetadata {
   schemaVersion: 'source-adapters.figma-source.v0';
   capturedAt: string;
+  evidenceIdentity?: FigmaEvidenceIdentity;
   sourceMode: FigmaSourceMode;
   source: {
     id: string;
@@ -155,6 +179,7 @@ export interface PreserveManualFigmaSourceArtifactsInput {
   sourceId: string;
   changeId: string;
   artifactRoot: string;
+  workspaceRoot?: string;
   nodeTreePath: string;
   baselineImagePath: string;
   svgPath?: string;
@@ -243,6 +268,7 @@ export async function fetchFigmaSourceArtifacts(
   }
 
   try {
+    const workspaceRoot = resolveArtifactWorkspaceRoot(input.artifactRoot, input.workspaceRoot);
     const artifactDirectory = figmaArtifactDirectory(input.artifactRoot, input.changeId);
     const nodeTreePath = path.join(artifactDirectory, 'figma-node-tree.json');
     const baselineImagePath = path.join(artifactDirectory, 'figma-frame.png');
@@ -252,7 +278,7 @@ export async function fetchFigmaSourceArtifacts(
     await mkdir(artifactDirectory, { recursive: true });
 
     const nodeTree = await client.getNodeTree(reference, { accessToken });
-    const nodeTreeRecord = await writeArtifact(nodeTreePath, `${JSON.stringify(nodeTree, null, 2)}\n`);
+    const nodeTreeRecord = await writeArtifact(nodeTreePath, `${JSON.stringify(nodeTree, null, 2)}\n`, workspaceRoot);
 
     const warnings: string[] = [];
     const renderScale = selectFigmaRenderScale(nodeTree, reference.nodeId);
@@ -269,7 +295,7 @@ export async function fetchFigmaSourceArtifacts(
     if (pngRender.attempts > 1) {
       warnings.push(`Figma png baseline render succeeded after ${pngRender.attempts} attempts.`);
     }
-    const pngRecord = await writeArtifact(baselineImagePath, renderContentToBuffer(pngRender.content));
+    const pngRecord = await writeArtifact(baselineImagePath, renderContentToBuffer(pngRender.content), workspaceRoot);
 
     let svgRecord: FigmaArtifactRecord | undefined;
     if (svgPath) {
@@ -282,7 +308,7 @@ export async function fetchFigmaSourceArtifacts(
       if (svgRender.attempts > 1) {
         warnings.push(`Figma svg baseline render succeeded after ${svgRender.attempts} attempts.`);
       }
-      svgRecord = await writeArtifact(svgPath, renderContentToBuffer(svgRender.content));
+      svgRecord = await writeArtifact(svgPath, renderContentToBuffer(svgRender.content), workspaceRoot);
     }
 
     const discoveredImageNodeIds = input.autoExportImageFillNodes
@@ -300,6 +326,7 @@ export async function fetchFigmaSourceArtifacts(
     }
     const nodeAssets = await exportSelectedNodeAssets({
       artifactDirectory,
+      workspaceRoot,
       accessToken,
       client,
       reference,
@@ -333,7 +360,11 @@ export async function fetchFigmaSourceArtifacts(
       warnings,
     };
 
-    await writeFile(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`, 'utf8');
+    await writeFile(
+      metadataPath,
+      `${JSON.stringify(createPortableFigmaSourceMetadataSnapshot(metadata), null, 2)}\n`,
+      'utf8'
+    );
 
     return {
       nodeTreePath,
@@ -354,6 +385,7 @@ export async function preserveManualFigmaSourceArtifacts(
   assertSafeSourceId(input.changeId);
 
   const artifactDirectory = figmaArtifactDirectory(input.artifactRoot, input.changeId);
+  const workspaceRoot = resolveArtifactWorkspaceRoot(input.artifactRoot, input.workspaceRoot);
   const nodeTreePath = path.join(artifactDirectory, 'figma-node-tree.json');
   const baselineImagePath = path.join(artifactDirectory, 'figma-frame.png');
   const svgPath = input.svgPath ? path.join(artifactDirectory, 'figma-frame.svg') : undefined;
@@ -383,16 +415,20 @@ export async function preserveManualFigmaSourceArtifacts(
       sourceUrl: input.figmaUrl ?? null,
     },
     artifacts: {
-      nodeTree: await artifactRecord(nodeTreePath),
-      pngBaseline: await artifactRecord(baselineImagePath),
-      ...(svgPath ? { svg: await artifactRecord(svgPath) } : {}),
+      nodeTree: await createPortableArtifactRecord(nodeTreePath, workspaceRoot),
+      pngBaseline: await createPortableArtifactRecord(baselineImagePath, workspaceRoot),
+      ...(svgPath ? { svg: await createPortableArtifactRecord(svgPath, workspaceRoot) } : {}),
       nodeAssets: [],
     },
     generation: summarizeFigmaNodeTree(nodeTree, 'manual-fallback'),
     warnings: ['Using manual fallback artifacts; automated Figma API evidence is missing.', ...(input.warnings ?? [])],
   };
 
-  await writeFile(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`, 'utf8');
+  await writeFile(
+    metadataPath,
+    `${JSON.stringify(createPortableFigmaSourceMetadataSnapshot(metadata), null, 2)}\n`,
+    'utf8'
+  );
 
   return {
     nodeTreePath,
@@ -440,24 +476,19 @@ function figmaArtifactDirectory(artifactRoot: string, changeId: string): string 
   return path.join(path.resolve(artifactRoot), changeId, 'source');
 }
 
-async function writeArtifact(outputPath: string, content: Buffer | string): Promise<FigmaArtifactRecord> {
+async function writeArtifact(
+  outputPath: string,
+  content: Buffer | string,
+  workspaceRoot: string
+): Promise<FigmaArtifactRecord> {
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, content);
-  return artifactRecord(outputPath);
-}
-
-async function artifactRecord(outputPath: string): Promise<FigmaArtifactRecord> {
-  const content = await readFile(outputPath);
-
-  return {
-    path: outputPath,
-    sizeBytes: content.byteLength,
-    sha256: createHash('sha256').update(content).digest('hex'),
-  };
+  return createPortableArtifactRecord(outputPath, workspaceRoot);
 }
 
 async function exportSelectedNodeAssets(input: {
   artifactDirectory: string;
+  workspaceRoot: string;
   accessToken: string;
   client: FigmaApiClient;
   reference: ParsedFigmaReference;
@@ -530,12 +561,12 @@ async function exportSelectedNodeAssets(input: {
 }
 
 async function writeExportedNodeAsset(
-  input: Pick<Parameters<typeof exportSelectedNodeAssets>[0], 'artifactDirectory' | 'reference'>,
+  input: Pick<Parameters<typeof exportSelectedNodeAssets>[0], 'artifactDirectory' | 'workspaceRoot' | 'reference'>,
   nodeId: string,
   renderedAsset: Uint8Array | ArrayBuffer | string
 ): Promise<FigmaExportedNodeAssetRecord> {
   const assetPath = path.join(input.artifactDirectory, 'assets', `${assetFileStem(nodeId)}.png`);
-  const artifact = await writeArtifact(assetPath, renderContentToBuffer(renderedAsset));
+  const artifact = await writeArtifact(assetPath, renderContentToBuffer(renderedAsset), input.workspaceRoot);
 
   return {
     ...artifact,

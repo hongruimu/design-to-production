@@ -5,39 +5,98 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import {
+  createExperimentCachedSourcePreparationOutput,
+  createExperimentProviderRefreshPreparationOutput,
   createExperiment02ResponsivePlan,
   createExperiment02ResponsiveReport,
+  createWorkflowRunId,
   createExperiment02GeneralizationWorkflowInput,
+  prepareAcceptedExperimentCachedSource,
+  prepareExperimentProviderRefresh,
   runExperiment02GeneralizationPreflight,
+  runExperimentCachedSourceWorkflow,
+  runExperimentProviderRefreshWorkflow,
   runLocalDeliveryWorkflow,
   readExperiment02BaselineRenderScale,
+  writeExperimentCachedSourceResult,
+  writeExperimentProviderRefreshResult,
   writeExperiment02PostRunEvaluation,
   writeExperiment02GeneralizationSummaries,
   writeExperiment02ResponsiveReport,
 } from './packages/delivery-runner/src/index.ts';
+import {
+  collectExperimentProviderSourceCandidateFiles,
+} from './packages/delivery-runner/src/experiment-provider-source-artifacts.ts';
 
 const execFileAsync = promisify(execFile);
 
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 const experimentRoot = path.join(repoRoot, 'examples/experiment-02-generalization-challenge');
+const reuseSource = process.argv.includes('--reuse-source');
+const providerRefresh = process.argv.includes('--provider-refresh');
+const prepareSourceOnly = process.argv.includes('--prepare-source-only');
 const definitionPath = process.env.EXPERIMENT_02_DEFINITION_PATH || path.join(experimentRoot, 'experiment.json');
-const artifactRoot = process.env.EXPERIMENT_02_ARTIFACT_ROOT || path.join(experimentRoot, 'artifacts');
+const generatedAt = new Date().toISOString();
+const runId = createWorkflowRunId(process.env.EXPERIMENT_02_RUN_ID);
+const accessToken = reuseSource ? '' : process.env.FIGMA_ACCESS_TOKEN?.trim() || '';
+
+if (reuseSource && providerRefresh) {
+  throw new Error('--reuse-source and --provider-refresh are mutually exclusive.');
+}
+
+const cachedSource = reuseSource
+  ? await prepareAcceptedExperimentCachedSource({
+      workspaceRoot: repoRoot,
+      experimentId: 'experiment-02-generalization-challenge',
+      runId,
+      candidateRoot: process.env.EXPERIMENT_02_CANDIDATE_ROOT,
+    })
+  : null;
+const providerRefreshRun = providerRefresh
+  ? prepareExperimentProviderRefresh({
+      workspaceRoot: repoRoot,
+      experimentId: 'experiment-02-generalization-challenge',
+      accessToken,
+      runId,
+      candidateRoot: process.env.EXPERIMENT_02_CANDIDATE_ROOT,
+    })
+  : null;
+const candidateRun = cachedSource ?? providerRefreshRun;
+
+if (prepareSourceOnly) {
+  if (cachedSource) {
+    console.log(JSON.stringify(createExperimentCachedSourcePreparationOutput(cachedSource), null, 2));
+    process.exit(0);
+  }
+  if (providerRefreshRun) {
+    console.log(JSON.stringify(createExperimentProviderRefreshPreparationOutput(providerRefreshRun), null, 2));
+    process.exit(0);
+  }
+
+  throw new Error('--prepare-source-only requires --reuse-source or --provider-refresh.');
+}
+
+const artifactRoot = candidateRun?.artifactRoot
+  ?? process.env.EXPERIMENT_02_ARTIFACT_ROOT
+  ?? path.join(experimentRoot, 'artifacts');
 const evaluationPath = process.env.EXPERIMENT_02_EVALUATION_PATH
-  || path.join(artifactRoot, 'generalization', 'evaluation.json');
+  && !candidateRun
+  ? process.env.EXPERIMENT_02_EVALUATION_PATH
+  : path.join(artifactRoot, 'generalization', 'evaluation.json');
 const previewUrl = process.env.EXPERIMENT_02_PREVIEW_URL || 'http://127.0.0.1:3202/';
 const previewPort = new URL(previewUrl).port || '3202';
-const generatedAt = new Date().toISOString();
-const accessToken = process.env.FIGMA_ACCESS_TOKEN?.trim() || '';
 
-const preflight = await runExperiment02GeneralizationPreflight({
-  definitionPath,
-  evaluationPath,
-  repoRoot,
-  accessToken,
-  generatedAt,
-});
+const preflight = candidateRun
+  ? null
+  : await runExperiment02GeneralizationPreflight({
+      definitionPath,
+      evaluationPath,
+      repoRoot,
+      accessToken,
+      generatedAt,
+    });
 
-if (preflight.status !== 'ready') {
+if (preflight && preflight.status !== 'ready') {
   console.log(JSON.stringify(preflight, null, 2));
   process.exitCode = 1;
 } else {
@@ -45,14 +104,22 @@ if (preflight.status !== 'ready') {
     definitionPath,
     repoRoot,
     accessToken,
+    source: cachedSource?.source,
+    artifactRoot: candidateRun?.artifactRoot,
+    generatedProjectRoot: candidateRun?.generatedProjectRoot,
     generatedAt,
     previewUrl,
   });
-  const responsivePlan = await createExperiment02ResponsivePlan({ definitionPath, repoRoot });
+  const responsivePlan = await createExperiment02ResponsivePlan({
+    definitionPath,
+    repoRoot,
+    artifactRoot: candidateRun?.artifactRoot,
+  });
   let responsiveReport = null;
 
-  const result = await runLocalDeliveryWorkflow({
+  const isolatedWorkflowInput = {
     ...workflowInput,
+    runId,
     stages: {
       runBuild: async (stage) => {
         await run('npm', ['install'], { cwd: stage.cwd });
@@ -69,9 +136,8 @@ if (preflight.status !== 'ready') {
 
         try {
           await waitFor(stage.url, 90000);
-          const baselineRenderScale = await readExperiment02BaselineRenderScale(
-            path.join(workflowInput.artifactRoot, workflowInput.changeId, 'source', 'metadata.json')
-          );
+          const baselineRenderScale = await readExperiment02BaselineRenderScale(cachedSource?.source.metadataPath
+            ?? path.join(workflowInput.artifactRoot, workflowInput.changeId, 'source', 'metadata.json'));
           const responsiveTargets = responsivePlan.targets.map((target) => target.role === 'primary-visual-baseline'
             ? {
                 ...target,
@@ -87,8 +153,9 @@ if (preflight.status !== 'ready') {
             responsiveTargets
           );
           responsiveReport = createExperiment02ResponsiveReport({
-            experimentId: preflight.experimentId,
+            experimentId: workflowInput.changeId,
             generatedAt,
+            evidenceIdentity: stage.evidenceIdentity,
             targets: observations,
           });
           await writeExperiment02ResponsiveReport(responsivePlan.reportPath, responsiveReport);
@@ -98,13 +165,46 @@ if (preflight.status !== 'ready') {
             throw new Error(primary?.error || 'Primary desktop screenshot was not captured');
           }
 
-          return { status: 'captured', path: stage.outputPath };
+          return {
+            status: 'captured',
+            path: stage.outputPath,
+            deviceScaleFactor: baselineRenderScale,
+          };
         } finally {
           await terminate(server);
         }
       },
     },
-  });
+  };
+  const result = cachedSource
+    ? await runExperimentCachedSourceWorkflow({
+        prepared: cachedSource,
+        workflowInput: isolatedWorkflowInput,
+        additionalOutputPaths: [
+          { label: 'Experiment 02 evaluation path', path: evaluationPath },
+          { label: 'responsive report path', path: responsivePlan.reportPath },
+          ...responsivePlan.targets.map((target) => ({
+            label: `${target.id} responsive screenshot path`,
+            path: target.screenshotPath,
+          })),
+        ],
+        execute: runLocalDeliveryWorkflow,
+      })
+    : providerRefreshRun
+      ? await runExperimentProviderRefreshWorkflow({
+          prepared: providerRefreshRun,
+          workflowInput: isolatedWorkflowInput,
+          additionalOutputPaths: [
+            { label: 'Experiment 02 evaluation path', path: evaluationPath },
+            { label: 'responsive report path', path: responsivePlan.reportPath },
+            ...responsivePlan.targets.map((target) => ({
+              label: `${target.id} responsive screenshot path`,
+              path: target.screenshotPath,
+            })),
+          ],
+          execute: runLocalDeliveryWorkflow,
+        })
+    : await runLocalDeliveryWorkflow(isolatedWorkflowInput);
 
   const responsiveBlockers = responsiveReport?.blockers ?? ['Responsive evidence report was not produced.'];
   const status = result.status === 'passed' && responsiveReport?.status === 'passed' ? 'passed' : 'blocked';
@@ -123,14 +223,83 @@ if (preflight.status !== 'ready') {
     evaluation,
     deliveryReport: result.deliveryReport,
   });
+  const providerSourceFiles = providerRefreshRun
+    ? await collectExperimentProviderSourceCandidateFiles({
+        workspaceRoot: repoRoot,
+        candidateRoot: providerRefreshRun.candidateRoot,
+        metadataPath: result.paths.sourceMetadata,
+      })
+    : null;
+  const candidateResultInput = candidateRun
+    ? {
+        workspaceRoot: repoRoot,
+        candidateRoot: candidateRun.candidateRoot,
+        acceptedManifestPath: candidateRun.acceptedManifestPath,
+        runId: result.runId,
+        generatedAt: result.deliveryReport.generatedAt,
+        generatedSourceRoot: result.paths.generatedProject,
+        reports: {
+          deliveryReportPath: result.paths.deliveryReport,
+          verificationReportPath: result.paths.verificationReport,
+          environmentReportPath: result.paths.environmentReport,
+          evaluationReportPath: evaluationPath,
+          responsiveReportPath: responsivePlan.reportPath,
+        },
+        files: [
+          ...(providerSourceFiles ?? [
+            { id: 'source-metadata-json', role: 'source-metadata', path: result.paths.sourceMetadata },
+          ]),
+          { id: 'reports-design-ir-json', role: 'design-ir', path: result.paths.designIr },
+          { id: 'reports-environment-report-json', role: 'environment-report', path: result.paths.environmentReport },
+          ...(result.paths.screenshot
+            ? [{ id: 'visual-home-png', role: 'screenshot', path: result.paths.screenshot }]
+            : []),
+          ...(result.paths.visualDiff
+            ? [{ id: 'visual-home-diff-png', role: 'visual-diff', path: result.paths.visualDiff }]
+            : []),
+          ...responsivePlan.targets
+            .filter((target) => target.screenshotPath !== result.paths.screenshot)
+            .map((target) => ({
+              id: `visual-${target.id}-png`,
+              role: 'screenshot',
+              path: target.screenshotPath,
+            })),
+          { id: 'reports-verification-report-json', role: 'verification-report', path: result.paths.verificationReport },
+          { id: 'reports-deploy-dry-run-json', role: 'deployment-report', path: result.paths.deploymentManifest },
+          { id: 'reports-delivery-report-json', role: 'delivery-report', path: result.paths.deliveryReport },
+          { id: 'reports-responsive-report-json', role: 'responsive-report', path: responsivePlan.reportPath },
+          { id: 'reports-evaluation-json', role: 'evaluation-report', path: evaluationPath },
+          { id: 'reports-generalization-comparison-json', role: 'other', path: generalizationSummaries.comparisonPath },
+          { id: 'reports-failure-taxonomy-json', role: 'other', path: generalizationSummaries.failureTaxonomyPath },
+        ],
+      }
+    : null;
+  const candidateResult = cachedSource && candidateResultInput
+    ? await writeExperimentCachedSourceResult(candidateResultInput)
+    : providerRefreshRun && candidateResultInput
+      ? await writeExperimentProviderRefreshResult(candidateResultInput)
+    : null;
 
   console.log(JSON.stringify({
     schemaVersion: 'delivery-runner.experiment-02-workflow-output.v0',
+    runId: result.runId,
     status,
     readyForReview: result.deliveryReport.summary.readyForReview && responsiveReport?.status === 'passed',
     blockers: [...result.deliveryReport.summary.blockers, ...responsiveBlockers],
     sourceMode: result.deliveryReport.sourceArtifact.sourceMode,
+    sourceExecution: cachedSource ? 'reuse' : 'provider-refresh',
     finalAcceptance: evaluation.finalAcceptance,
+    ...(candidateRun
+      ? {
+          operation: candidateRun.operation,
+          ...(cachedSource ? { acceptedRunId: cachedSource.acceptedRunId } : {}),
+          candidateRoot: candidateRun.candidateRoot,
+          candidateGateStatus: candidateResult.evaluation.status,
+          candidateFailedPhase: candidateResult.evaluation.failedPhase,
+          candidateRunManifestPath: candidateResult.runManifestPath,
+          baselineComparisonPath: candidateResult.comparisonReportPath,
+        }
+      : {}),
     paths: {
       ...result.paths,
       evaluationPath,
@@ -140,7 +309,11 @@ if (preflight.status !== 'ready') {
     },
   }, null, 2));
 
-  if (status !== 'passed' || evaluation.finalAcceptance !== 'eligible') {
+  if (
+    status !== 'passed'
+    || evaluation.finalAcceptance !== 'eligible'
+    || candidateResult?.evaluation.status === 'failed'
+  ) {
     process.exitCode = 1;
   }
 }

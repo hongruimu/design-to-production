@@ -6,17 +6,77 @@ import { fileURLToPath } from 'node:url';
 
 import {
   createExperiment01VisualRefinementWorkflowOutput,
+  createExperimentCachedSourcePreparationOutput,
+  createExperimentProviderRefreshPreparationOutput,
+  createWorkflowRunId,
+  prepareAcceptedExperimentCachedSource,
+  prepareExperimentProviderRefresh,
+  runExperimentCachedSourceWorkflow,
+  runExperimentProviderRefreshWorkflow,
   runLocalDeliveryWorkflow,
+  writeExperimentCachedSourceResult,
+  writeExperimentProviderRefreshResult,
   writeExperiment01VisualRefinementLoopEvaluation,
 } from './packages/delivery-runner/src/index.ts';
+import {
+  collectExperimentProviderSourceCandidateFiles,
+} from './packages/delivery-runner/src/experiment-provider-source-artifacts.ts';
 
 const repo = path.dirname(fileURLToPath(import.meta.url));
 const experimentRoot = path.join(repo, 'examples/experiment-01-cruip-simple-light');
-const artifacts = path.join(experimentRoot, 'artifacts');
+const reuseSource = process.argv.includes('--reuse-source');
+const providerRefresh = process.argv.includes('--provider-refresh');
+const prepareSourceOnly = process.argv.includes('--prepare-source-only');
+const runId = createWorkflowRunId(process.env.EXPERIMENT_01_RUN_ID);
+const accessToken = process.env.FIGMA_ACCESS_TOKEN?.trim() || '';
+
+if (reuseSource && providerRefresh) {
+  throw new Error('--reuse-source and --provider-refresh are mutually exclusive.');
+}
+
+const cachedSource = reuseSource
+  ? await prepareAcceptedExperimentCachedSource({
+      workspaceRoot: repo,
+      experimentId: 'experiment-01-cruip-simple-light',
+      runId,
+      candidateRoot: process.env.EXPERIMENT_01_CANDIDATE_ROOT,
+    })
+  : null;
+const providerRefreshRun = providerRefresh
+  ? prepareExperimentProviderRefresh({
+      workspaceRoot: repo,
+      experimentId: 'experiment-01-cruip-simple-light',
+      accessToken,
+      runId,
+      candidateRoot: process.env.EXPERIMENT_01_CANDIDATE_ROOT,
+    })
+  : null;
+const candidateRun = cachedSource ?? providerRefreshRun;
+
+if (prepareSourceOnly) {
+  if (cachedSource) {
+    console.log(JSON.stringify(createExperimentCachedSourcePreparationOutput(cachedSource), null, 2));
+    process.exit(0);
+  }
+  if (providerRefreshRun) {
+    console.log(JSON.stringify(createExperimentProviderRefreshPreparationOutput(providerRefreshRun), null, 2));
+    process.exit(0);
+  }
+
+  throw new Error('--prepare-source-only requires --reuse-source or --provider-refresh.');
+}
+
+const artifacts = candidateRun?.artifactRoot ?? path.join(experimentRoot, 'artifacts');
 const fallbackSourceRoot = path.join(repo, 'artifacts/experiment-01-cruip-simple-light/source');
-const sourceFontRoot = path.join(experimentRoot, 'source/fonts');
-const generatedProject = path.join(experimentRoot, 'generated/cruip-simple-light');
-const existingIr = JSON.parse(await readFile(path.join(artifacts, 'design-ir.json'), 'utf8'));
+const sourceFontRoot = candidateRun
+  ? path.join(experimentRoot, 'evidence/accepted/source/fonts')
+  : path.join(experimentRoot, 'source/fonts');
+const generatedProject = candidateRun?.generatedProjectRoot
+  ?? path.join(experimentRoot, 'generated/cruip-simple-light');
+const existingIrPath = candidateRun
+  ? path.join(experimentRoot, 'evidence/accepted/reports/design-ir.json')
+  : path.join(artifacts, 'design-ir.json');
+const existingIr = JSON.parse(await readFile(existingIrPath, 'utf8'));
 const figmaUrl = 'https://www.figma.com/design/Z2fXVaBu6OD7YBXa2LXhPW/Simple-Light--Community-?node-id=201-2&t=m9lY5LzuBTCHF8Q0-1';
 const exportNodeIds = [
   '201:282',
@@ -43,17 +103,19 @@ const fontAssets = [
     sourcePath: path.join(sourceFontRoot, 'InterTight-Bold.woff2'),
   },
 ];
-const visualRefinementLoopOutputPath = process.env.VISUAL_REFINEMENT_LOOP_OUTPUT_PATH?.trim()
-  || path.join(artifacts, 'visual-refinement-loop', 'evaluation.json');
+const visualRefinementLoopOutputPath = candidateRun
+  ? path.join(artifacts, 'visual-refinement-loop', 'evaluation.json')
+  : process.env.VISUAL_REFINEMENT_LOOP_OUTPUT_PATH?.trim()
+    || path.join(artifacts, 'visual-refinement-loop', 'evaluation.json');
 
-const source = process.env.FIGMA_ACCESS_TOKEN?.trim()
+const source = cachedSource?.source ?? (accessToken
   ? {
       mode: 'figma-api',
       sourceId: 'cruip-simple-light',
       figmaUrl,
       includeSvg: true,
       exportNodeIds,
-      accessToken: process.env.FIGMA_ACCESS_TOKEN,
+      accessToken,
     }
   : {
       mode: 'manual-fallback',
@@ -64,11 +126,12 @@ const source = process.env.FIGMA_ACCESS_TOKEN?.trim()
       fileKey: 'Z2fXVaBu6OD7YBXa2LXhPW',
       nodeId: '201:2',
       figmaUrl,
-    };
+    });
 
-const result = await runLocalDeliveryWorkflow({
+const workflowInput = {
   requirementId: 'REQ-EXP01-CRUIP',
   changeId: 'experiment-01-cruip-simple-light',
+  runId,
   generatedAt: new Date().toISOString(),
   artifactRoot: artifacts,
   source,
@@ -124,7 +187,28 @@ const result = await runLocalDeliveryWorkflow({
       }
     },
   },
-});
+};
+const result = cachedSource
+  ? await runExperimentCachedSourceWorkflow({
+      prepared: cachedSource,
+      workflowInput,
+      additionalOutputPaths: [{
+        label: 'visual refinement evaluation path',
+        path: visualRefinementLoopOutputPath,
+      }],
+      execute: runLocalDeliveryWorkflow,
+    })
+  : providerRefreshRun
+    ? await runExperimentProviderRefreshWorkflow({
+        prepared: providerRefreshRun,
+        workflowInput,
+        additionalOutputPaths: [{
+          label: 'visual refinement evaluation path',
+          path: visualRefinementLoopOutputPath,
+        }],
+        execute: runLocalDeliveryWorkflow,
+      })
+  : await runLocalDeliveryWorkflow(workflowInput);
 
 const visualRefinementLoopEvaluation = await writeExperiment01VisualRefinementLoopEvaluation({
   outputPath: visualRefinementLoopOutputPath,
@@ -151,15 +235,75 @@ const visualRefinementLoopEvaluation = await writeExperiment01VisualRefinementLo
     .map((asset) => asset.nodeId) ?? [],
 });
 
-console.log(JSON.stringify(createExperiment01VisualRefinementWorkflowOutput({
+const workflowOutput = createExperiment01VisualRefinementWorkflowOutput({
   status: result.status,
   readyForReview: result.deliveryReport.summary.readyForReview,
   blockers: result.deliveryReport.summary.blockers,
   paths: result.paths,
   visualRefinementLoopEvaluation,
-}), null, 2));
+});
+const providerSourceFiles = providerRefreshRun
+  ? await collectExperimentProviderSourceCandidateFiles({
+      workspaceRoot: repo,
+      candidateRoot: providerRefreshRun.candidateRoot,
+      metadataPath: result.paths.sourceMetadata,
+    })
+  : null;
+const candidateResultInput = candidateRun
+  ? {
+      workspaceRoot: repo,
+      candidateRoot: candidateRun.candidateRoot,
+      acceptedManifestPath: candidateRun.acceptedManifestPath,
+      runId: result.runId,
+      generatedAt: result.deliveryReport.generatedAt,
+      generatedSourceRoot: result.paths.generatedProject,
+      reports: {
+        deliveryReportPath: result.paths.deliveryReport,
+        verificationReportPath: result.paths.verificationReport,
+        environmentReportPath: result.paths.environmentReport,
+        evaluationReportPath: visualRefinementLoopOutputPath,
+      },
+      files: [
+        ...(providerSourceFiles ?? [
+          { id: 'source-metadata-json', role: 'source-metadata', path: result.paths.sourceMetadata },
+        ]),
+        { id: 'reports-design-ir-json', role: 'design-ir', path: result.paths.designIr },
+        { id: 'reports-environment-report-json', role: 'environment-report', path: result.paths.environmentReport },
+        ...(result.paths.screenshot
+          ? [{ id: 'visual-home-png', role: 'screenshot', path: result.paths.screenshot }]
+          : []),
+        ...(result.paths.visualDiff
+          ? [{ id: 'visual-home-diff-png', role: 'visual-diff', path: result.paths.visualDiff }]
+          : []),
+        { id: 'reports-verification-report-json', role: 'verification-report', path: result.paths.verificationReport },
+        { id: 'reports-deploy-dry-run-json', role: 'deployment-report', path: result.paths.deploymentManifest },
+        { id: 'reports-delivery-report-json', role: 'delivery-report', path: result.paths.deliveryReport },
+        { id: 'reports-evaluation-json', role: 'evaluation-report', path: visualRefinementLoopOutputPath },
+      ],
+    }
+  : null;
+const candidateResult = cachedSource && candidateResultInput
+  ? await writeExperimentCachedSourceResult(candidateResultInput)
+  : providerRefreshRun && candidateResultInput
+    ? await writeExperimentProviderRefreshResult(candidateResultInput)
+  : null;
 
-if (result.status !== 'passed') {
+console.log(JSON.stringify({
+  ...workflowOutput,
+  ...(candidateRun
+    ? {
+        operation: candidateRun.operation,
+        ...(cachedSource ? { acceptedRunId: cachedSource.acceptedRunId } : {}),
+        candidateRoot: candidateRun.candidateRoot,
+        candidateGateStatus: candidateResult.evaluation.status,
+        candidateFailedPhase: candidateResult.evaluation.failedPhase,
+        candidateRunManifestPath: candidateResult.runManifestPath,
+        baselineComparisonPath: candidateResult.comparisonReportPath,
+      }
+    : {}),
+}, null, 2));
+
+if (result.status !== 'passed' || candidateResult?.evaluation.status === 'failed') {
   process.exitCode = 1;
 }
 

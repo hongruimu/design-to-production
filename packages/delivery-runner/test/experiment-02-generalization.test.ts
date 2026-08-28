@@ -121,6 +121,64 @@ test('creates isolated Experiment 02 workflow input from a real source definitio
   }
 });
 
+test('creates cached-source Experiment 02 workflow input without a provider token and relocates outputs', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'experiment-02-cached-source-input-'));
+  const definitionPath = path.join(workspace, 'experiment.json');
+  const artifactRoot = path.join(workspace, 'candidate', 'artifacts');
+  const generatedProjectRoot = path.join(workspace, 'candidate', 'generated', 'app');
+  const source = {
+    mode: 'reuse' as const,
+    workspaceRoot: workspace,
+    metadataPath: path.join(workspace, 'candidate', 'source', 'metadata.json'),
+    sourceId: 'experiment-02-generalization-challenge',
+    fileKey: 'AbC123',
+    nodeId: '11:22',
+  };
+
+  try {
+    await writeJson(definitionPath, experiment02Definition({
+      status: 'source-selected',
+      responsiveViewports: landwindResponsiveViewports(),
+      source: {
+        sourceId: source.sourceId,
+        sourceKind: 'figma-api',
+        sourceName: 'Dense app shell',
+        figmaUrl: 'https://www.figma.com/design/AbC123/Dense-App-Shell?node-id=11-22',
+        fileKey: source.fileKey,
+        nodeId: source.nodeId,
+        selectionStatus: 'selected',
+        finalAcceptanceBlockedUntilRealSource: false,
+      },
+    }));
+
+    const workflowInput = await createExperiment02GeneralizationWorkflowInput({
+      definitionPath,
+      repoRoot: workspace,
+      source,
+      artifactRoot,
+      generatedProjectRoot,
+    });
+    const responsivePlan = await createExperiment02ResponsivePlan({
+      definitionPath,
+      repoRoot: workspace,
+      artifactRoot,
+    });
+
+    assert.deepEqual(workflowInput.source, source);
+    assert.equal(workflowInput.artifactRoot, artifactRoot);
+    assert.equal(workflowInput.project.outputDirectory, generatedProjectRoot);
+    assert.equal(workflowInput.design.outputPath, path.join(artifactRoot, 'design-ir.json'));
+    assert.equal(workflowInput.deliveryReportPath, path.join(artifactRoot, 'delivery-report.json'));
+    assert.equal(responsivePlan.reportPath, path.join(artifactRoot, 'responsive', 'report.json'));
+    assert.equal(
+      responsivePlan.targets[0]?.screenshotPath,
+      path.join(artifactRoot, 'screenshots', 'home-workflow.png')
+    );
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
 test('marks no-token Experiment 02 preflight as non-acceptance evidence', async () => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'experiment-02-no-token-'));
   const definitionPath = path.join(workspace, 'experiment.json');
@@ -334,6 +392,12 @@ test('rewrites Experiment 02 evaluation from completed delivery evidence', async
   const evaluationPath = path.join(workspace, 'artifacts', 'generalization', 'evaluation.json');
 
   try {
+    const evidenceIdentity = {
+      runId: 'run-exp02-workflow-001',
+      sourceId: 'experiment-02-generalization-challenge',
+      sourceArtifactHash: 'a'.repeat(64),
+      baselineHash: 'b'.repeat(64),
+    };
     await writeJson(definitionPath, experiment02Definition({
       status: 'source-selected',
       source: landwindSource(),
@@ -346,44 +410,52 @@ test('rewrites Experiment 02 evaluation from completed delivery evidence', async
       },
     }));
 
+    const responsiveReport = createExperiment02ResponsiveReport({
+      experimentId: 'experiment-02-generalization-challenge',
+      generatedAt: '2026-08-27T10:30:38.001Z',
+      evidenceIdentity,
+      targets: [
+        {
+          id: 'desktop',
+          width: 1440,
+          height: 5344,
+          role: 'primary-visual-baseline',
+          screenshotPath: '/workspace/artifacts/screenshots/home-workflow.png',
+          renderStatus: 'captured',
+          documentWidth: 1440,
+          horizontalOverflow: false,
+        },
+        {
+          id: 'mobile',
+          width: 390,
+          height: 844,
+          role: 'responsive-behavior',
+          screenshotPath: '/workspace/artifacts/screenshots/mobile-workflow.png',
+          renderStatus: 'captured',
+          documentWidth: 390,
+          horizontalOverflow: false,
+        },
+      ],
+    });
+    assert.deepEqual(responsiveReport.evidenceIdentity, evidenceIdentity);
+
     const result = await writeExperiment02PostRunEvaluation({
       definitionPath,
       evaluationPath,
       repoRoot: workspace,
       generatedAt: '2026-08-27T10:30:38.001Z',
-      deliveryReport: landwindDeliveryReport(0.02658796989354624),
-      responsiveReport: createExperiment02ResponsiveReport({
-        experimentId: 'experiment-02-generalization-challenge',
-        generatedAt: '2026-08-27T10:30:38.001Z',
-        targets: [
-          {
-            id: 'desktop',
-            width: 1440,
-            height: 5344,
-            role: 'primary-visual-baseline',
-            screenshotPath: '/workspace/artifacts/screenshots/home-workflow.png',
-            renderStatus: 'captured',
-            documentWidth: 1440,
-            horizontalOverflow: false,
-          },
-          {
-            id: 'mobile',
-            width: 390,
-            height: 844,
-            role: 'responsive-behavior',
-            screenshotPath: '/workspace/artifacts/screenshots/mobile-workflow.png',
-            renderStatus: 'captured',
-            documentWidth: 390,
-            horizontalOverflow: false,
-          },
-        ],
-      }),
+      deliveryReport: {
+        ...landwindDeliveryReport(0.02658796989354624),
+        evidenceIdentity,
+      },
+      responsiveReport,
     });
 
     assert.equal(result.status, 'blocked');
     assert.equal(result.finalAcceptance, 'blocked');
     assert.equal(result.ownerPhase, 'layout-geometry');
     assert.equal(result.ownerPackage, 'packages/project-generator');
+    assert.deepEqual(result.evidenceIdentity, evidenceIdentity);
     assert.equal(result.mismatchRatio, 0.02658796989354624);
     assert.match(result.blockers.join('\n'), /0\.0266.*0\.01/i);
     assert.match(result.recommendedNextStep, /project-generator/i);
@@ -391,6 +463,57 @@ test('rewrites Experiment 02 evaluation from completed delivery evidence', async
     const written = JSON.parse(await readFile(evaluationPath, 'utf8'));
     assert.equal(written.ownerPhase, 'layout-geometry');
     assert.equal(written.ownerPackage, 'packages/project-generator');
+    assert.deepEqual(written.evidenceIdentity, evidenceIdentity);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('blocks Experiment 02 evaluation when responsive evidence belongs to another run', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'experiment-02-mixed-run-evaluation-'));
+  const definitionPath = path.join(workspace, 'experiment.json');
+  const evaluationPath = path.join(workspace, 'artifacts', 'generalization', 'evaluation.json');
+
+  try {
+    const deliveryIdentity = {
+      runId: 'run-exp02-workflow-001',
+      sourceId: 'experiment-02-generalization-challenge',
+      sourceArtifactHash: 'a'.repeat(64),
+      baselineHash: 'b'.repeat(64),
+    };
+    await writeJson(definitionPath, experiment02Definition({
+      status: 'source-selected',
+      source: landwindSource(),
+      challengeFocus: landwindChallengeFocus(),
+      responsiveViewports: landwindResponsiveViewports(),
+      viewport: { width: 1440, height: 5344, status: 'confirmed' },
+    }));
+
+    const result = await writeExperiment02PostRunEvaluation({
+      definitionPath,
+      evaluationPath,
+      repoRoot: workspace,
+      deliveryReport: {
+        ...landwindDeliveryReport(0.009),
+        evidenceIdentity: deliveryIdentity,
+      },
+      responsiveReport: createExperiment02ResponsiveReport({
+        experimentId: 'experiment-02-generalization-challenge',
+        generatedAt: '2026-08-27T10:30:38.001Z',
+        evidenceIdentity: { ...deliveryIdentity, runId: 'run-exp02-workflow-002' },
+        targets: landwindResponsiveViewports().map((target) => ({
+          ...target,
+          screenshotPath: `/workspace/${target.id}.png`,
+          renderStatus: 'captured',
+          documentWidth: target.width,
+          horizontalOverflow: false,
+        })),
+      }),
+    });
+
+    assert.equal(result.status, 'blocked');
+    assert.equal(result.ownerPhase, 'workflow-readiness');
+    assert.match(result.blockers.join('\n'), /evidence identity.*does not match/i);
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }

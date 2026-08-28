@@ -44,9 +44,18 @@ test('writes Experiment 01 visual refinement evaluation output', async () => {
 
   try {
     const outputPath = path.join(workspace, 'visual-refinement-loop', 'evaluation.json');
+    const evidenceIdentity = {
+      runId: 'provider-refresh-run',
+      sourceId: 'cruip-simple-light',
+      sourceArtifactHash: 'a'.repeat(64),
+      baselineHash: 'b'.repeat(64),
+    };
     const result = await writeExperiment01VisualRefinementLoopEvaluation({
       outputPath,
-      deliveryReport: createExperimentDeliveryReport(),
+      deliveryReport: {
+        ...createExperimentDeliveryReport(),
+        evidenceIdentity,
+      },
       artifacts: artifactReferences(),
       viewport: { width: 1440, height: 4083 },
       iteration: 18,
@@ -57,6 +66,7 @@ test('writes Experiment 01 visual refinement evaluation output', async () => {
 
     const written = JSON.parse(await readFile(outputPath, 'utf8'));
 
+    assert.deepEqual(written.evidenceIdentity, evidenceIdentity);
     assert.equal(written.contract.schemaVersion, 'delivery-runner.visual-refinement-loop.v0');
     assert.equal(written.gateEvaluation.decision.action, 'stop-and-archive');
     assert.equal(written.contract.artifacts.deliveryReportPath, '/workspace/artifacts/delivery-report.json');

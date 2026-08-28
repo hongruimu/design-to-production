@@ -1,0 +1,213 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import {
+  evaluateExperimentCandidateGates,
+  type ExperimentCandidateGateEvaluation,
+} from './experiment-candidate-evaluation.ts';
+import { projectExperimentCandidateGates } from './experiment-candidate-gates.ts';
+import {
+  evaluateExperimentCandidateUpdateEligibility,
+  type ExperimentCandidateUpdateEligibility,
+} from './experiment-candidate-update-eligibility.ts';
+import {
+  createExperimentCandidateArtifacts,
+  type ExperimentCandidateFile,
+} from './experiment-candidate-artifacts.ts';
+import { loadExperimentBaselineManifest } from './experiment-baseline-runtime.ts';
+import { createExperimentRunManifest } from './experiment-evidence-contract.ts';
+import type {
+  ExperimentEvidenceSourceIdentity,
+  ExperimentCoverageGates,
+  ExperimentRunManifest,
+  ExperimentRunMode,
+  ExperimentRuntimeFingerprint,
+} from './experiment-evidence-types.ts';
+
+export const EXPERIMENT_CANDIDATE_COMPARISON_SCHEMA_VERSION =
+  'delivery-runner.experiment-candidate-comparison.v1' as const;
+
+export interface ExperimentCandidateReportPaths {
+  deliveryReportPath: string;
+  verificationReportPath: string;
+  environmentReportPath: string;
+  evaluationReportPath: string;
+  responsiveReportPath?: string;
+}
+
+export interface ExperimentCandidateComparisonReport extends ExperimentCandidateGateEvaluation {
+  schemaVersion: typeof EXPERIMENT_CANDIDATE_COMPARISON_SCHEMA_VERSION;
+  experimentId: string;
+  runId: string;
+  acceptedRunId: string;
+  acceptedManifestPath: string;
+  candidateRunManifestPath: string;
+  candidateGates: ExperimentCoverageGates;
+  updateEligibility: ExperimentCandidateUpdateEligibility;
+}
+
+export interface ExperimentCandidateResult {
+  runManifest: ExperimentRunManifest;
+  evaluation: ExperimentCandidateGateEvaluation;
+  runManifestPath: string;
+  comparisonReportPath: string;
+}
+
+export interface WriteExperimentCandidateResultInput {
+  workspaceRoot: string;
+  candidateRoot: string;
+  acceptedManifestPath: string;
+  runId: string;
+  generatedAt: string;
+  mode: Extract<ExperimentRunMode, 'cached-source' | 'provider-refresh'>;
+  generatedSourceRoot: string;
+  reports: ExperimentCandidateReportPaths;
+  files: ExperimentCandidateFile[];
+}
+
+export async function writeExperimentCandidateResult(
+  input: WriteExperimentCandidateResultInput
+): Promise<ExperimentCandidateResult> {
+  const manifest = await loadExperimentBaselineManifest({
+    workspaceRoot: input.workspaceRoot,
+    manifestPath: input.acceptedManifestPath,
+  });
+  const [deliveryReport, verificationReport, environmentReport, evaluationReport, responsiveReport] =
+    await Promise.all([
+      readJson(input.reports.deliveryReportPath),
+      readJson(input.reports.verificationReportPath),
+      readJson(input.reports.environmentReportPath),
+      readJson(input.reports.evaluationReportPath),
+      input.reports.responsiveReportPath
+        ? readJson(input.reports.responsiveReportPath)
+        : Promise.resolve(undefined),
+    ]);
+  const artifacts = await createExperimentCandidateArtifacts({
+    workspaceRoot: input.workspaceRoot,
+    candidateRoot: input.candidateRoot,
+    generatedSourceRoot: input.generatedSourceRoot,
+    files: input.files,
+  });
+  const runtimeFingerprint = readRuntimeFingerprint(environmentReport);
+  const runManifest = createExperimentRunManifest({
+    runId: input.runId,
+    experimentId: manifest.experimentId,
+    requirementId: manifest.requirementId,
+    generatedAt: input.generatedAt,
+    mode: input.mode,
+    source: readCandidateSourceIdentity(deliveryReport),
+    ...(runtimeFingerprint ? { runtimeFingerprint } : {}),
+    artifacts,
+  });
+  const evaluation = evaluateExperimentCandidateGates({
+    manifest,
+    runManifest,
+    deliveryReport,
+    verificationReport,
+    ...(responsiveReport ? { responsiveReport } : {}),
+    evaluationReport,
+  });
+  const candidateGates = projectExperimentCandidateGates({
+    deliveryReport,
+    ...(responsiveReport ? { responsiveReport } : {}),
+    evaluationReport,
+  });
+  const updateEligibility = evaluateExperimentCandidateUpdateEligibility({
+    manifest,
+    runManifest,
+    deliveryReport,
+    verificationReport,
+    ...(responsiveReport ? { responsiveReport } : {}),
+    evaluationReport,
+    evaluation,
+  });
+  const runManifestPath = path.join(input.candidateRoot, 'run-manifest.json');
+  const comparisonReportPath = path.join(
+    input.candidateRoot,
+    'reports',
+    'baseline-comparison.json'
+  );
+  const comparisonReport: ExperimentCandidateComparisonReport = {
+    schemaVersion: EXPERIMENT_CANDIDATE_COMPARISON_SCHEMA_VERSION,
+    experimentId: manifest.experimentId,
+    runId: input.runId,
+    acceptedRunId: manifest.acceptedRunId,
+    acceptedManifestPath: input.acceptedManifestPath,
+    candidateRunManifestPath: runManifestPath,
+    candidateGates,
+    updateEligibility,
+    ...evaluation,
+  };
+
+  await writeJsonExclusive(runManifestPath, runManifest);
+  await writeJsonExclusive(comparisonReportPath, comparisonReport);
+
+  return {
+    runManifest,
+    evaluation,
+    runManifestPath,
+    comparisonReportPath,
+  };
+}
+
+async function readJson(filePath: string): Promise<unknown> {
+  return JSON.parse(await readFile(filePath, 'utf8')) as unknown;
+}
+
+function readCandidateSourceIdentity(deliveryReport: unknown): ExperimentEvidenceSourceIdentity {
+  const sourceArtifact = nestedRecord(deliveryReport, 'sourceArtifact');
+  const sourceId = requiredString(sourceArtifact?.sourceId, 'candidate source id');
+  const sourceMode = requiredString(sourceArtifact?.sourceMode, 'candidate source mode');
+  const sourceArtifactHash = optionalString(sourceArtifact?.sha256);
+  const baselineHash = optionalString(sourceArtifact?.baselineSha256);
+
+  return {
+    sourceId,
+    sourceMode,
+    ...(sourceArtifactHash ? { sourceArtifactHash } : {}),
+    ...(baselineHash ? { baselineHash } : {}),
+  };
+}
+
+function readRuntimeFingerprint(value: unknown): ExperimentRuntimeFingerprint | undefined {
+  const report = record(value);
+  const fingerprint = record(report?.runtimeFingerprint);
+
+  return typeof fingerprint?.nodeVersion === 'string'
+    ? fingerprint as unknown as ExperimentRuntimeFingerprint
+    : undefined;
+}
+
+async function writeJsonExclusive(filePath: string, value: unknown): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`, {
+    encoding: 'utf8',
+    flag: 'wx',
+  });
+}
+
+function nestedRecord(value: unknown, ...keys: string[]): Record<string, unknown> | undefined {
+  let current = record(value);
+  for (const key of keys) {
+    current = record(current?.[key]);
+  }
+  return current;
+}
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
+}
+
+function requiredString(value: unknown, label: string): string {
+  const normalized = optionalString(value);
+  if (!normalized) {
+    throw new Error(`${label} is required in the candidate delivery report.`);
+  }
+  return normalized;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}

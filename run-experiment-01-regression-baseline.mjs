@@ -9,15 +9,10 @@ const experimentRoot = path.join(repoRoot, 'examples/experiment-01-cruip-simple-
 const artifactRoot = process.env.EXPERIMENT_01_ARTIFACT_ROOT || path.join(experimentRoot, 'artifacts');
 const evaluationPath = process.env.EXPERIMENT_01_BASELINE_EVALUATION_PATH
   || path.join(artifactRoot, 'visual-refinement-loop', 'evaluation.json');
-const scanEvidenceFiles = process.env.EXPERIMENT_01_BASELINE_SCAN_EVIDENCE === '0'
-  || process.env.EXPERIMENT_01_BASELINE_SCAN_EVIDENCE === 'false'
-  ? false
-  : true;
 const mode = parseMode(process.env.EXPERIMENT_01_BASELINE_MODE);
 
 const result = await runExperiment01RegressionBaseline({
   evaluationPath,
-  scanEvidenceFiles,
   mode,
   updateReason: process.env.EXPERIMENT_01_BASELINE_UPDATE_REASON,
 });

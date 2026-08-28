@@ -2,7 +2,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { DeliveryReport, LocalDeliveryWorkflowInput } from './index.ts';
+import { evaluateExperiment02EvidenceIdentityConsistency } from './experiment-02-evidence-identity.ts';
 import { ownerPackageForVisualRefinementPhase, recommendVisualRefinementNextStep } from './visual-refinement-ownership.ts';
+import type { WorkflowEvidenceIdentity } from './workflow-run-identity.ts';
 import {
   evaluateVisualRefinementPhaseGate,
   projectVisualRefinementEvidence,
@@ -111,6 +113,7 @@ export interface Experiment02ResponsiveObservation extends Experiment02Responsiv
 export interface Experiment02ResponsiveReport {
   schemaVersion: typeof EXPERIMENT_02_RESPONSIVE_REPORT_SCHEMA_VERSION;
   generatedAt: string;
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   experimentId: string;
   status: 'passed' | 'blocked';
   targets: Experiment02ResponsiveObservation[];
@@ -120,17 +123,20 @@ export interface Experiment02ResponsiveReport {
 export interface CreateExperiment02ResponsiveReportInput {
   experimentId: string;
   generatedAt: string;
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   targets: Experiment02ResponsiveObservation[];
 }
 
 export interface CreateExperiment02ResponsivePlanOptions {
   definitionPath: string;
   repoRoot: string;
+  artifactRoot?: string;
 }
 
 export interface Experiment02GeneralizationEvaluation {
   schemaVersion: typeof EXPERIMENT_02_GENERALIZATION_EVALUATION_SCHEMA_VERSION;
   generatedAt: string;
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   experimentId: string;
   requirementId: string;
   status: 'ready' | 'blocked';
@@ -255,7 +261,10 @@ export interface Experiment02GeneralizationPreflightInput {
 export interface CreateExperiment02GeneralizationWorkflowInputOptions {
   definitionPath: string;
   repoRoot: string;
-  accessToken: string;
+  accessToken?: string;
+  source?: Extract<LocalDeliveryWorkflowInput['source'], { mode: 'reuse' }>;
+  artifactRoot?: string;
+  generatedProjectRoot?: string;
   generatedAt?: string;
   previewUrl?: string;
   maxMismatchRatio?: number;
@@ -595,12 +604,20 @@ export async function createExperiment02GeneralizationWorkflowInput(
     throw new Error(`Experiment 02 source is incomplete: ${sourceIssues.join('; ')}`);
   }
 
-  if (!options.accessToken.trim()) {
+  if (!options.source && !options.accessToken?.trim()) {
     throw new Error('FIGMA_ACCESS_TOKEN is required for Experiment 02 figma-api workflow runs.');
   }
 
-  const artifactRoot = resolveRepoPath(options.repoRoot, definition.paths.artifactRoot);
-  const generatedProjectRoot = resolveRepoPath(options.repoRoot, definition.paths.generatedProjectRoot);
+  if (options.source) {
+    validateExperiment02ReuseSource(definition, options.source);
+  }
+
+  const artifactRoot = options.artifactRoot
+    ? path.resolve(options.artifactRoot)
+    : resolveRepoPath(options.repoRoot, definition.paths.artifactRoot);
+  const generatedProjectRoot = options.generatedProjectRoot
+    ? path.resolve(options.generatedProjectRoot)
+    : resolveRepoPath(options.repoRoot, definition.paths.generatedProjectRoot);
   const previewUrl = options.previewUrl ?? 'http://127.0.0.1:3202/';
   const sourceFileKey = requiredSourceLocator(definition);
 
@@ -609,7 +626,7 @@ export async function createExperiment02GeneralizationWorkflowInput(
     changeId: definition.experimentId,
     generatedAt: options.generatedAt,
     artifactRoot,
-    source: {
+    source: options.source ?? {
       mode: 'figma-api',
       sourceId: definition.source.sourceId,
       figmaUrl: definition.source.figmaUrl ?? undefined,
@@ -692,14 +709,26 @@ export async function writeExperiment02PostRunEvaluation(
   const responsiveBlockers = input.responsiveReport?.blockers ?? ['Responsive evidence report was not produced.'];
   const maintainability = input.maintainability ?? createExperiment02MaintainabilityEvidence(input.deliveryReport);
   const maintainabilityBlockers = collectExperiment02MaintainabilityBlockers(definition, maintainability);
-  const blockers = [...gateEvaluation.blockers, ...responsiveBlockers, ...acceptanceIssues, ...maintainabilityBlockers];
+  const identityConsistency = evaluateExperiment02EvidenceIdentityConsistency({
+    deliveryIdentity: input.deliveryReport.evidenceIdentity,
+    responsiveIdentity: input.responsiveReport?.evidenceIdentity,
+  });
+  const blockers = [
+    ...identityConsistency.blockers,
+    ...gateEvaluation.blockers,
+    ...responsiveBlockers,
+    ...acceptanceIssues,
+    ...maintainabilityBlockers,
+  ];
   const fallbackDecision: VisualRefinementDecision = responsiveBlockers.length > 0
     ? {
         action: 'continue-same-phase',
         reason: responsiveBlockers[0] ?? 'Responsive evidence is blocked.',
       }
     : gateEvaluation.decision;
-  const ownerPhase: VisualRefinementPhase = gateEvaluation.blockers.length > 0
+  const ownerPhase: VisualRefinementPhase = identityConsistency.blockers.length > 0
+    ? 'workflow-readiness'
+    : gateEvaluation.blockers.length > 0
     ? gateEvaluation.ownerPhase
     : responsiveBlockers.length > 0
       ? 'runtime-viewport'
@@ -709,7 +738,12 @@ export async function writeExperiment02PostRunEvaluation(
         ? 'workflow-readiness'
         : gateEvaluation.ownerPhase;
   const ownerPackage = ownerPackageForVisualRefinementPhase(ownerPhase);
-  const decision: VisualRefinementDecision = maintainabilityBlockers.length > 0
+  const decision: VisualRefinementDecision = identityConsistency.blockers.length > 0
+    ? {
+        action: 'continue-same-phase',
+        reason: identityConsistency.blockers[0] ?? 'Experiment evidence identity is inconsistent.',
+      }
+    : maintainabilityBlockers.length > 0
     ? {
         action: 'continue-same-phase',
         reason: maintainabilityBlockers[0] ?? 'Maintainability evidence is blocked.',
@@ -724,6 +758,9 @@ export async function writeExperiment02PostRunEvaluation(
   return writeExperiment02GeneralizationEvaluation(input.evaluationPath, {
     schemaVersion: EXPERIMENT_02_GENERALIZATION_EVALUATION_SCHEMA_VERSION,
     generatedAt: input.generatedAt ?? input.deliveryReport.generatedAt,
+    ...(identityConsistency.evidenceIdentity
+      ? { evidenceIdentity: { ...identityConsistency.evidenceIdentity } }
+      : {}),
     experimentId: definition.experimentId,
     requirementId: definition.requirementId,
     status: blockers.length === 0 ? 'ready' : 'blocked',
@@ -797,7 +834,9 @@ export async function createExperiment02ResponsivePlan(
     throw new Error(`Experiment 02 responsive viewports are invalid: ${viewportIssues.join('; ')}`);
   }
 
-  const artifactRoot = resolveRepoPath(options.repoRoot, definition.paths.artifactRoot);
+  const artifactRoot = options.artifactRoot
+    ? path.resolve(options.artifactRoot)
+    : resolveRepoPath(options.repoRoot, definition.paths.artifactRoot);
 
   return {
     reportPath: path.join(artifactRoot, 'responsive', 'report.json'),
@@ -808,6 +847,19 @@ export async function createExperiment02ResponsivePlan(
         : path.join(artifactRoot, 'screenshots', `${viewport.id}-workflow.png`),
     })),
   };
+}
+
+function validateExperiment02ReuseSource(
+  definition: Experiment02Definition,
+  source: Extract<LocalDeliveryWorkflowInput['source'], { mode: 'reuse' }>
+): void {
+  if (
+    source.sourceId !== definition.source.sourceId
+    || source.fileKey !== requiredSourceLocator(definition)
+    || normalizeFigmaNodeId(source.nodeId) !== normalizeFigmaNodeId(requiredString(definition.source.nodeId, 'source.nodeId'))
+  ) {
+    throw new Error('Experiment 02 cached source does not match the selected source definition.');
+  }
 }
 
 export function createExperiment02ResponsiveReport(
@@ -828,6 +880,7 @@ export function createExperiment02ResponsiveReport(
   return {
     schemaVersion: EXPERIMENT_02_RESPONSIVE_REPORT_SCHEMA_VERSION,
     generatedAt: input.generatedAt,
+    ...(input.evidenceIdentity ? { evidenceIdentity: { ...input.evidenceIdentity } } : {}),
     experimentId: input.experimentId,
     status: blockers.length === 0 ? 'passed' : 'blocked',
     targets: input.targets,

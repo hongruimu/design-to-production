@@ -1,0 +1,17 @@
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.json text eol=lf
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.md text eol=lf
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.svg text eol=lf
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.png -text
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.jpg -text
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.jpeg -text
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.webp -text
+examples/experiment-01-cruip-simple-light/evidence/accepted/**/*.woff2 -text
+
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.json text eol=lf
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.md text eol=lf
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.svg text eol=lf
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.png -text
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.jpg -text
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.jpeg -text
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.webp -text
+examples/experiment-02-generalization-challenge/evidence/accepted/**/*.woff2 -text

@@ -1,7 +1,19 @@
 {
   "scripts": {
     "baseline:experiment-01": "node --experimental-strip-types ./run-experiment-01-regression-baseline.mjs",
-    "workflow:experiment-02": "node --experimental-strip-types ./run-experiment-02-workflow.mjs"
+    "baseline:experiment-02": "node --experimental-strip-types ./run-experiment-02-regression-baseline.mjs",
+    "baseline:all": "node --experimental-strip-types ./run-experiment-baselines.mjs",
+    "baseline:update:experiment-01": "node --experimental-strip-types ./run-experiment-baseline-update.mjs --experiment=experiment-01-cruip-simple-light",
+    "baseline:update:experiment-02": "node --experimental-strip-types ./run-experiment-baseline-update.mjs --experiment=experiment-02-generalization-challenge",
+    "evidence:inventory": "node --experimental-strip-types ./run-experiment-evidence-inventory.mjs",
+    "evidence:materialize-accepted": "node --experimental-strip-types ./run-experiment-evidence-materialization.mjs",
+    "evidence:migrate-candidates": "node --experimental-strip-types ./run-experiment-evidence-migration.mjs",
+    "workflow:experiment-01": "node --experimental-strip-types ./run-experiment-01-workflow.mjs",
+    "workflow:experiment-01:provider-refresh": "node --experimental-strip-types ./run-experiment-01-workflow.mjs --provider-refresh",
+    "workflow:experiment-01:reuse-source": "node --experimental-strip-types ./run-experiment-01-workflow.mjs --reuse-source",
+    "workflow:experiment-02": "node --experimental-strip-types ./run-experiment-02-workflow.mjs",
+    "workflow:experiment-02:provider-refresh": "node --experimental-strip-types ./run-experiment-02-workflow.mjs --provider-refresh",
+    "workflow:experiment-02:reuse-source": "node --experimental-strip-types ./run-experiment-02-workflow.mjs --reuse-source"
   },
   "dependencies": {
     "@hongruimu/agent-fabric-requirements": "^0.2.1"

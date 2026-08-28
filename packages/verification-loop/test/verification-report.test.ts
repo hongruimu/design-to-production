@@ -275,6 +275,30 @@ test('records visual blockers when baseline comparison cannot run', async () => 
   }
 });
 
+test('records both image dimensions when visual comparison fails on size mismatch', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'verification-loop-dimensions-'));
+
+  try {
+    const baselinePath = path.join(workspace, 'baseline.png');
+    const screenshotPath = path.join(workspace, 'screenshot.png');
+    await writePng(baselinePath, [red(), green(), blue(), white()]);
+    await writePng(screenshotPath, [red()], 1, 1);
+
+    const visualDiff = await comparePngScreenshots({
+      baselinePath,
+      screenshotPath,
+      diffPath: path.join(workspace, 'diff.png'),
+    });
+
+    assert.equal(visualDiff.status, 'failed');
+    assert.deepEqual(visualDiff.baselineDimensions, { width: 2, height: 2 });
+    assert.deepEqual(visualDiff.screenshotDimensions, { width: 1, height: 1 });
+    assert.equal(visualDiff.comparedDimensions, null);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
 test('keeps visual diff blockers separate while preventing deployment handoff readiness', () => {
   const report = createVerificationReport({
     projectPath: '/workspace/generated/cruip-simple-light',
@@ -302,8 +326,13 @@ test('keeps visual diff blockers separate while preventing deployment handoff re
   assert.match(report.summary.blockers.join('\n'), /Generated screenshot is missing/);
 });
 
-async function writePng(outputPath: string, pixels: Array<[number, number, number, number]>): Promise<void> {
-  const image = new PNG({ width: 2, height: 2 });
+async function writePng(
+  outputPath: string,
+  pixels: Array<[number, number, number, number]>,
+  width = 2,
+  height = 2
+): Promise<void> {
+  const image = new PNG({ width, height });
 
   pixels.forEach((pixel, pixelIndex) => {
     const offset = pixelIndex * 4;

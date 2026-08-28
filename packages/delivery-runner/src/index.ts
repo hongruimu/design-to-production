@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import {
   fetchFigmaSourceArtifacts,
+  loadFrozenFigmaSourceArtifacts,
   preserveManualFigmaSourceArtifacts,
   type FigmaSourceArtifacts,
   type FigmaSourceMetadata,
@@ -17,7 +18,11 @@ import {
   type DesignIrV0,
 } from '../../design-understanding/src/index.ts';
 import { runProjectGenerationStage, type ProjectGenerationStageResult } from '../../project-generator/src/index.ts';
-import { runEnvironmentPlanningStage, type EnvironmentPlanningStageResult } from '../../agent-environment/src/index.ts';
+import {
+  collectRuntimeFingerprint,
+  runEnvironmentPlanningStage,
+  type EnvironmentPlanningStageResult,
+} from '../../agent-environment/src/index.ts';
 import {
   comparePngScreenshots,
   createVerificationReport,
@@ -33,6 +38,13 @@ import {
   type DeploymentProvider,
   type DeployDryRunManifest,
 } from '../../deployment-adapters/src/index.ts';
+import {
+  attachWorkflowEvidenceIdentity,
+  createWorkflowEvidenceIdentity,
+  createWorkflowRunId,
+  type WorkflowEvidenceIdentity,
+} from './workflow-run-identity.ts';
+import { persistWorkflowSourceEvidence } from './workflow-source-evidence.ts';
 
 export * from './visual-refinement-loop.ts';
 export * from './visual-refinement-ledger.ts';
@@ -40,7 +52,41 @@ export * from './visual-refinement-ownership.ts';
 export * from './visual-refinement-experiment.ts';
 export * from './visual-refinement-daily-runner.ts';
 export * from './visual-refinement-baseline.ts';
+export * from './visual-refinement-baseline-evidence.ts';
 export * from './experiment-02-generalization.ts';
+export * from './experiment-02-evidence-identity.ts';
+export * from './experiment-evidence-types.ts';
+export * from './experiment-evidence-contract.ts';
+export * from './experiment-evidence-paths.ts';
+export * from './experiment-evidence-hashing.ts';
+export * from './experiment-evidence-migration.ts';
+export * from './experiment-evidence-integrity.ts';
+export * from './experiment-evidence-consistency.ts';
+export * from './experiment-evidence-identities.ts';
+export * from './experiment-evidence-secrets.ts';
+export * from './experiment-evidence-archive.ts';
+export * from './workflow-run-identity.ts';
+export * from './workflow-source-evidence.ts';
+export * from './experiment-cached-source.ts';
+export * from './experiment-cached-source-operation.ts';
+export * from './experiment-cached-source-workflow.ts';
+export * from './experiment-candidate-artifacts.ts';
+export * from './experiment-candidate-evaluation.ts';
+export * from './experiment-candidate-result.ts';
+export * from './experiment-candidate-workflow-isolation.ts';
+export * from './experiment-cached-source-result.ts';
+export * from './experiment-provider-refresh.ts';
+export * from './experiment-provider-refresh-operation.ts';
+export * from './experiment-provider-refresh-result.ts';
+export * from './experiment-provider-refresh-workflow.ts';
+export * from './experiment-candidate-gates.ts';
+export * from './experiment-candidate-update-eligibility.ts';
+export * from './experiment-provider-source-artifacts.ts';
+export * from './experiment-baseline-update-operation.ts';
+export * from './experiment-baseline-update-manifest.ts';
+export * from './experiment-baseline-update-files.ts';
+export * from './experiment-baseline-update.ts';
+export * from './experiment-baseline-update-command.ts';
 
 export interface SourceArtifactLink {
   sourceId: string;
@@ -137,6 +183,7 @@ export interface CreateDeliveryReportInput {
   requirementId: string;
   changeId: string;
   generatedAt?: string;
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   sourceArtifact: SourceArtifactLink;
   designIr: DesignIrLink;
   generatedProject: GeneratedProjectLink;
@@ -146,6 +193,7 @@ export interface CreateDeliveryReportInput {
 }
 
 export interface LocalDeliveryWorkflowInput {
+  runId?: string;
   requirementId: string;
   changeId: string;
   artifactRoot: string;
@@ -217,7 +265,11 @@ export type LocalDeliveryWorkflowSourceInput =
     }
   | {
       mode: 'reuse';
+      workspaceRoot?: string;
       metadataPath: string;
+      sourceId: string;
+      fileKey: string;
+      nodeId: string;
     };
 
 export interface LocalDeliveryBuildStageInput {
@@ -232,6 +284,7 @@ export interface LocalDeliveryBuildStageResult {
 }
 
 export interface LocalDeliveryScreenshotStageInput {
+  evidenceIdentity: WorkflowEvidenceIdentity;
   url: string;
   outputPath: string;
   viewport: {
@@ -247,9 +300,12 @@ export interface LocalDeliveryScreenshotStageInput {
 export interface LocalDeliveryScreenshotStageResult {
   status: ScreenshotStatus;
   path: string | null;
+  deviceScaleFactor?: number;
 }
 
 export interface LocalDeliveryWorkflowResult {
+  runId: string;
+  evidenceIdentity: WorkflowEvidenceIdentity;
   status: 'passed' | 'blocked';
   paths: {
     sourceMetadata: string;
@@ -274,6 +330,7 @@ export interface LocalDeliveryWorkflowResult {
 export interface DeliveryReport {
   schemaVersion: 'delivery-runner.report.v0';
   generatedAt: string;
+  evidenceIdentity?: WorkflowEvidenceIdentity;
   requirementId: string;
   changeId: string;
   sourceArtifact: SourceArtifactLink;
@@ -325,6 +382,7 @@ export function createDeliveryReport(input: CreateDeliveryReportInput): Delivery
   return {
     schemaVersion: 'delivery-runner.report.v0',
     generatedAt: input.generatedAt ?? new Date().toISOString(),
+    ...(input.evidenceIdentity ? { evidenceIdentity: { ...input.evidenceIdentity } } : {}),
     requirementId: input.requirementId,
     changeId: input.changeId,
     sourceArtifact: input.sourceArtifact,
@@ -370,14 +428,30 @@ export async function writeDeliveryReport(report: DeliveryReport, outputPath: st
 }
 
 export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput): Promise<LocalDeliveryWorkflowResult> {
-  const sourceArtifacts = await resolveSourceArtifacts(input);
+  const runId = createWorkflowRunId(input.runId);
+  let sourceArtifacts = await resolveSourceArtifacts(input);
+  const evidenceIdentity = createWorkflowEvidenceIdentity({
+    runId,
+    sourceId: sourceArtifacts.metadata.source.id,
+    sourceArtifactHash: sourceArtifacts.metadata.artifacts.nodeTree.sha256,
+    baselineHash: sourceArtifacts.metadata.artifacts.pngBaseline.sha256,
+  });
+  sourceArtifacts = await persistWorkflowSourceEvidence({
+    sourceMode: input.source.mode,
+    deliveryReportPath: input.deliveryReportPath,
+    sourceArtifacts,
+    evidenceIdentity,
+  });
   const sourceReference = {
     ...sourceArtifacts.metadata,
     metadataPath: sourceArtifacts.metadataPath,
   };
   const designIr = await createWorkflowDesignIr(input, sourceArtifacts, sourceReference);
 
-  await writeJson(input.design.outputPath, designIr);
+  await writeJson(
+    input.design.outputPath,
+    attachWorkflowEvidenceIdentity(designIr, evidenceIdentity)
+  );
 
   const projectGeneration = await runProjectGenerationStage({
     designIrPath: input.design.outputPath,
@@ -391,18 +465,32 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
     generatedAt: input.generatedAt,
     previewUrl: input.environment.previewUrl,
   });
+  environmentPlanning.report.evidenceIdentity = evidenceIdentity;
+  await writeJson(input.environment.reportPath, environmentPlanning.report);
   const buildStage = await runBuildStage(input, environmentPlanning);
-  const screenshotStage = await runScreenshotStage(input, environmentPlanning, designIr);
+  environmentPlanning.report.runtimeFingerprint = await collectRuntimeFingerprint({
+    projectPath: input.project.outputDirectory,
+  });
+  environmentPlanning.report.evidenceIdentity = evidenceIdentity;
+  await writeJson(input.environment.reportPath, environmentPlanning.report);
+  const screenshotStage = await runScreenshotStage(input, environmentPlanning, designIr, evidenceIdentity);
   const visualDiff = await comparePngScreenshots({
     baselinePath: sourceArtifacts.metadata.artifacts.pngBaseline.path,
     screenshotPath: screenshotStage.path,
     diffPath: input.verification.diffPath,
+    logicalViewport: {
+      width: designIr.page.width,
+      height: designIr.page.height,
+    },
+    renderScale: sourceArtifacts.metadata.figma.renderScale ?? 1,
+    deviceScaleFactor: screenshotStage.deviceScaleFactor ?? 1,
     maxMismatchRatio: input.verification.maxMismatchRatio,
   });
-  const verificationReport = createVerificationReport({
+  const verificationReport = attachWorkflowEvidenceIdentity(createVerificationReport({
     projectPath: input.project.outputDirectory,
     routePath: input.verification.routePath,
     generatedAt: input.generatedAt,
+    evidenceIdentity,
     build: {
       command: environmentPlanning.stages.build.command ?? '',
       status: buildStage.status,
@@ -416,7 +504,7 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
     screenshot: screenshotStage,
     visualDiff,
     manualFollowUps: [],
-  });
+  }), evidenceIdentity);
 
   await ensureParentDirectory(input.verification.reportPath);
   await writeVerificationReport(verificationReport, input.verification.reportPath);
@@ -430,6 +518,7 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
     verificationReport,
     verificationReportPath: input.verification.reportPath,
     generatedAt: input.generatedAt,
+    evidenceIdentity,
   });
 
   await ensureParentDirectory(input.deployment.manifestPath);
@@ -439,6 +528,7 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
     requirementId: input.requirementId,
     changeId: input.changeId,
     generatedAt: input.generatedAt,
+    evidenceIdentity,
     sourceArtifact: createSourceArtifactLink(sourceArtifacts),
     designIr: {
       path: input.design.outputPath,
@@ -484,6 +574,8 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
   await writeDeliveryReport(deliveryReport, input.deliveryReportPath);
 
   return {
+    runId,
+    evidenceIdentity,
     status: deliveryReport.summary.readyForReview ? 'passed' : 'blocked',
     paths: {
       sourceMetadata: sourceArtifacts.metadataPath,
@@ -574,15 +666,15 @@ async function resolveSourceArtifacts(input: LocalDeliveryWorkflowInput): Promis
     });
   }
 
-  const metadata = JSON.parse(await readFile(input.source.metadataPath, 'utf8')) as FigmaSourceMetadata;
-
-  return {
-    nodeTreePath: metadata.artifacts.nodeTree.path,
-    baselineImagePath: metadata.artifacts.pngBaseline.path,
-    ...(metadata.artifacts.svg ? { svgPath: metadata.artifacts.svg.path } : {}),
+  return loadFrozenFigmaSourceArtifacts({
+    workspaceRoot: input.source.workspaceRoot,
     metadataPath: input.source.metadataPath,
-    metadata,
-  };
+    expectedSource: {
+      sourceId: input.source.sourceId,
+      fileKey: input.source.fileKey,
+      nodeId: input.source.nodeId,
+    },
+  });
 }
 
 async function runBuildStage(
@@ -615,9 +707,11 @@ async function runBuildStage(
 async function runScreenshotStage(
   input: LocalDeliveryWorkflowInput,
   environmentPlanning: EnvironmentPlanningStageResult,
-  designIr: DesignIrV0
+  designIr: DesignIrV0,
+  evidenceIdentity: WorkflowEvidenceIdentity
 ): Promise<LocalDeliveryScreenshotStageResult> {
   const stageInput: LocalDeliveryScreenshotStageInput = {
+    evidenceIdentity,
     url: input.environment.previewUrl,
     outputPath: input.verification.screenshotPath,
     viewport: {

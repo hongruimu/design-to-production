@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { deflateSync } from 'node:zlib';
 
 import { createDeliveryReport, runLocalDeliveryWorkflow, writeDeliveryReport } from '../src/index.ts';
+import { fetchFigmaSourceArtifacts } from '../../source-adapters/src/index.ts';
 
 const sourceArtifact = {
   sourceId: 'cruip-simple-light',
@@ -458,6 +459,7 @@ test('runs the local source-to-report workflow from reusable Figma artifacts', a
   const baselinePath = path.join(sourceDirectory, 'figma-frame.png');
   const fontPath = path.join(sourceDirectory, 'fonts', 'Inter-Regular.woff2');
   const screenshotPath = path.join(workspace, 'artifacts', 'screenshots', 'home.png');
+  let screenshotEvidenceIdentity;
 
   try {
     await mkdir(sourceDirectory, { recursive: true });
@@ -465,6 +467,7 @@ test('runs the local source-to-report workflow from reusable Figma artifacts', a
     await writeFile(baselinePath, onePixelPng());
 
     const result = await runLocalDeliveryWorkflow({
+      runId: 'run-exp01-workflow-001',
       requirementId: 'REQ-EXP01-CRUIP',
       changeId: 'experiment-01-cruip-simple-light',
       generatedAt: '2026-08-21T00:00:00.000Z',
@@ -509,7 +512,6 @@ test('runs the local source-to-report workflow from reusable Figma artifacts', a
       verification: {
         routePath: '/',
         screenshotPath,
-        reuseScreenshotPath: baselinePath,
         diffPath: path.join(workspace, 'artifacts', 'diff', 'home.png'),
         reportPath: path.join(workspace, 'artifacts', 'verification-report.json'),
         maxMismatchRatio: 0.01,
@@ -520,18 +522,46 @@ test('runs the local source-to-report workflow from reusable Figma artifacts', a
         manifestPath: path.join(workspace, 'artifacts', 'deploy-dry-run.json'),
       },
       deliveryReportPath: path.join(workspace, 'artifacts', 'delivery-report.json'),
+      stages: {
+        captureScreenshot: async (stage) => {
+          screenshotEvidenceIdentity = stage.evidenceIdentity;
+          await copyFile(baselinePath, stage.outputPath);
+          return { status: 'captured', path: stage.outputPath, deviceScaleFactor: 0.75 };
+        },
+      },
     });
 
     const generatedPage = await readFile(path.join(workspace, 'generated', 'cruip-simple-light', 'app/page.tsx'), 'utf8');
+    const sourceMetadataOutput = JSON.parse(await readFile(result.paths.sourceMetadata, 'utf8'));
     const designIrOutput = JSON.parse(await readFile(result.paths.designIr, 'utf8'));
+    const environmentOutput = JSON.parse(await readFile(result.paths.environmentReport, 'utf8'));
     const verificationOutput = JSON.parse(await readFile(result.paths.verificationReport, 'utf8'));
     const deployOutput = JSON.parse(await readFile(result.paths.deploymentManifest, 'utf8'));
     const deliveryOutput = JSON.parse(await readFile(result.paths.deliveryReport, 'utf8'));
 
     assert.equal(result.status, 'passed');
+    assert.equal(result.runId, 'run-exp01-workflow-001');
+    assert.deepEqual(screenshotEvidenceIdentity, result.evidenceIdentity);
+    for (const report of [
+      sourceMetadataOutput,
+      designIrOutput,
+      environmentOutput,
+      verificationOutput,
+      deliveryOutput,
+    ]) {
+      assert.deepEqual(report.evidenceIdentity, {
+        runId: 'run-exp01-workflow-001',
+        sourceId: 'cruip-simple-light',
+        sourceArtifactHash: result.sourceArtifacts.metadata.artifacts.nodeTree.sha256,
+        baselineHash: result.sourceArtifacts.metadata.artifacts.pngBaseline.sha256,
+      });
+    }
     assert.equal(designIrOutput.sourceArtifact.sourceMode, 'manual-fallback');
     assert.match(generatedPage, /Landing template for startups/);
     assert.equal(verificationOutput.checks.visualDiff.status, 'passed');
+    assert.deepEqual(verificationOutput.checks.visualDiff.logicalViewport, { width: 1, height: 1 });
+    assert.equal(verificationOutput.checks.visualDiff.renderScale, 1);
+    assert.equal(verificationOutput.checks.visualDiff.deviceScaleFactor, 0.75);
     assert.equal(deployOutput.visualEvidence.status, 'passed');
     assert.deepEqual(deliveryOutput.generationQuality, {
       sourceMode: 'manual-fallback',
@@ -571,6 +601,95 @@ test('runs the local source-to-report workflow from reusable Figma artifacts', a
       reviewGate: false,
     });
     assert.equal(deliveryOutput.summary.readyForReview, true);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('rejects modified frozen source evidence before downstream workflow stages run', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'delivery-workflow-frozen-source-'));
+  const artifactRoot = path.join(workspace, 'artifacts');
+  let buildStarted = false;
+  let screenshotStarted = false;
+
+  try {
+    const frozen = await fetchFigmaSourceArtifacts(
+      {
+        fileKey: 'AbC123',
+        nodeId: '1:2',
+        sourceId: 'cruip-simple-light',
+        changeId: 'experiment-01-cruip-simple-light',
+        workspaceRoot: workspace,
+        artifactRoot,
+        accessToken: 'secret-token',
+        capturedAt: '2026-08-28T00:00:00.000Z',
+      },
+      {
+        async getNodeTree() {
+          return { nodes: { '1:2': { document: { id: '1:2', type: 'FRAME' } } } };
+        },
+        async getRenderedImage() {
+          return onePixelPng();
+        },
+      }
+    );
+    await writeFile(frozen.baselineImagePath, Buffer.concat([onePixelPng(), Buffer.from([1])]));
+
+    await assert.rejects(
+      runLocalDeliveryWorkflow({
+        requirementId: 'REQ-EXP01-CRUIP',
+        changeId: 'experiment-01-cruip-simple-light',
+        generatedAt: '2026-08-28T00:00:01.000Z',
+        artifactRoot,
+        source: {
+          mode: 'reuse',
+          workspaceRoot: workspace,
+          metadataPath: frozen.metadataPath,
+          sourceId: 'cruip-simple-light',
+          fileKey: 'AbC123',
+          nodeId: '1:2',
+        },
+        design: {
+          outputPath: path.join(artifactRoot, 'design-ir.json'),
+          page: { id: 'page-home', name: 'Frozen source', width: 1, height: 1 },
+          sections: [],
+        },
+        project: {
+          name: 'Frozen source',
+          outputDirectory: path.join(workspace, 'generated', 'frozen-source'),
+        },
+        environment: {
+          reportPath: path.join(artifactRoot, 'environment-report.json'),
+          previewUrl: 'http://127.0.0.1:3100/',
+        },
+        verification: {
+          routePath: '/',
+          screenshotPath: path.join(artifactRoot, 'screenshots', 'home.png'),
+          diffPath: path.join(artifactRoot, 'diff', 'home.png'),
+          reportPath: path.join(artifactRoot, 'verification-report.json'),
+        },
+        deployment: {
+          provider: 'self-hosted-preview',
+          expectedUrl: 'http://127.0.0.1:3100/',
+          manifestPath: path.join(artifactRoot, 'deploy-dry-run.json'),
+        },
+        deliveryReportPath: path.join(artifactRoot, 'delivery-report.json'),
+        stages: {
+          runBuild: async () => {
+            buildStarted = true;
+            return { status: 'passed' };
+          },
+          captureScreenshot: async () => {
+            screenshotStarted = true;
+            return { status: 'captured', path: null };
+          },
+        },
+      }),
+      /source completeness/i
+    );
+
+    assert.equal(buildStarted, false);
+    assert.equal(screenshotStarted, false);
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }

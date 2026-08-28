@@ -1,5 +1,7 @@
 # Slice 2 Workflow Entrypoint Evidence
 
+> Historical slice evidence. The blocker recorded below was resolved by the final token-backed run on 2026-08-27. See `final-acceptance.md` for the accepted state.
+
 ## Completed Scope
 
 - Added Experiment 02 workflow support in `packages/delivery-runner/src/experiment-02-generalization.ts`.
@@ -41,6 +43,10 @@
 - `./node_modules/.bin/agent-fabric verify --target .`
   - Result: passed.
 
-## Remaining Blocker
+## Blocker At Slice Completion
 
 The operator must run the workflow with a local Figma token before first-pass source ingest, generated output, desktop diff, responsive screenshots, comparison, and taxonomy evidence can be accepted.
+
+## Resolution
+
+The operator completed the token-backed workflow. The final evidence records `sourceMode: figma-api`, successful build and browser rendering, desktop and mobile screenshots, `42 / 42` exported assets, a `0.009114063539587491` desktop mismatch ratio, no blockers, and a `stop-and-archive` decision. This section remains as historical evidence of the workflow-entrypoint stage.

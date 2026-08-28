@@ -1,5 +1,7 @@
 # Slice 1 Source Registration Evidence
 
+> Historical slice evidence. The blocker recorded below was resolved by the final token-backed run on 2026-08-27. See `final-acceptance.md` for the accepted state.
+
 ## Completed Scope
 
 - Added Experiment 02 isolated example directory.
@@ -17,9 +19,13 @@
 - The URL, file key, and node id are now validated for consistency by delivery-runner preflight.
 - Landwind's existing implementation is recorded as validation-only and is forbidden as generation input.
 
-## Current Blocker
+## Blocker At Slice Completion
 
 Token-backed Figma source capture has not been run in this workspace. Final acceptance remains blocked until the operator confirms the source frame dimensions and responsive evidence is captured.
+
+## Resolution
+
+The final workflow run captured the selected `1440 x 5344` frame through the Figma API, produced desktop and mobile responsive evidence, and reached `ready` / `eligible` acceptance. This section is retained to preserve the sequence of the experiment rather than to describe its current state.
 
 ## Verification
 

@@ -1,6 +1,12 @@
-import { readFile, stat } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 
+import { containsSecretLikeEvidence } from './experiment-evidence-secrets.ts';
+import {
+  readVisualRefinementBaselineEvidence,
+  type VisualRefinementBaselineEvidenceFile,
+  type VisualRefinementBaselineEvidenceIssue,
+  type VisualRefinementBaselineEvidenceReference,
+} from './visual-refinement-baseline-evidence.ts';
 import type {
   Experiment01VisualRefinementLoopEvaluation,
 } from './visual-refinement-experiment.ts';
@@ -98,6 +104,7 @@ export interface EvaluateVisualRefinementBaselineInput {
   manifest: VisualRefinementBaselineManifest;
   evaluation: Experiment01VisualRefinementLoopEvaluation;
   evidenceFiles?: VisualRefinementBaselineEvidenceFile[];
+  evidenceFileIssues?: VisualRefinementBaselineEvidenceIssue[];
   mode?: VisualRefinementBaselineMode;
   updateReason?: string;
 }
@@ -107,15 +114,9 @@ export interface RunExperiment01RegressionBaselineInput {
   manifest?: VisualRefinementBaselineManifest;
   mode?: VisualRefinementBaselineMode;
   updateReason?: string;
-  scanEvidenceFiles?: boolean;
 }
 
 export type VisualRefinementBaselineMode = 'check' | 'update';
-
-export interface VisualRefinementBaselineEvidenceFile {
-  path: string;
-  content: string;
-}
 
 export interface VisualRefinementBaselineFailure {
   phase: VisualRefinementPhase;
@@ -139,8 +140,6 @@ export interface VisualRefinementBaselineResult {
   };
   nextRecommendedChange?: VisualRefinementBaselineManifest['nextRecommendedChange'];
 }
-
-const textEvidenceExtensions = new Set(['.json', '.md', '.txt', '.log']);
 
 const experiment01ArtifactRoot = 'examples/experiment-01-cruip-simple-light/artifacts';
 const experiment01GeneratedRoot = 'examples/experiment-01-cruip-simple-light/generated/cruip-simple-light';
@@ -272,6 +271,7 @@ export function evaluateVisualRefinementBaseline(
   const mode = input.mode ?? 'check';
   const failures = [
     ...baselineOperationFailures(input, evidencePaths),
+    ...baselineEvidenceFileFailures(input.evidenceFileIssues ?? [], evidencePaths),
     ...baselineArtifactSafetyFailures(input.evidenceFiles ?? [], evidencePaths),
     ...baselineArtifactConsistencyFailures(input.evaluation, evidencePaths),
     ...baselineFailures(input.manifest, input.evaluation, evidencePaths),
@@ -306,63 +306,36 @@ export async function runExperiment01RegressionBaseline(
   input: RunExperiment01RegressionBaselineInput
 ): Promise<VisualRefinementBaselineResult> {
   const evaluation = JSON.parse(await readFile(input.evaluationPath, 'utf8')) as Experiment01VisualRefinementLoopEvaluation;
-  const evidenceFiles = input.scanEvidenceFiles === false
-    ? []
-    : await readBaselineEvidenceFiles(input.evaluationPath, evaluation.contract.artifacts);
+  const evidence = await readVisualRefinementBaselineEvidence(
+    visualRefinementEvidenceReferences(input.evaluationPath, evaluation.contract.artifacts)
+  );
 
   return evaluateVisualRefinementBaseline({
     manifest: input.manifest ?? experiment01RegressionBaselineManifest,
     evaluation,
-    evidenceFiles,
+    evidenceFiles: evidence.files,
+    evidenceFileIssues: evidence.issues,
     mode: input.mode,
     updateReason: input.updateReason,
   });
 }
 
-async function readBaselineEvidenceFiles(
+function visualRefinementEvidenceReferences(
   evaluationPath: string,
   artifactPaths: VisualRefinementArtifactReferences
-): Promise<VisualRefinementBaselineEvidenceFile[]> {
-  const candidatePaths = uniqueStrings([
-    evaluationPath,
-    artifactPaths.sourceMetadataPath,
-    artifactPaths.designIrPath,
-    artifactPaths.environmentReportPath,
-    artifactPaths.verificationReportPath,
-    artifactPaths.deliveryReportPath,
-    artifactPaths.deployDryRunPath,
-  ].filter((candidatePath): candidatePath is string => Boolean(candidatePath)));
-  const files: VisualRefinementBaselineEvidenceFile[] = [];
-
-  for (const candidatePath of candidatePaths) {
-    if (!textEvidenceExtensions.has(path.extname(candidatePath))) {
-      continue;
-    }
-
-    if (!await isReadableFile(candidatePath)) {
-      continue;
-    }
-
-    files.push({
-      path: candidatePath,
-      content: await readFile(candidatePath, 'utf8'),
-    });
-  }
-
-  return files;
-}
-
-async function isReadableFile(candidatePath: string): Promise<boolean> {
-  try {
-    const candidateStat = await stat(candidatePath);
-    return candidateStat.isFile();
-  } catch {
-    return false;
-  }
-}
-
-function uniqueStrings(values: string[]): string[] {
-  return [...new Set(values)];
+): VisualRefinementBaselineEvidenceReference[] {
+  return [
+    { path: evaluationPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.sourceMetadataPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.designIrPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.generatedProjectPath, kind: 'directory', classification: 'required' },
+    { path: artifactPaths.environmentReportPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.screenshotPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.diffPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.verificationReportPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.deliveryReportPath, kind: 'file', classification: 'required' },
+    { path: artifactPaths.deployDryRunPath, kind: 'file', classification: 'required' },
+  ].filter((reference): reference is VisualRefinementBaselineEvidenceReference => Boolean(reference.path));
 }
 
 function baselineOperationFailures(
@@ -376,11 +349,18 @@ function baselineOperationFailures(
   return [];
 }
 
+function baselineEvidenceFileFailures(
+  issues: VisualRefinementBaselineEvidenceIssue[],
+  evidencePaths: VisualRefinementArtifactReferences
+): VisualRefinementBaselineFailure[] {
+  return issues.map((issue) => failure('workflow-readiness', issue.reason, evidencePaths));
+}
+
 function baselineArtifactSafetyFailures(
   evidenceFiles: VisualRefinementBaselineEvidenceFile[],
   evidencePaths: VisualRefinementArtifactReferences
 ): VisualRefinementBaselineFailure[] {
-  const unsafeFile = evidenceFiles.find((file) => hasSecretLikeEvidence(file.content));
+  const unsafeFile = evidenceFiles.find((file) => containsSecretLikeEvidence(file.content));
 
   if (!unsafeFile) {
     return [];
@@ -391,12 +371,6 @@ function baselineArtifactSafetyFailures(
     `Secret-like evidence was detected in ${unsafeFile.path}; remove or redact the value before accepting the baseline.`,
     evidencePaths
   )];
-}
-
-function hasSecretLikeEvidence(content: string): boolean {
-  return /figd_[A-Za-z0-9_-]+/.test(content)
-    || /bearer\s+[A-Za-z0-9._~+/-]+=*/i.test(content)
-    || /"(?:accessToken|access_token|authorization|apiKey|api_key|secret|password)"\s*:\s*"[^"]+"/i.test(content);
 }
 
 function baselineArtifactConsistencyFailures(

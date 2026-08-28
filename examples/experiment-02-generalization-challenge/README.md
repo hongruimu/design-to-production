@@ -4,9 +4,15 @@ Experiment 02 uses the Landwind community Figma design to challenge reusable com
 
 ## Current Status
 
-`source-selected; token-backed evidence pending`
+`accepted locally; durable evidence archive follow-up required`
 
-The Landwind source is selected. The repository intentionally does not store a Figma token; an operator runs the workflow locally when token-backed evidence is needed.
+The Landwind source was captured through the Figma API and the final workflow evidence reached `ready` / `eligible` with a `stop-and-archive` decision. The accepted run generated all 10 sections, mapped all 114 source text nodes, exported all 42 asset candidates, captured desktop and mobile evidence without horizontal overflow, and reached a desktop visual mismatch ratio of `0.009114063539587491` against the `0.01` acceptance gate.
+
+The accepted artifacts and generated project currently exist only in the original workspace because the repository-wide `.gitignore` excludes `artifacts` and `generated` directories. Product acceptance is recorded, but a fresh clone cannot yet retrieve and independently verify the complete accepted evidence set. The next foundation requirement must define durable artifact storage and strict archive-integrity verification.
+
+The repository intentionally does not store a Figma token. An operator must provide a local token whenever provider-backed evidence needs to be refreshed.
+
+Final acceptance and verification details are archived at `openspec/changes/archive/2026-08-27-add-experiment-02-generalization-challenge/evidence/final-acceptance.md`.
 
 ## Challenge Focus
 
@@ -27,7 +33,7 @@ Experiment 02 work must keep Experiment 01 passing:
 npm run baseline:experiment-01
 ```
 
-Without a real Figma source, Experiment 02 may only produce placeholder registration evidence. It must not claim `figma-api` acceptance or fake visual success with fallback artifacts.
+The archived acceptance uses real `figma-api` evidence. Future no-token runs may only produce fallback or non-acceptance evidence and must not replace the accepted provider-backed artifacts or claim refreshed visual success.
 
 ## Workflow Entrypoint
 
