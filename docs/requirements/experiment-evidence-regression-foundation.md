@@ -2,21 +2,22 @@
 
 Requirement ID: `REQ-EXPERIMENT-EVIDENCE-REGRESSION-FOUNDATION`
 
-Proposed OpenSpec change id: `add-experiment-evidence-regression-foundation`
+Archived OpenSpec change id: `2026-08-30-add-experiment-evidence-regression-foundation`
 
-Readiness: requirements-ready; create and approve the OpenSpec change before modifying implementation packages.
+Readiness: implemented and archived; storage policy amended on 2026-08-30 to keep accepted binary evidence local and ignored.
 
 ## Goal
 
-Turn the locally accepted Experiment 01 and Experiment 02 results into durable, portable, and independently verifiable regression benchmarks before Experiment 03 introduces multi-page and design-system complexity.
+Turn the locally accepted Experiment 01 and Experiment 02 results into strict, hash-verifiable local regression benchmarks before Experiment 03 introduces multi-page and design-system complexity.
 
-The foundation must let a fresh clone:
+The foundation must let a workspace with materialized accepted evidence:
 
-1. Materialize every required accepted artifact.
-2. Verify artifact existence, identity, hashes, and run consistency without a Figma token.
-3. Regenerate Design IR, generated project source, build evidence, browser screenshot, and visual diff from frozen provider-backed source artifacts.
-4. Detect regressions across Experiment 01 and Experiment 02 through stable baseline commands.
-5. Require an explicit credentialed provider refresh before accepting a new source snapshot.
+1. Verify artifact existence, identity, hashes, and run consistency without a Figma token.
+2. Regenerate Design IR, generated project source, build evidence, browser screenshot, and visual diff from frozen provider-backed source artifacts.
+3. Detect regressions across Experiment 01 and Experiment 02 through stable baseline commands.
+4. Require an explicit credentialed provider refresh before accepting a new source snapshot.
+
+A fresh Git checkout is only required to install verification dependencies and run the focused clean-checkout contract tests. When ignored accepted evidence is unavailable, clean-checkout verification must report evidence-dependent checks as skipped and must not claim visual-baseline portability.
 
 ## Strategic Context
 
@@ -72,9 +73,9 @@ Experiment 01 and Experiment 02 justify extracting common evidence, baseline, vi
 
 A provider-backed source artifact set whose source identity, provider version when available, file hashes, and acceptance time are recorded in a baseline manifest.
 
-### Durable Artifact
+### Local Accepted Artifact
 
-An artifact that a fresh clone can materialize from a versioned or immutable locator and verify against its recorded hash. The artifact may live in Git, Git LFS, or an approved external content-addressed store; it must not exist only as an ignored local file.
+An artifact materialized under an ignored local accepted-evidence root and verified against its workspace-relative locator, recorded size, and hash. It is not guaranteed to be available from another clone.
 
 ### Archive Integrity
 
@@ -96,8 +97,8 @@ A machine-readable document defining the accepted source snapshot, artifact inve
 
 After this requirement is implemented:
 
-1. Experiment 01 and Experiment 02 each have a durable baseline manifest.
-2. Accepted evidence can be materialized and verified from a fresh clone.
+1. Experiment 01 and Experiment 02 each have a local accepted baseline manifest.
+2. Materialized accepted evidence can be verified without a Figma token.
 3. Missing files and hash mismatches fail immediately with an owner phase and actionable path.
 4. `baseline:experiment-01`, `baseline:experiment-02`, and `baseline:all` provide deterministic non-zero exits on regression.
 5. A stable reuse-source command regenerates downstream evidence without a Figma token.
@@ -110,7 +111,7 @@ After this requirement is implemented:
 ### In Scope
 
 - Define accepted artifact classes and storage requirements.
-- Add durable locators, relative paths, sizes, and SHA-256 hashes to accepted artifact manifests.
+- Add workspace-relative locators, sizes, and SHA-256 hashes to accepted artifact manifests.
 - Add a run identifier that links reports produced by one execution.
 - Fail archive verification when a required referenced artifact is missing or unreadable.
 - Fail archive verification when an artifact hash, size, schema, source identity, or run identity does not match the accepted manifest.
@@ -120,7 +121,7 @@ After this requirement is implemented:
 - Separate archive check, cached-source regeneration, and provider refresh modes.
 - Record the minimum runtime fingerprint needed to explain regression differences.
 - Keep credentials runtime-only and preserve existing redaction checks.
-- Add a fresh-clone verification procedure suitable for local execution and later CI use.
+- Add a Git-visible clean-checkout procedure that verifies repository code and reports unavailable local evidence as skipped.
 - Document baseline update and artifact-retention rules.
 
 ### Out Of Scope
@@ -148,13 +149,13 @@ Primary responsibilities:
 - Run identity and cross-report consistency checks.
 - Reuse-source workflow entrypoint or CLI mode.
 - Explicit baseline acceptance and update protocol.
-- Fresh-clone verification orchestration.
+- Git-visible repository snapshot verification orchestration.
 
 ### `source-adapters`
 
 Supporting responsibilities:
 
-- Emit portable source artifact references.
+- Emit workspace-relative source artifact references and optional immutable locators when configured.
 - Preserve provider source version, source identity, artifact sizes, and hashes.
 - Continue excluding credentials from persisted evidence.
 - Expose enough source metadata for cached-source regeneration.
@@ -187,9 +188,9 @@ Supporting responsibilities:
 
 Every baseline manifest must classify artifacts into one of the following categories.
 
-### Durable Required Evidence
+### Local Required Evidence
 
-These artifacts must be retrievable from a fresh clone or an immutable referenced store:
+These artifacts must be present and hash-verifiable before a local baseline can pass:
 
 - Experiment definition.
 - Accepted baseline manifest.
@@ -237,7 +238,7 @@ Purpose: verify the accepted snapshot without running generation.
 
 Required behavior:
 
-- Materialize required durable artifacts.
+- Require materialized local accepted artifacts.
 - Verify every required file exists.
 - Verify size and SHA-256.
 - Verify source, experiment, and run identity consistency.
@@ -298,7 +299,7 @@ Reports from one execution must share a stable `runId` or equivalent execution i
 
 ### FR-006: Explicit Log Semantics
 
-Every referenced build or runtime log must be marked as required durable evidence or optional local diagnostics. Reports must not claim a required log path when the file was never written.
+Every referenced build or runtime log must be marked as required accepted evidence or optional local diagnostics. Reports must not claim a required log path when the file was never written.
 
 ### FR-007: No Silent Evidence Skips
 
@@ -354,7 +355,7 @@ Experiment README and retrospective status must distinguish:
 
 ## Acceptance Criteria
 
-- AC-001: A fresh clone can materialize every Experiment 01 and Experiment 02 artifact marked durable and required without a Figma token.
+- AC-001: A Git-visible clean-checkout snapshot passes repository-code verification and explicitly reports accepted-evidence checks as skipped when ignored local evidence is unavailable.
 - AC-002: `baseline:experiment-01` passes only when all required Experiment 01 files exist and match their accepted hashes.
 - AC-003: `baseline:experiment-02` passes only when all required Experiment 02 files exist and match their accepted hashes.
 - AC-004: `baseline:all` returns zero only when both experiment baselines pass.
@@ -380,7 +381,7 @@ Experiment README and retrospective status must distinguish:
 Exact command names may change during design, but the operator surface should preserve these semantics:
 
 ```bash
-# Verify durable accepted evidence only
+# Verify locally materialized accepted evidence only
 npm run baseline:experiment-01
 npm run baseline:experiment-02
 npm run baseline:all
@@ -404,8 +405,8 @@ Commands must distinguish archive verification, regeneration, provider refresh, 
 
 Primary boundary: `delivery-runner`, root documentation, and experiment definitions.
 
-- Define durable, regenerable, and local-only artifact classes.
-- Use regular Git for the first curated accepted evidence set while retaining typed storage metadata for a future Git LFS or external-store migration.
+- Define local-required, regenerable, and disposable artifact classes.
+- Keep accepted binary evidence ignored while retaining typed storage metadata for a possible future external-store integration.
 - Add accepted manifests for Experiment 01 and Experiment 02.
 - Record current accepted values without changing visual thresholds.
 - Correct required versus optional build-log references.
@@ -438,20 +439,22 @@ Primary boundary: `delivery-runner`.
 - Write candidate run evidence under a separate run directory.
 - Prove the workflow does not call Figma.
 
-### Slice 5: Portable Paths And Runtime Fingerprint
+### Slice 5: Workspace-relative Paths And Runtime Fingerprint
 
 Separate package-scoped tasks:
 
-- `source-adapters`: portable source artifact references and provider identity.
+- `source-adapters`: workspace-relative source artifact references and provider identity.
 - `agent-environment`: actual runtime and browser versions plus manifest hashes.
 - `verification-loop`: image dimensions, scale, threshold, and screenshot/diff hashes.
 - `delivery-runner`: common run id and report aggregation.
 
-### Slice 6: Fresh-clone Verification
+### Slice 6: Repository-only Clean-checkout Verification
 
 Primary boundary: root scripts, documentation, and later CI configuration if approved.
 
-- Materialize accepted evidence in a clean checkout.
+- Materialize only Git-visible files in a clean checkout.
+- Install verification dependencies and run focused clean-checkout contract tests.
+- Report accepted-evidence and visual-regression checks as skipped when ignored local evidence is absent.
 - Run archive checks for both experiments.
 - Run at least one cached-source regeneration path.
 - Prove ignored caches are not required.
@@ -497,18 +500,18 @@ Strict baseline protection increases the work required for intentional improveme
 
 ## Open Questions
 
-1. At what accepted evidence size or update frequency should binary artifacts move from regular Git to Git LFS or an external immutable store?
-2. Should generated project source be stored as durable evidence, or regenerated and compared to an accepted hash?
-3. Should accepted screenshots and diffs be stored, regenerated, or both?
+1. At what future need should local binary evidence move to an external immutable store?
+2. Should generated project source remain local and be compared to an accepted hash, or later use external storage?
+3. Should accepted screenshots and diffs remain local, be regenerated, or later use external storage?
 4. How much of the Experiment 01 `122 MB` local artifact set is actually required for offline regeneration?
 5. Should source node trees and provider assets be deduplicated by content hash across experiments and runs?
-6. Should fresh-clone verification run in CI immediately or remain an explicit local release gate for the first implementation?
+6. Should repository-only clean-checkout verification run in CI immediately or remain an explicit local release gate?
 7. Should the new run manifest extend the visual-refinement ledger or remain a separate delivery-run record?
 8. What retention policy should apply to failed candidate runs and large visual artifacts?
 
 ## Relationship To Existing Requirements
 
-- `REQ-EXP01-REGRESSION-BASELINE` established the first accepted baseline evaluator but did not guarantee durable artifact materialization or required-file existence.
+- `REQ-EXP01-REGRESSION-BASELINE` established the first accepted baseline evaluator but did not guarantee required-file existence.
 - `REQ-EXP02-GENERALIZATION` established the Landwind workflow, responsive evidence, comparison, taxonomy, and final local acceptance.
 - `REQ-VISUAL-REFINEMENT-LOOP-CONTRACT` provides phase ownership, decision, and iteration concepts that can be reused by the stricter baseline evaluator.
 - `REQ-FIGMA-API-BASELINE` defines provider-backed source artifacts and traceability.
@@ -518,8 +521,8 @@ Strict baseline protection increases the work required for intentional improveme
 
 Experiment 03 does not need to wait for a completely generic experiment runner or full observability platform. It should wait until:
 
-1. Accepted Experiment 01 and Experiment 02 evidence has a reviewed durable storage policy.
-2. Required artifacts can be materialized and hash-verified from a fresh clone.
+1. Accepted Experiment 01 and Experiment 02 evidence has a reviewed local storage policy.
+2. Required artifacts can be hash-verified when materialized in the current workspace.
 3. Missing evidence fails baseline verification.
 4. Experiment 02 has a regression baseline and `baseline:all` exists.
 5. Cached-source regeneration is exposed as a stable command and does not overwrite accepted evidence.

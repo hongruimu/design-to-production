@@ -718,34 +718,16 @@ OpenSpec update:
 
 ## Current State
 
-The active quality change has reached a good local delivery point:
+As of 2026-08-30, Experiment 01 remains a verified local regression baseline:
 
-- The full Figma API-backed workflow can produce source artifacts, Design IR, generated Next.js output, browser screenshot, visual diff, and delivery report.
-- The latest mismatch ratio is below the configured threshold.
-- The generated wide-screen preview now centers the source design canvas.
-- Remaining gaps are likely smaller typography, antialiasing, or source/export fidelity issues rather than missing end-to-end pipeline capability.
-- OpenSpec task state for `improve-hero-feature-composite-visual-coverage` is functionally complete: all task sections are checked off, and the change is in the “ready to archive after review/final evidence” phase.
+- The accepted provider-backed source snapshot, structured reports, screenshot, and visual diff are stored locally under `examples/experiment-01-cruip-simple-light/evidence/accepted/` and remain ignored by Git.
+- `npm run baseline:experiment-01` verifies required files, sizes, hashes, source identity, accepted gates, and secret safety without provider access.
+- `npm run baseline:all` verifies Experiment 01 together with Experiment 02.
+- The clean-checkout verifier validates Git-visible code and reports accepted-evidence checks as skipped when the local archive is absent.
+- The accepted visual mismatch ratio remains `0.00924021008517702` against the `0.01` threshold.
 
-Evidence layering:
-
-- The latest mismatch/pass status comes from the latest recorded real-token workflow report.
-- The wide-screen centering statement comes from a post-report generator fix, regenerated local output, targeted generator tests, and generated app build.
-- A final real-token workflow rerun must unify those two evidence layers before archive.
-
-Known caveat:
-
-- The `packages/delivery-runner` full test suite currently has one known failure in `passes selected Figma API export node ids through workflow and reports provider assets`. This should be resolved or explicitly dispositioned before archiving the active change.
+Historical clean-checkout evidence from 2026-08-28 was produced while accepted evidence was visible to the snapshot process. It does not establish that the binary archive is portable through Git.
 
 ## Suggested Next Steps
 
-Before archiving the active change:
-
-1. Clean or intentionally ignore temporary probe artifacts.
-2. Run one final real-token workflow after the canvas-centering fix.
-3. Confirm the final rerun refreshes `examples/experiment-01-cruip-simple-light/artifacts/verification-report.json`, `examples/experiment-01-cruip-simple-light/artifacts/delivery-report.json`, `examples/experiment-01-cruip-simple-light/artifacts/screenshots/home-workflow.png`, and `examples/experiment-01-cruip-simple-light/artifacts/diff/home-workflow.png`.
-4. Confirm final rerun fields: `sourceMode=figma-api`, `visualDiff.status=passed`, `reviewGate=false`, `readyForReview=true`, empty blockers, and mismatch at or below `0.01`.
-5. Record the final mismatch ratio in the change notes or delivery report.
-6. Review the generated screenshot manually in both the automated viewport and a wider Chrome window.
-7. Run `cd packages/delivery-runner && npm test` and resolve or disposition the known provider-asset test failure.
-8. Decide which source and generated artifacts are canonical commit evidence, and remove disposable probe artifacts.
-9. Archive the OpenSpec change only after the final evidence is accepted.
+Use Experiment 01 as a protected regression baseline. Refresh provider evidence only through the explicit token-backed provider-refresh command, and replace accepted evidence only through the reviewed baseline-update command with a recorded reason.

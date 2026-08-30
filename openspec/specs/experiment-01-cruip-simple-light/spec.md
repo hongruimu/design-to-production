@@ -162,13 +162,13 @@ Experiment 01 SHALL act as a golden regression benchmark for the accepted token-
 ### Requirement: Experiment 01 baseline artifact policy
 Experiment 01 SHALL distinguish accepted regression evidence from local-only or debug artifacts.
 
-#### Scenario: Commit only accepted evidence
-- **WHEN** Experiment 01 artifacts are promoted as regression baseline evidence
+#### Scenario: Materialize complete accepted evidence
+- **WHEN** Experiment 01 artifacts are promoted as local regression baseline evidence
 - **THEN** the promoted artifact set includes internally consistent source metadata, Design IR, generated project output, runtime evidence, screenshot, visual diff, verification report, delivery report, deploy dry-run report, and daily runner evaluation from the same accepted workflow run.
 
 #### Scenario: Reject unsafe evidence
 - **WHEN** Experiment 01 regression baseline verification scans accepted evidence paths
-- **THEN** it fails if token-like secrets, bearer tokens, API keys, or authorization headers are present in committed evidence.
+- **THEN** it fails if token-like secrets, bearer tokens, API keys, or authorization headers are present in accepted evidence.
 
 #### Scenario: Keep fallback runs local
 - **WHEN** a no-token or ad-hoc workflow run produces fallback source evidence, debug screenshots, or temporary diff artifacts
@@ -192,12 +192,12 @@ Experiment 01 SHALL produce a concise handoff for generalization work after its 
 - **WHEN** Experiment 01 regression baseline verification passes all gates
 - **THEN** the result identifies Experiment 02 with a structurally different design as the recommended next project direction.
 
-### Requirement: Experiment 01 durable accepted evidence
-Experiment 01 SHALL not be treated as a portable golden baseline until its required accepted evidence can be materialized and hash-verified from a fresh clone.
+### Requirement: Experiment 01 local accepted evidence
+Experiment 01 SHALL not be treated as a verified local golden baseline unless its required accepted evidence is materialized and hash-verified in the current workspace.
 
-#### Scenario: Materialize Experiment 01 accepted evidence
-- **WHEN** an operator checks out the repository and materializes accepted evidence without a Figma token
-- **THEN** the Experiment 01 source snapshot, baseline manifest, required reports, and required visual evidence are available through their durable locators.
+#### Scenario: Verify materialized Experiment 01 accepted evidence
+- **WHEN** an operator runs the Experiment 01 baseline with its ignored accepted evidence present
+- **THEN** the source snapshot, baseline manifest, required reports, and required visual evidence are verified through their workspace-relative locators without a Figma token.
 
 #### Scenario: Reject incomplete Experiment 01 archive
 - **WHEN** any required Experiment 01 artifact is missing or fails its accepted size or hash check

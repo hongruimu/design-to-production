@@ -1,26 +1,26 @@
 ## Purpose
 
-Defines how accepted experiment evidence becomes durable, portable, hash-verifiable, and regenerable so a fresh clone can enforce Experiment 01 and Experiment 02 regression baselines without provider credentials.
+Defines how locally materialized experiment evidence remains hash-verifiable and regenerable while Git-visible repository snapshots report evidence-dependent verification honestly when binary evidence is absent.
 
 ## Requirements
 
 ### Requirement: Accepted artifact classification
-The system SHALL classify every accepted experiment artifact as durable required evidence, regenerable evidence, or local-only evidence before the experiment can be treated as a portable regression benchmark.
+The system SHALL classify every accepted experiment artifact as local required evidence, regenerable evidence, or disposable evidence before the experiment can be treated as a verified local regression benchmark.
 
-#### Scenario: Classify required durable evidence
+#### Scenario: Classify required local evidence
 - **WHEN** an accepted baseline manifest is created
-- **THEN** every source artifact, report, visual artifact, and acceptance record required for archive verification has a durable locator, byte size, SHA-256 hash, and required status.
+- **THEN** every source artifact, report, visual artifact, and acceptance record required for local archive verification has a workspace-relative locator, byte size, SHA-256 hash, and required status.
 
 #### Scenario: Classify regenerable evidence
 - **WHEN** generated project source, build output, screenshot, diff, or another derived artifact is not stored in full
 - **THEN** the manifest marks it regenerable and records the accepted inputs, expected output identity, and regeneration gate.
 
-#### Scenario: Exclude local-only evidence
+#### Scenario: Exclude disposable evidence
 - **WHEN** the artifact policy evaluates dependency directories, build caches, browser downloads, temporary server state, credentials, or undeclared debug output
 - **THEN** it marks them local-only and does not require them for archive integrity.
 
-### Requirement: Portable accepted baseline manifest
-The system SHALL define one machine-readable accepted baseline manifest per experiment using portable canonical artifact references.
+### Requirement: Accepted baseline manifest
+The system SHALL define one machine-readable accepted baseline manifest per experiment using workspace-relative artifact references.
 
 #### Scenario: Record accepted identity and gates
 - **WHEN** an experiment baseline is accepted
@@ -28,10 +28,10 @@ The system SHALL define one machine-readable accepted baseline manifest per expe
 
 #### Scenario: Avoid host-specific canonical paths
 - **WHEN** a manifest or accepted report persists artifact references
-- **THEN** canonical references are workspace-relative paths or immutable locators and any absolute host path is optional diagnostic context only.
+- **THEN** canonical references are workspace-relative paths and any absolute host path is optional diagnostic context only.
 
 ### Requirement: Strict archive integrity
-The system SHALL fail archive verification when required accepted evidence is absent, changed, unsafe, or internally inconsistent.
+The system SHALL fail local archive verification when materialized required accepted evidence is absent, changed, unsafe, or internally inconsistent.
 
 #### Scenario: Reject missing required artifact
 - **WHEN** a required manifest artifact is missing, unreadable, or has the wrong file kind
@@ -118,4 +118,15 @@ The system SHALL continue to interpret accepted Experiment 01 and Experiment 02 
 
 #### Scenario: Require explicit materialization before portable acceptance
 - **WHEN** migrated `v0` evidence exists only in ignored local directories
-- **THEN** the system may create a candidate accepted manifest but does not report durable archive readiness until required artifacts have durable locators and verified hashes.
+- **THEN** the system may create a candidate accepted manifest but reports only local acceptance after required artifacts have workspace-relative locators and verified hashes.
+
+### Requirement: Repository-only clean-checkout verification
+The system SHALL distinguish Git-visible repository verification from accepted-evidence and visual-regression verification.
+
+#### Scenario: Verify Git-visible code without accepted evidence
+- **WHEN** clean-checkout verification runs without both accepted baseline manifests in the Git-visible snapshot
+- **THEN** it installs required verification dependencies, runs the focused clean-checkout contract tests, reports accepted evidence as skipped, and does not claim visual-baseline portability.
+
+#### Scenario: Verify accepted evidence when explicitly available
+- **WHEN** both accepted baseline manifests and their required artifacts are available in the Git-visible snapshot
+- **THEN** clean-checkout verification additionally runs the combined baseline and cached-source regeneration checks without a Figma token.

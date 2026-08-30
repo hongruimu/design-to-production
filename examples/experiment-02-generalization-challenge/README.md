@@ -4,13 +4,15 @@ Experiment 02 uses the Landwind community Figma design to challenge reusable com
 
 ## Current Status
 
-`accepted locally; durable evidence archive follow-up required`
+`accepted locally; evidence is not repository-portable`
 
 The Landwind source was captured through the Figma API and the final workflow evidence reached `ready` / `eligible` with a `stop-and-archive` decision. The accepted run generated all 10 sections, mapped all 114 source text nodes, exported all 42 asset candidates, captured desktop and mobile evidence without horizontal overflow, and reached a desktop visual mismatch ratio of `0.009114063539587491` against the `0.01` acceptance gate.
 
-The accepted artifacts and generated project currently exist only in the original workspace because the repository-wide `.gitignore` excludes `artifacts` and `generated` directories. Product acceptance is recorded, but a fresh clone cannot yet retrieve and independently verify the complete accepted evidence set. The next foundation requirement must define durable artifact storage and strict archive-integrity verification.
+The reviewed source snapshot, reports, desktop/mobile evidence, and accepted visual artifacts are stored locally under `evidence/accepted/` and remain ignored by Git. Generated project source remains regenerable and is represented by a deterministic tree hash rather than committed dependencies or framework caches. When the local evidence is present, `npm run baseline:experiment-02` and `npm run baseline:all` verify it without a Figma token. Repository-level clean-checkout verification does not claim that these visual artifacts exist in a fresh clone.
 
 The repository intentionally does not store a Figma token. An operator must provide a local token whenever provider-backed evidence needs to be refreshed.
+
+Operational commands for archive checks, cached-source regeneration, provider refresh, explicit baseline update, and clean-checkout verification are documented in `docs/experiments/experiment-evidence-operations.md`.
 
 Final acceptance and verification details are archived at `openspec/changes/archive/2026-08-27-add-experiment-02-generalization-challenge/evidence/final-acceptance.md`.
 

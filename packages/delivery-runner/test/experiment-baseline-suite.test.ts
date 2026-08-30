@@ -23,6 +23,17 @@ test('baseline:all preserves passing Experiment 01 and Experiment 02 results', a
   assert.equal(result.output.experiments.experiment02.status, 'passed');
 });
 
+test('baseline:all defaults to accepted Experiment 01 evidence without legacy artifacts', async () => {
+  const missingArtifactRoot = path.join(tmpdir(), 'missing-experiment-01-artifacts');
+  const result = await runBaselineSuite({
+    EXPERIMENT_01_BASELINE_EVALUATION_PATH: '',
+    EXPERIMENT_01_ARTIFACT_ROOT: missingArtifactRoot,
+  });
+
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.output.experiments.experiment01.status, 'passed');
+});
+
 test('baseline:all exits non-zero while preserving Experiment 02 when Experiment 01 fails', async () => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'experiment-baseline-suite-exp01-fail-'));
   const evaluation = JSON.parse(await readFile(experiment01EvaluationPath, 'utf8')) as {

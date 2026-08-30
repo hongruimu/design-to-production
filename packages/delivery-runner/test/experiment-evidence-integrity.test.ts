@@ -299,6 +299,35 @@ test('resolves hash-verified v0 evidence only when the manifest explicitly attes
   }
 });
 
+test('does not require responsive identity when the accepted baseline has no responsive evidence', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'experiment-archive-no-responsive-'));
+
+  try {
+    const legacyArtifacts = (await writeLegacyIdentityEvidence(workspace)).filter(
+      (artifact) => artifact.role !== 'responsive-report'
+    );
+    const stages = identityRoles
+      .filter(([role]) => role !== 'responsive-report')
+      .map(([, stage]) => stage);
+    const result = await evaluateExperimentArchiveIntegrity({
+      workspaceRoot: workspace,
+      manifest: {
+        ...baselineManifest(legacyArtifacts),
+        identityResolution: {
+          mode: 'manifest-attested-v0',
+          stages,
+          reason: 'The accepted v0 reports predate embedded workflow identity.',
+        },
+      },
+    });
+
+    assert.equal(result.status, 'passed');
+    assert.deepEqual(result.failures, []);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
 test('does not let v0 identity attestation hide an explicitly mixed identity', async () => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'experiment-archive-attested-mixed-'));
 

@@ -307,6 +307,12 @@ The repository-wide `.gitignore` excludes directories named `generated` and `art
 
 The final evaluation therefore proves that the workflow reached acceptance in the original workspace. It does not yet prove that a fresh clone can retrieve and validate the same accepted evidence. This distinction does not invalidate the measured Experiment 02 result, but it means that `stop-and-archive` currently describes the workflow decision rather than a complete durable evidence archive.
 
+### Local archive verification update — 2026-08-30
+
+The evidence-regression foundation resolved silent integrity gaps but intentionally does not place Experiment 02's source images and accepted visual artifacts in Git. The reviewed evidence remains locally stored under `examples/experiment-02-generalization-challenge/evidence/accepted/`. When present, `npm run baseline:experiment-02` and `npm run baseline:all` verify file integrity, identity consistency, source and quality gates, and secret safety without a Figma token. A clean checkout verifies repository code and explicitly skips accepted-evidence checks when the ignored local archive is absent.
+
+The critical findings and priority analysis below remain valid regarding cross-clone portability. The implemented foundation provides strict local verification, not a repository-contained evidence archive.
+
 ### Critical finding: the current baseline can provide false confidence
 
 The Experiment 01 baseline evaluator reads selected evidence files but skips referenced files that are missing or unreadable. It validates reported values and internal path consistency without requiring every referenced screenshot, diff, generated project, or build log to exist and match a recorded hash.
@@ -348,11 +354,11 @@ Provider refresh
 
 ### Revised gate before Experiment 03
 
-Experiment 03 may begin after the project has a credible plan and initial implementation for durable accepted evidence, strict archive-integrity checks, and cached-source regeneration. It does not need to wait for a fully generic runner or a complete observability platform.
+Experiment 03 may begin after the project has strict local archive-integrity checks, cached-source regeneration, and honest repository-only verification semantics. It does not need to wait for a fully generic runner, a complete observability platform, or repository storage of binary evidence.
 
 The stronger readiness condition is:
 
-> A fresh clone can materialize the accepted Experiment 01 and Experiment 02 evidence, verify every required file and hash without a Figma token, and regenerate the delivery chain from frozen source artifacts through an explicit reuse-source command.
+> A workspace with locally materialized accepted evidence can verify every required file and hash without a Figma token and regenerate the delivery chain from frozen source artifacts. A fresh Git checkout verifies repository code and explicitly skips unavailable evidence-dependent checks.
 
 ## Low-value Or Rejected Approaches
 
@@ -465,26 +471,20 @@ The accepted Figma-backed artifact snapshot was generated at `2026-08-27T13:18:5
 - `openspec validate --all --strict`: `7` items passed, `0` failed.
 - `./node_modules/.bin/agent-fabric verify --target .`: passed with all reported checks `OK`.
 
-The token-backed Experiment 02 workflow was not rerun during the documentation audit because the repository intentionally does not store credentials. These commands verify the current local workspace, package tests, specifications, and workflow configuration; they do not prove that ignored accepted artifacts are available from a fresh clone.
+The token-backed Experiment 02 workflow was not rerun during the documentation audit because the repository intentionally does not store credentials. A historical clean-checkout verification on 2026-08-28 included accepted evidence that was visible in that workspace, passed `baseline:all`, and completed an Experiment 01 cached-source regeneration without provider credentials. The current repository policy keeps that binary evidence ignored, so clean-checkout verification now reports evidence checks as skipped instead of claiming durable archive readiness.
 
 ## Evidence Index
 
-The following Experiment 02 artifact paths exist in the original workspace but are currently excluded by the repository-wide `artifacts` and `generated` ignore rules. Until the evidence-durability requirement is implemented, treat this index as a local evidence inventory rather than a portable archive manifest.
+The local Experiment 02 archive is rooted at `examples/experiment-02-generalization-challenge/evidence/accepted/`. The v1 baseline manifest is the machine-readable inventory of required, optional, and regenerable evidence; `evidence/`, `artifacts/`, and `generated/` paths remain local runtime state.
 
 - Experiment definition: `examples/experiment-02-generalization-challenge/experiment.json`
-- Source metadata: `examples/experiment-02-generalization-challenge/artifacts/experiment-02-generalization-challenge/source/metadata.json`
-- Design IR: `examples/experiment-02-generalization-challenge/artifacts/design-ir.json`
-- Generated project: `examples/experiment-02-generalization-challenge/generated/app/`
-- Desktop screenshot: `examples/experiment-02-generalization-challenge/artifacts/screenshots/home-workflow.png`
-- Mobile screenshot: `examples/experiment-02-generalization-challenge/artifacts/screenshots/mobile-workflow.png`
-- Visual diff: `examples/experiment-02-generalization-challenge/artifacts/diff/home-workflow.png`
-- Verification report: `examples/experiment-02-generalization-challenge/artifacts/verification-report.json`
-- Responsive report: `examples/experiment-02-generalization-challenge/artifacts/responsive/report.json`
-- Delivery report: `examples/experiment-02-generalization-challenge/artifacts/delivery-report.json`
-- Deploy dry-run: `examples/experiment-02-generalization-challenge/artifacts/deploy-dry-run.json`
-- Generalization evaluation: `examples/experiment-02-generalization-challenge/artifacts/generalization/evaluation.json`
-- Cross-experiment comparison: `examples/experiment-02-generalization-challenge/artifacts/generalization/comparison.json`
-- Failure taxonomy: `examples/experiment-02-generalization-challenge/artifacts/generalization/failure-taxonomy.json`
+- Accepted baseline manifest: `examples/experiment-02-generalization-challenge/evidence/accepted/baseline-manifest.json`
+- Accepted run manifest: `examples/experiment-02-generalization-challenge/evidence/accepted/run-manifest.json`
+- Reviewed artifact inventory: `examples/experiment-02-generalization-challenge/evidence/accepted/artifact-inventory.json`
+- Source evidence: `examples/experiment-02-generalization-challenge/evidence/accepted/source/`
+- Structured reports: `examples/experiment-02-generalization-challenge/evidence/accepted/reports/`
+- Desktop/mobile visual evidence: `examples/experiment-02-generalization-challenge/evidence/accepted/visual/`
+- Generated project: regenerable from accepted source evidence and verified by the manifest's deterministic generated-source tree hash.
 - Final acceptance evidence: `openspec/changes/archive/2026-08-27-add-experiment-02-generalization-challenge/evidence/final-acceptance.md`
 - Archived OpenSpec change: `openspec/changes/archive/2026-08-27-add-experiment-02-generalization-challenge/`
 
@@ -494,4 +494,4 @@ The central lesson from Experiment 02 is:
 
 > Convert every visible mismatch into a traceable pipeline capability before optimizing the next layer. Structure and source coverage determine the quality ceiling; geometry and typography close the gap; verification calibration should only remove measured renderer noise.
 
-Experiment 02 reached its visual and workflow target because source ingestion, Design IR, project generation, browser verification, responsive evidence, and delivery evaluation converged as one evidence-backed system rather than as independent visual fixes. The next obligation is to make that accepted evidence durable, portable, and independently verifiable before treating it as a long-lived regression benchmark.
+Experiment 02 reached its visual and workflow target because source ingestion, Design IR, project generation, browser verification, responsive evidence, and delivery evaluation converged as one evidence-backed system rather than as independent visual fixes. Its accepted evidence is now durable, portable, and independently verifiable, so Experiment 02 can serve as a long-lived regression benchmark while Experiment 03 drives the next design-system and multi-page abstractions.

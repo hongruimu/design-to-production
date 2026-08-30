@@ -13,7 +13,7 @@ import {
 
 const execFileAsync = promisify(execFile);
 
-const repoRoot = path.resolve('../..');
+const repoRoot = path.resolve(import.meta.dirname, '../../..');
 
 test('creates a daily handoff from existing Experiment 01 artifacts without writing ledger by default', async () => {
   const workspace = await createArtifactSet('daily-runner-handoff-');

@@ -29,11 +29,20 @@ export const REQUIRED_EXPERIMENT_EVIDENCE_STAGES: ExperimentEvidenceStage[] = [
   'evaluation',
 ];
 
+export function requiredExperimentEvidenceStages(input: {
+  responsiveEvidenceExpected: boolean;
+}): ExperimentEvidenceStage[] {
+  return input.responsiveEvidenceExpected
+    ? [...REQUIRED_EXPERIMENT_EVIDENCE_STAGES]
+    : REQUIRED_EXPERIMENT_EVIDENCE_STAGES.filter((stage) => stage !== 'responsive');
+}
+
 export function evaluateExperimentEvidenceConsistency(input: {
   acceptedRunId: string;
   source: ExperimentEvidenceSourceIdentity;
   records: ExperimentEvidenceIdentityRecord[];
   identityResolution?: ExperimentIdentityResolutionPolicy;
+  requiredStages?: ExperimentEvidenceStage[];
 }): ExperimentEvidenceConsistencyFailure[] {
   const failures: ExperimentEvidenceConsistencyFailure[] = [];
   const recordedStages = new Set(input.records.map((record) => record.stage));
@@ -43,7 +52,7 @@ export function evaluateExperimentEvidenceConsistency(input: {
       : []
   );
 
-  for (const stage of REQUIRED_EXPERIMENT_EVIDENCE_STAGES) {
+  for (const stage of input.requiredStages ?? REQUIRED_EXPERIMENT_EVIDENCE_STAGES) {
     if (!recordedStages.has(stage)) {
       failures.push({
         stage,

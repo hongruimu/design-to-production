@@ -96,12 +96,12 @@ Experiment 02 SHALL record evidence-backed failure taxonomy candidates from its 
 - **WHEN** a failure category is not observed in Experiment 02 evidence
 - **THEN** it is not added to the taxonomy seed as a confirmed category.
 
-### Requirement: Experiment 02 durable accepted evidence
-Experiment 02 SHALL preserve the accepted Landwind source and delivery evidence through a durable baseline manifest without changing the accepted quality measurements.
+### Requirement: Experiment 02 local accepted evidence
+Experiment 02 SHALL preserve the accepted Landwind source and delivery evidence through a local baseline manifest without changing the accepted quality measurements.
 
-#### Scenario: Materialize accepted Landwind evidence
-- **WHEN** Experiment 02 accepted evidence is materialized in a fresh clone
-- **THEN** the provider source snapshot, required exported assets, accepted reports, desktop and mobile evidence, and accepted visual artifacts are retrievable and hash-verifiable without a Figma token.
+#### Scenario: Verify materialized Landwind evidence
+- **WHEN** Experiment 02 accepted evidence is present in the current workspace
+- **THEN** the provider source snapshot, required exported assets, accepted reports, desktop and mobile evidence, and accepted visual artifacts are hash-verifiable without a Figma token.
 
 #### Scenario: Preserve accepted Landwind gates
 - **WHEN** the Experiment 02 manifest is created from the accepted local evidence

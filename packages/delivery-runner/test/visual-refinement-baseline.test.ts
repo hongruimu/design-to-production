@@ -15,7 +15,7 @@ import {
 } from '../src/index.ts';
 
 const execFileAsync = promisify(execFile);
-const repoRoot = path.resolve('../..');
+const repoRoot = path.resolve(import.meta.dirname, '../../..');
 
 test('defines the accepted Experiment 01 regression baseline manifest', () => {
   const manifest: VisualRefinementBaselineManifest = experiment01RegressionBaselineManifest;

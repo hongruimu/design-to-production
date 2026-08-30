@@ -1,5 +1,6 @@
 import {
   evaluateExperimentEvidenceConsistency,
+  requiredExperimentEvidenceStages,
 } from './experiment-evidence-consistency.ts';
 import { readExperimentEvidenceIdentities } from './experiment-evidence-identities.ts';
 import {
@@ -41,6 +42,12 @@ export async function evaluateExperimentArchiveIntegrity(input: {
     acceptedRunId: input.manifest.acceptedRunId,
     source: input.manifest.source,
     records: identityEvidence.records,
+    requiredStages: requiredExperimentEvidenceStages({
+      responsiveEvidenceExpected: Boolean(
+        input.manifest.gates.responsive
+        || input.manifest.artifacts.some((artifact) => artifact.role === 'responsive-report')
+      ),
+    }),
     ...(input.manifest.identityResolution
       ? { identityResolution: input.manifest.identityResolution }
       : {}),

@@ -12,3 +12,7 @@ Agent delivery workspace for turning design sources into generated code, verifie
 node --no-warnings --experimental-strip-types ../agent-fabric/src/cli.ts capabilities provision --target . --runtime codex
 node --no-warnings --experimental-strip-types ../agent-fabric/src/cli.ts verify --target . --runtime codex
 ```
+
+## Experiment Evidence
+
+See `docs/experiments/experiment-evidence-operations.md` for archive checks, cached-source regeneration, provider refresh, explicit baseline updates, and clean-checkout verification.

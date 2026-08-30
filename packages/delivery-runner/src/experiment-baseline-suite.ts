@@ -1,4 +1,8 @@
 import {
+  runExperiment01BaselineCommand,
+  type Experiment01BaselineCommandResult,
+} from './experiment-01-baseline-command.ts';
+import {
   runExperiment02BaselineCommand,
   type Experiment02BaselineCommandResult,
 } from './experiment-02-baseline-command.ts';
@@ -29,20 +33,25 @@ export interface ExperimentBaselineSuiteResult {
   status: 'passed' | 'failed';
   operation: ExperimentBaselineOperation;
   experiments: {
-    experiment01: VisualRefinementBaselineResult | ExperimentBaselineExecutionFailure;
+    experiment01: VisualRefinementBaselineResult | Experiment01BaselineCommandResult | ExperimentBaselineExecutionFailure;
     experiment02: Experiment02BaselineCommandResult | ExperimentBaselineExecutionFailure;
   };
 }
 
 export async function runExperimentBaselineSuite(input: {
-  experiment01EvaluationPath: string;
+  experiment01EvaluationPath?: string;
+  experiment01WorkspaceRoot: string;
+  experiment01ManifestPath: string;
   experiment02WorkspaceRoot: string;
   experiment02ManifestPath: string;
 }): Promise<ExperimentBaselineSuiteResult> {
   const [experiment01, experiment02] = await Promise.all([
-    captureBaselineFailure(() => runExperiment01RegressionBaseline({
-      evaluationPath: input.experiment01EvaluationPath,
-    })),
+    captureBaselineFailure(() => input.experiment01EvaluationPath
+      ? runExperiment01RegressionBaseline({ evaluationPath: input.experiment01EvaluationPath })
+      : runExperiment01BaselineCommand({
+          workspaceRoot: input.experiment01WorkspaceRoot,
+          manifestPath: input.experiment01ManifestPath,
+        })),
     captureBaselineFailure(() => runExperiment02BaselineCommand({
       workspaceRoot: input.experiment02WorkspaceRoot,
       manifestPath: input.experiment02ManifestPath,
