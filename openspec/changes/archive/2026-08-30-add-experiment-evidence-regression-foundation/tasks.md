@@ -47,9 +47,9 @@
 
 ## 7. Fresh-clone And Documentation Verification
 
-- [ ] 7.1 Add operator documentation for regular-Git accepted evidence, archive checks, cached-source regeneration, provider refresh, and explicit baseline updates; verify every documented command exists in package scripts or the delivery-runner CLI.
-- [ ] 7.2 Add a clean-checkout verification script or documented procedure that materializes accepted evidence, runs `baseline:all`, and runs at least one cached-source regeneration; verify it does not depend on ignored artifacts from the original workspace.
-- [ ] 7.3 Update Experiment 01 and Experiment 02 README/retrospective status from local acceptance to durable archive readiness only after clean-checkout verification passes; verify documentation and machine-readable baseline state agree.
-- [ ] 7.4 Run `npm --prefix packages/source-adapters test`, `npm --prefix packages/agent-environment test`, `npm --prefix packages/verification-loop test`, and `npm --prefix packages/delivery-runner test`; record pass/fail counts as final change evidence.
-- [ ] 7.5 Run `npm run baseline:experiment-01`, `npm run baseline:experiment-02`, `npm run baseline:all`, and the cached-source regeneration verification; record commands, results, run ids, and artifact locations without credentials.
-- [ ] 7.6 Run `openspec validate add-experiment-evidence-regression-foundation --strict` and `./node_modules/.bin/agent-fabric verify --target .`; do not mark the change complete until both validations pass.
+- [x] 7.1 Add operator documentation for regular-Git accepted evidence, archive checks, cached-source regeneration, provider refresh, and explicit baseline updates; verify every documented command exists in package scripts or the delivery-runner CLI.
+- [x] 7.2 Add a clean-checkout verification script or documented procedure that materializes accepted evidence, runs `baseline:all`, and runs at least one cached-source regeneration; verify it does not depend on ignored artifacts from the original workspace.
+- [x] 7.3 Update Experiment 01 and Experiment 02 README/retrospective status from local acceptance to durable archive readiness only after clean-checkout verification passes; verify documentation and machine-readable baseline state agree.
+- [x] 7.4 Run `npm --prefix packages/source-adapters test`, `npm --prefix packages/agent-environment test`, `npm --prefix packages/verification-loop test`, and `npm --prefix packages/delivery-runner test`; record pass/fail counts as final change evidence.
+- [x] 7.5 Run `npm run baseline:experiment-01`, `npm run baseline:experiment-02`, `npm run baseline:all`, and the cached-source regeneration verification; record commands, results, run ids, and artifact locations without credentials.
+- [x] 7.6 Run `openspec validate add-experiment-evidence-regression-foundation --strict` and `./node_modules/.bin/agent-fabric verify --target .`; do not mark the change complete until both validations pass.
