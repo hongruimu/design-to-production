@@ -1,8 +1,25 @@
 # Tasks: <change-id>
 
-## Implementation
+## Characterize
+
+- [ ] Record current behavior, baseline, or evidence.
+- [ ] Identify impacted project boundaries and required reads.
+- [ ] Record `unclassified` items or explain why none apply.
+
+## Select
+
+- [ ] Confirm this is the smallest safe slice.
+- [ ] Record alternatives rejected and why.
+- [ ] Confirm stop, split, or re-scope conditions.
+
+## Contract
 
 - [ ] Update facts and contracts.
+- [ ] Record compatibility, migration, unsupported, degraded, or legacy behavior.
+- [ ] Update OpenSpec specs when behavior changes.
+
+## Implementation
+
 - [ ] Update planning artifacts.
 - [ ] Update runtime generation if needed.
 - [ ] Update documentation.
@@ -12,3 +29,10 @@
 - [ ] Run project checks.
 - [ ] Verify generated artifacts have no drift.
 - [ ] Record evidence in planning verification.
+
+## Architecture Drift Check
+
+- [ ] Confirm implementation still matches relevant architecture docs, or update the docs.
+- [ ] Confirm `AGENTS.md` required reads still match `agent-workflow/agents.json`, or regenerate them.
+- [ ] Confirm specs, docs, code, evidence, and baselines are synchronized, or record accepted drift with follow-up.
+- [ ] Confirm skipped checks include a reason.

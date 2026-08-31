@@ -66,8 +66,7 @@
         "packages/delivery-runner/**"
       ],
       "readBefore": [
-        "docs/architecture/source-adapters.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/source-adapters.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -101,8 +100,9 @@
         "packages/delivery-runner/**"
       ],
       "readBefore": [
+        "docs/architecture/design-understanding.md",
         "docs/architecture/design-ir.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/source-adapters.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -136,7 +136,10 @@
       ],
       "readBefore": [
         "docs/architecture/project-generator.md",
-        "docs/architecture/design-ir.md"
+        "docs/architecture/design-ir.md",
+        "docs/architecture/project-generator-capability-system-adversarial-review.md",
+        "docs/architecture/design-understanding.md",
+        "docs/architecture/verification-loop.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -205,7 +208,8 @@
       ],
       "readBefore": [
         "docs/architecture/verification-loop.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/project-generator.md",
+        "docs/architecture/design-ir.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -273,7 +277,13 @@
       ],
       "readBefore": [
         "docs/architecture/delivery-pipeline.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/source-adapters.md",
+        "docs/architecture/design-understanding.md",
+        "docs/architecture/design-ir.md",
+        "docs/architecture/project-generator.md",
+        "docs/architecture/agent-environment.md",
+        "docs/architecture/verification-loop.md",
+        "docs/architecture/deployment-adapters.md"
       ],
       "verifyCommands": [],
       "constraints": [

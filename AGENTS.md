@@ -49,7 +49,6 @@ Design To Production workspace generated from the design-to-production blueprint
   - `packages/delivery-runner/**`
 - Required Reads:
   - `docs/architecture/source-adapters.md`
-  - `docs/experiments/experiment-01.md`
 - Verification Commands:
   - Verification commands are not configured yet; bind an existing project or materialize a starter first.
 - Constraints:
@@ -73,8 +72,9 @@ Design To Production workspace generated from the design-to-production blueprint
   - `packages/deployment-adapters/**`
   - `packages/delivery-runner/**`
 - Required Reads:
+  - `docs/architecture/design-understanding.md`
   - `docs/architecture/design-ir.md`
-  - `docs/experiments/experiment-01.md`
+  - `docs/architecture/source-adapters.md`
 - Verification Commands:
   - Verification commands are not configured yet; bind an existing project or materialize a starter first.
 - Constraints:
@@ -99,6 +99,9 @@ Design To Production workspace generated from the design-to-production blueprint
 - Required Reads:
   - `docs/architecture/project-generator.md`
   - `docs/architecture/design-ir.md`
+  - `docs/architecture/project-generator-capability-system-adversarial-review.md`
+  - `docs/architecture/design-understanding.md`
+  - `docs/architecture/verification-loop.md`
 - Verification Commands:
   - Verification commands are not configured yet; bind an existing project or materialize a starter first.
 - Constraints:
@@ -147,7 +150,8 @@ Design To Production workspace generated from the design-to-production blueprint
   - `packages/delivery-runner/**`
 - Required Reads:
   - `docs/architecture/verification-loop.md`
-  - `docs/experiments/experiment-01.md`
+  - `docs/architecture/project-generator.md`
+  - `docs/architecture/design-ir.md`
 - Verification Commands:
   - Verification commands are not configured yet; bind an existing project or materialize a starter first.
 - Constraints:
@@ -195,7 +199,13 @@ Design To Production workspace generated from the design-to-production blueprint
   - `packages/deployment-adapters/**`
 - Required Reads:
   - `docs/architecture/delivery-pipeline.md`
-  - `docs/experiments/experiment-01.md`
+  - `docs/architecture/source-adapters.md`
+  - `docs/architecture/design-understanding.md`
+  - `docs/architecture/design-ir.md`
+  - `docs/architecture/project-generator.md`
+  - `docs/architecture/agent-environment.md`
+  - `docs/architecture/verification-loop.md`
+  - `docs/architecture/deployment-adapters.md`
 - Verification Commands:
   - Verification commands are not configured yet; bind an existing project or materialize a starter first.
 - Constraints:

@@ -112,12 +112,16 @@
     "principles": [
       "OpenSpec captures durable facts and behavior.",
       "GSD-style planning captures execution state and handoff context.",
-      "Superpowers-style quality gates define evidence before completion claims."
+      "Superpowers-style quality gates define evidence before completion claims.",
+      "Every change should pass through the five-step minimum loop: characterize, select, contract, compile, and prove.",
+      "Architecture drift must be checked before completion so docs, specs, code, agent instructions, and evidence remain synchronized."
     ],
     "riskLevels": {
       "low": {
         "description": "Documentation, scaffolding, or isolated UI copy changes.",
         "requiredGates": [
+          "minimum_vertical_loop",
+          "architecture_drift_check",
           "verification_before_completion"
         ]
       },
@@ -125,7 +129,9 @@
         "description": "Single-project feature or behavior changes.",
         "requiredGates": [
           "brainstorming",
+          "minimum_vertical_loop",
           "implementation_plan",
+          "architecture_drift_check",
           "verification_before_completion"
         ]
       },
@@ -133,7 +139,9 @@
         "description": "Cross-project contracts, authentication, data model, or release changes.",
         "requiredGates": [
           "brainstorming",
+          "minimum_vertical_loop",
           "implementation_plan",
+          "architecture_drift_check",
           "requesting_code_review",
           "verification_before_completion"
         ]
@@ -179,6 +187,24 @@
           "Fresh command output or skipped-check rationale is recorded."
         ],
         "superpowersSkill": "superpowers:verification-before-completion"
+      },
+      "minimum_vertical_loop": {
+        "skill": "project-policy",
+        "appliesWhen": [
+          "Every OpenSpec change, with N/A plus reason allowed for steps that do not apply."
+        ],
+        "evidence": [
+          "The change records Characterize, Select, Contract, Compile, and Prove decisions in proposal, design, tasks, or equivalent planning artifacts."
+        ]
+      },
+      "architecture_drift_check": {
+        "skill": "project-policy",
+        "appliesWhen": [
+          "Before completing any change that may affect architecture, specs, code, generated agent instructions, evidence, or baselines."
+        ],
+        "evidence": [
+          "Relevant architecture docs, OpenSpec specs, agent required reads, evidence, and baselines were either updated, confirmed unchanged, or recorded as accepted drift with follow-up."
+        ]
       }
     }
   },
@@ -236,8 +262,7 @@
         "packages/delivery-runner/**"
       ],
       "readBefore": [
-        "docs/architecture/source-adapters.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/source-adapters.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -270,8 +295,9 @@
         "packages/delivery-runner/**"
       ],
       "readBefore": [
+        "docs/architecture/design-understanding.md",
         "docs/architecture/design-ir.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/source-adapters.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -304,7 +330,10 @@
       ],
       "readBefore": [
         "docs/architecture/project-generator.md",
-        "docs/architecture/design-ir.md"
+        "docs/architecture/design-ir.md",
+        "docs/architecture/project-generator-capability-system-adversarial-review.md",
+        "docs/architecture/design-understanding.md",
+        "docs/architecture/verification-loop.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -371,7 +400,8 @@
       ],
       "readBefore": [
         "docs/architecture/verification-loop.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/project-generator.md",
+        "docs/architecture/design-ir.md"
       ],
       "verifyCommands": [],
       "constraints": [
@@ -437,7 +467,13 @@
       ],
       "readBefore": [
         "docs/architecture/delivery-pipeline.md",
-        "docs/experiments/experiment-01.md"
+        "docs/architecture/source-adapters.md",
+        "docs/architecture/design-understanding.md",
+        "docs/architecture/design-ir.md",
+        "docs/architecture/project-generator.md",
+        "docs/architecture/agent-environment.md",
+        "docs/architecture/verification-loop.md",
+        "docs/architecture/deployment-adapters.md"
       ],
       "verifyCommands": [],
       "constraints": [

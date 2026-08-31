@@ -36,6 +36,31 @@ The revised direction is valid only with an evolutionary constraint:
 
 An explicit, versioned, and composable capability model remains the long-term direction. It must emerge from proven slices rather than be implemented upfront as a complete platform.
 
+The next generator capability proposal must be grounded in four foundations before implementation begins:
+
+1. A layered generator problem space with `unclassified` as a first-class attribution result.
+2. An authoritative Design IR contract that separates facts, inferred intent, provenance, confidence, and ambiguity.
+3. A deterministic generator compilation seam with explicit capability routing and legacy fallback.
+4. A visual evidence and regression acceptance system with hard guards, no-regression budgets, and holdout evidence.
+
+Skipping any foundation invalidates the capability proposal because the work cannot prove that it is systematic, deterministic, evolvable, or generalizable beyond the known experiments.
+
+## Fundamental Limits Of Design-To-Production
+
+The capability system can improve generation quality, make mismatch attributable, and reduce repeated failure modes. It cannot make design-to-production a perfect or universally guaranteed transformation.
+
+Five fundamental limits define the architecture boundary:
+
+1. **Incomplete source information**: a design source may not contain business semantics, interaction rules, responsive intent, accessibility intent, runtime data, or content-priority decisions. The system can preserve facts and request missing intent, but it cannot recover information that was never encoded or infer it with certainty.
+2. **Non-unique design intent**: the same static visual result can be implemented by many valid component trees, layout models, and token systems. The system can choose a deterministic interpretation with provenance and confidence, but it cannot prove that one implementation is the only correct one.
+3. **Design-tool and browser model mismatch**: Figma-like design tools and web browsers differ in font rasterization, text metrics, layout algorithms, filter behavior, image scaling, antialiasing, and pixel rounding. The system can calibrate and bound these differences, but it cannot eliminate them completely.
+4. **Uncontrolled external dependencies**: provider APIs, exported assets, fonts, browser versions, package versions, OS rendering, and network availability introduce variability. The system can pin versions, cache evidence, verify hashes, and expose provider refresh gates, but it cannot make all external systems deterministic.
+5. **Finite evidence cannot prove universal generalization**: experiments, fixtures, regressions, and holdout designs provide evidence over sampled cases. They can support promotion or rejection of a capability, but they cannot guarantee low mismatch for every future design class.
+
+These limits do not weaken the project goal. They define what the system must make explicit: observed facts, inferred intent, uncertainty, unsupported cases, degraded behavior, evidence scope, and regression budgets.
+
+Any future claim that the generator can handle all design types with consistently low mismatch must be rejected unless it is restated as a bounded claim over a declared source class, capability set, runtime, and evidence suite.
+
 ## Adversarial Review Of The Initial Proposal
 
 ### Proposal 1: Start From Visual Diff Analysis
@@ -188,53 +213,175 @@ Without this contract, generator evolution will tend toward accumulated visual h
 
 ### 1. Establish A Generation Capability Model
 
-Generator development should reason in reusable capabilities rather than page regions. The following taxonomy is a hypothesis map, not an approved registry, implementation backlog, or requirement to model every category upfront.
+Generator development should reason in reusable capabilities rather than page regions. The capability taxonomy is a discovery vocabulary and attribution coordinate system, not an implementation backlog or complete platform requirement.
+
+The problem space should be closed at the category level and open at the capability-instance level. New designs may introduce new candidate capabilities, but every observed mismatch must either map to one of the stable problem-space categories or be recorded as `unclassified` until the model is corrected.
 
 ```text
-Generation Capabilities
-├── Layout
-│   ├── stack
-│   ├── row
-│   ├── grid
-│   ├── overlay
-│   ├── container
-│   └── absolute-region
-├── Sizing
-│   ├── fixed
-│   ├── intrinsic
-│   ├── fill
-│   └── constrained
-├── Typography
-│   ├── font mapping
-│   ├── line height
-│   ├── letter spacing
-│   ├── wrapping
-│   └── alignment
-├── Assets
-│   ├── image
-│   ├── svg
-│   ├── crop
-│   ├── mask
-│   └── background
-├── Components
+Generator-relevant problem space
+├── Page topology
+│   ├── single page structure
+│   ├── multi-route pages
+│   ├── section order
+│   ├── shared layout or app shell
+│   └── page-level background and canvas size
+├── Component composition
 │   ├── repeated structure
-│   ├── variants
-│   ├── slots
-│   └── composition
-├── Responsive
-│   ├── reflow
-│   ├── stacking
-│   ├── hiding
+│   ├── component instance
+│   ├── variant
+│   ├── slot
+│   ├── nested composition
+│   └── local override
+├── Layout primitives
+│   ├── vertical stack
+│   ├── horizontal row
+│   ├── wrapping row
+│   ├── grid
+│   ├── container
+│   ├── overlay
+│   ├── absolute region
+│   ├── freeform canvas
+│   ├── alignment
+│   ├── distribution
+│   └── source order versus visual order
+├── Geometry and constraints
+│   ├── fixed size
+│   ├── intrinsic size
+│   ├── fill available
+│   ├── hug content
+│   ├── min and max constraints
+│   ├── aspect ratio
+│   ├── pinning and insets
+│   ├── percentage or viewport-relative sizing
+│   ├── content-dependent height
+│   ├── baseline alignment
+│   └── pixel rounding
+├── Positioning, layers, and clipping
+│   ├── relative position
+│   ├── absolute position
+│   ├── sticky or fixed position
+│   ├── z-order
+│   ├── stacking context
+│   ├── overflow
+│   ├── clipping
+│   ├── masking
+│   ├── nested coordinate space
+│   └── transform
+├── Responsive behavior
+│   ├── breakpoint intent
+│   ├── fluid scaling
+│   ├── stack-to-row or row-to-stack change
+│   ├── grid column change
+│   ├── wrapping
 │   ├── resizing
-│   └── breakpoint intent
-└── Design System
-    ├── color tokens
-    ├── spacing tokens
-    ├── typography tokens
-    └── reusable component tokens
+│   ├── reordering
+│   ├── visibility change
+│   ├── content priority
+│   ├── spacing change
+│   ├── typography scaling
+│   ├── asset crop change
+│   └── mobile navigation
+├── Typography and text layout
+│   ├── font asset resolution
+│   ├── font weight and style mapping
+│   ├── font metrics
+│   ├── fallback behavior
+│   ├── font loading
+│   ├── size, line height, and letter spacing
+│   ├── alignment
+│   ├── wrapping and no-wrap
+│   ├── explicit line break
+│   ├── truncation or clamp
+│   ├── inline rich text
+│   ├── gradient text
+│   └── baseline positioning
+├── Images and vector assets
+│   ├── raster image
+│   ├── svg
+│   ├── icon
+│   ├── illustration
+│   ├── image fill
+│   ├── object fit and object position
+│   ├── crop
+│   ├── aspect ratio
+│   ├── mask or clip path
+│   ├── repeated background
+│   ├── responsive asset variant
+│   ├── source-backed composite region
+│   ├── asset coverage deduplication
+│   └── missing asset degradation
+├── Visual styles and effects
+│   ├── solid fill
+│   ├── linear or radial gradient
+│   ├── border and per-side border
+│   ├── radius and per-corner radius
+│   ├── shadow and inner shadow
+│   ├── blur and background blur
+│   ├── opacity
+│   ├── blend mode
+│   ├── filter
+│   ├── stroke
+│   ├── divider
+│   ├── decorative shape
+│   └── layered background
+├── Tokens and themes
+│   ├── color token
+│   ├── spacing token
+│   ├── typography token
+│   ├── radius token
+│   ├── shadow token
+│   ├── size token
+│   ├── component token
+│   ├── semantic token
+│   ├── token alias
+│   ├── theme mode
+│   └── token override
+├── Content and semantics
+│   ├── heading hierarchy
+│   ├── paragraph
+│   ├── list
+│   ├── link
+│   ├── button
+│   ├── image semantics
+│   ├── navigation
+│   ├── landmark
+│   ├── form control
+│   ├── table
+│   └── decorative versus semantic content
+├── State and interaction
+│   ├── hover, focus, active, and disabled
+│   ├── selected state
+│   ├── expanded or collapsed state
+│   ├── tabs
+│   ├── accordion
+│   ├── dropdown
+│   ├── modal
+│   ├── drawer
+│   ├── tooltip
+│   ├── carousel
+│   └── validation, loading, empty, and error states
+└── Framework adapter emission
+    ├── Next.js App Router output
+    ├── static HTML output
+    ├── route emission
+    ├── shared layout emission
+    ├── component file emission
+    ├── CSS strategy
+    ├── asset import strategy
+    ├── font integration
+    ├── metadata
+    └── deterministic file tree
 ```
 
-Every capability should define:
+This model intentionally separates generator-relevant capabilities from adjacent responsibilities:
+
+- `source-adapters` owns provider access, source capture, baseline images, and provider asset export.
+- `design-understanding` owns recognition of layout intent, component identity, repeated patterns, token candidates, and ambiguity before IR emission.
+- Design IR owns the authoritative expression of observed facts, inferred intent, provenance, confidence, and unresolved ambiguity.
+- `project-generator` owns deterministic compilation of explicit IR semantics into target project source.
+- `verification-loop` owns screenshot capture, visual diff, region attribution, and browser evidence.
+
+Every candidate capability should define:
 
 - The Design IR input contract.
 - The generated output semantics.
@@ -245,6 +392,14 @@ Every capability should define:
 - Framework-adapter consistency requirements.
 
 This makes capabilities independently understandable, testable, replaceable, and versionable.
+
+`unclassified` is a first-class attribution result, not a miscellaneous bucket. A mismatch or generation failure must be recorded as `unclassified` when the responsible category, stage, or capability cannot be determined from current evidence. High-impact `unclassified` items block first-slice selection until one of the following happens:
+
+- Additional evidence assigns the issue to an existing category with an explicit confidence level.
+- The problem-space taxonomy is versioned to add a justified category or candidate capability.
+- The item is ruled out of scope because it belongs to source capture, environment runtime, verification calibration, or another non-generator owner.
+
+This prevents first-slice selection from forcing unknown failures into familiar capabilities such as Layout Stack, Typography, or Asset Crop.
 
 ### 2. Treat Project Generator As A Compiler
 

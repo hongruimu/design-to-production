@@ -15,8 +15,96 @@ Document the stable architecture facts an implementation agent must read before 
 - Write scope: `packages/project-generator/**`
 - Protected scope: `packages/source-adapters/**`, `packages/design-understanding/**`, `packages/agent-environment/**`, `packages/verification-loop/**`, `packages/deployment-adapters/**`, `packages/delivery-runner/**`
 
+## Responsibility Model
+
+`project-generator` is a deterministic compiler from explicit Design IR semantics to runnable project source. It must not become a second design-understanding system.
+
+The preferred ownership flow is:
+
+```text
+Source facts
+  -> design-understanding infers design intent
+  -> Design IR records facts, intent, provenance, confidence, and ambiguity
+  -> project-generator compiles explicit IR semantics
+  -> framework adapters emit target project source
+  -> verification-loop measures browser output and visual mismatch
+```
+
+The generator may choose target-framework implementation details, but it must not silently reinterpret raw source identity, Figma node ids, page names, or experiment ids as design intent.
+
+## Fundamental Limits
+
+`project-generator` is allowed to improve visual fidelity only within explicit source, IR, runtime, and evidence boundaries. It must not claim universal design-to-production correctness.
+
+The architecture recognizes five fundamental limits:
+
+1. **Incomplete source information**: design sources may omit business semantics, interactions, responsive intent, accessibility intent, runtime data, or content-priority decisions.
+2. **Non-unique design intent**: one visual design can map to multiple valid component trees, layout models, token systems, and framework implementations.
+3. **Design-tool and browser mismatch**: design tools and browsers differ in fonts, metrics, layout, filters, image scaling, antialiasing, and pixel rounding.
+4. **Uncontrolled external dependencies**: provider APIs, assets, fonts, browser versions, package versions, OS rendering, and network availability can vary.
+5. **Finite evidence cannot prove universal generalization**: experiments, fixtures, regressions, and holdouts only support bounded claims over sampled design classes.
+
+The generator must respond to these limits by preserving provenance, exposing uncertainty, producing unsupported or degraded reports, and limiting acceptance claims to the evidence suite actually run.
+
+## Systematic Generation Foundations
+
+Future generator capability work depends on four foundations. They are cognitive, diagnostic, and capability-selection foundations; they are not proof that every design can be generated with low mismatch.
+
+1. **Layered problem space plus `unclassified`**: the thirteen generator problem-space categories provide the attribution coordinate system. `unclassified` keeps unknown failures visible instead of forcing them into familiar capabilities.
+2. **Authoritative Design IR contract**: Design IR must distinguish observed facts, inferred intent, provenance, confidence, and unresolved ambiguity before the generator compiles anything.
+3. **Deterministic generator compilation seam**: the generator must compile explicit IR semantics through narrow capability seams with explicit legacy fallback, not infer design meaning from source identity or experiment-specific context.
+4. **Visual evidence and regression acceptance**: capability changes must be validated through browser evidence, visual diff, regression budgets, hard guards, and holdout evidence before promotion.
+
+These foundations form the minimum entry criteria for selecting or implementing a generator capability. A proposal that skips any of them risks adding another page-specific heuristic rather than improving the generation system.
+
+## Generator Problem Space
+
+The generator capability problem space is a discovery vocabulary and attribution coordinate system. It is not an implementation backlog, complete registry, or requirement to implement every category upfront.
+
+The stable top-level problem-space categories are:
+
+1. Page topology.
+2. Component composition.
+3. Layout primitives.
+4. Geometry and constraints.
+5. Positioning, layers, and clipping.
+6. Responsive behavior.
+7. Typography and text layout.
+8. Images and vector assets.
+9. Visual styles and effects.
+10. Tokens and themes.
+11. Content and semantics.
+12. State and interaction.
+13. Framework adapter emission.
+
+The category set should be treated as closed enough for attribution, while concrete candidate capabilities remain open to extension as new designs expose new patterns.
+
+## Attribution Contract
+
+Every generator-related mismatch or generation failure should be described with:
+
+- `stage`: the earliest responsible stage, such as `source-adapters`, `design-understanding`, `design-ir`, `project-generator`, `framework-adapter`, `agent-environment`, or `verification-loop`.
+- `category`: one of the generator problem-space categories when the owner is generator-related.
+- `candidateCapability`: the smallest plausible capability slice, when known.
+- `confidence`: the confidence level for the attribution.
+- `evidence`: concrete paths, reports, screenshots, visual-diff regions, generated source, or IR excerpts supporting the attribution.
+- `reason`: why the issue belongs to that stage and category.
+
+`unclassified` is a valid attribution result when evidence cannot identify the responsible category, stage, or capability. High-impact `unclassified` findings block first capability selection until they are classified, the taxonomy is updated, or the item is explicitly ruled out of generator scope.
+
+## Capability Evolution Rules
+
+- Select the first generator capability only after evidence-backed attribution and candidate scoring.
+- Do not select `Layout Stack`, Typography, Asset Crop, Responsive Reflow, or any other candidate solely because it appears foundational.
+- Introduce each capability through a narrow migration seam with explicit legacy fallback.
+- Keep future TypeScript changes under `packages/**` split into focused modules rather than growing package `index.ts` files.
+- Do not add behavior keyed to experiment id, file key, node id, page name, or benchmark identity.
+- Do not reduce mismatch through screenshot substitution or hand-edited generated business code.
+- Produce machine-readable degraded or unsupported behavior when explicit IR semantics cannot be compiled.
+
 ## Change Notes
 
 - Required read path: `docs/architecture/project-generator.md`
+- Related review: `docs/architecture/project-generator-capability-system-adversarial-review.md`
 - Keep this document current when architecture, dependencies, APIs, or runtime constraints change.
 - The generator must expose a stable stage entrypoint that `delivery-runner` can invoke to regenerate generated projects from Design IR without hand-written page edits.
