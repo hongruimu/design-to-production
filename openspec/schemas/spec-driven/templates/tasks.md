@@ -1,0 +1,38 @@
+# Tasks: <change-id>
+
+## Characterize
+
+- [ ] Record current behavior, baseline, or evidence and verify concrete source paths or skipped-evidence reasons are listed.
+- [ ] Identify impacted project boundaries and required reads and verify protected scopes are not silently crossed.
+- [ ] Record `unclassified` items or explain why none apply and verify high-impact unknowns have blocking rules.
+
+## Select
+
+- [ ] Confirm this is the smallest safe slice and verify broader work is explicitly deferred.
+- [ ] Record alternatives rejected and why and verify selection evidence is cited.
+- [ ] Confirm stop, split, or re-scope conditions and verify they are actionable.
+
+## Contract
+
+- [ ] Update facts and contracts and verify changed APIs, schemas, artifacts, or documentation contracts are explicit.
+- [ ] Record compatibility, migration, unsupported, degraded, or legacy behavior and verify fallback expectations are documented.
+- [ ] Update OpenSpec specs when behavior changes and verify `openspec validate <change-id> --strict` passes or the limitation is recorded.
+
+## Implementation
+
+- [ ] Update planning artifacts and verify proposal, design, specs, and tasks stay synchronized.
+- [ ] Update runtime generation if needed and verify business-code scope is authorized by this change.
+- [ ] Update documentation and verify docs match implemented behavior or accepted drift is recorded.
+
+## Verification
+
+- [ ] Run project checks and verify command output is captured or skipped with a reason.
+- [ ] Verify generated artifacts have no drift and record the exact comparison or generation command used.
+- [ ] Record evidence in planning verification and verify it is sufficient to support completion claims.
+
+## Architecture Drift Check
+
+- [ ] Confirm implementation still matches relevant architecture docs, or update the docs.
+- [ ] Confirm `AGENTS.md` required reads still match `agent-workflow/agents.json`, or regenerate them.
+- [ ] Confirm specs, docs, code, evidence, and baselines are synchronized, or record accepted drift with follow-up.
+- [ ] Confirm skipped checks include a reason.

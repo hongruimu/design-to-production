@@ -1,0 +1,71 @@
+# Proposal: <change-id>
+
+## Problem
+
+Describe the user or system problem. Avoid implementation details until the behavior change is clear.
+
+## Change Classification
+
+- Risk level: low | medium | high
+- Change type: documentation | contract | implementation | verification | workflow | mixed
+- Minimum loop applicability: describe how the five-step loop applies, or write `N/A` with a reason for any step that does not apply.
+
+## Affected Foundations
+
+- Layered problem space plus `unclassified`:
+- Authoritative Design IR contract:
+- Deterministic generator compilation seam:
+- Visual evidence and regression acceptance:
+
+## Goals
+
+- <goal>
+
+## Non-Goals
+
+- <non-goal>
+
+## Proposed Change
+
+Summarize the behavior, contract, or workflow change.
+
+## Capabilities
+
+### New Capabilities
+<!-- Capabilities being introduced. Use kebab-case for path segments you introduce.
+     Each creates specs/<capability-path>/spec.md. Leave empty if none. -->
+- `<capability-path>`: <brief description of what this capability covers>
+
+### Modified Capabilities
+<!-- Existing capabilities whose REQUIREMENTS are changing. Use the exact existing
+     path under openspec/specs/. Leave empty if none. If there are no new or
+     modified capabilities, set skip_specs: true in .openspec.yaml instead of
+     inventing a spec delta. -->
+- `<existing-capability-path>`: <what requirement is changing>
+
+## Minimum Slice Rationale
+
+- Why this is the smallest safe change:
+- Why broader work is deferred:
+- What would make this change stop, split, or be re-scoped:
+
+## Affected Projects
+
+- Project:
+- Reason:
+- Boundary impact:
+
+## Success Criteria
+
+- <criterion>
+
+## Drift Expectations
+
+- Architecture docs expected to change:
+- OpenSpec specs expected to change:
+- Agent required reads expected to change:
+- Evidence or baseline expected to change:
+
+## Open Questions
+
+- <question>

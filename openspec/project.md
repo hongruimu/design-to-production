@@ -10,6 +10,8 @@ Agent delivery workspace for turning a design source into generated code, verifi
 
 ## Change Governance
 
+This repository shadows OpenSpec's package `spec-driven` schema with the project-local schema in `openspec/schemas/spec-driven/`. New changes should use the default `spec-driven` schema so `openspec instructions` and artifact templates include the five-step minimum loop and architecture drift control by default.
+
 Every OpenSpec change should use the five-step minimum loop unless a step is explicitly marked `N/A` with a reason:
 
 1. **Characterize**: record current behavior, baseline, evidence, and unknowns before changing behavior.

@@ -1,0 +1,112 @@
+name: spec-driven
+version: 1
+description: design-to-production governed workflow - proposal → specs → design → tasks with five-step loop and drift control
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Governed proposal document outlining the change, capability impact, minimum slice, and drift expectations
+    template: proposal.md
+    instruction: |
+      Create the proposal document using the project-governed template.
+
+      The proposal must establish WHY this change is needed and must include:
+      - **Problem**: the user or system problem without premature implementation details.
+      - **Change Classification**: risk level, change type, and five-step loop applicability.
+      - **Affected Foundations**: impact on layered problem space plus `unclassified`, authoritative Design IR, deterministic generator seam, and visual evidence/regression acceptance.
+      - **Goals / Non-Goals**: clear scope boundaries.
+      - **Proposed Change**: behavior, contract, or workflow change.
+      - **Capabilities**: OpenSpec capability declarations for new or modified specs.
+      - **Minimum Slice Rationale**: why this is the smallest safe slice, why broader work is deferred, and stop/split/re-scope conditions.
+      - **Affected Projects**: project boundary, reason, and boundary impact.
+      - **Success Criteria**: observable criteria for completion.
+      - **Drift Expectations**: expected architecture, spec, agent-read, evidence, or baseline changes.
+      - **Open Questions**: unresolved questions, or `None` when no blocking questions remain.
+
+      IMPORTANT: The Capabilities section is required by OpenSpec. Each new or
+      modified capability listed there needs a matching delta spec under
+      `specs/<capability-path>/spec.md`, unless the change explicitly sets
+      `skip_specs: true` because it has no spec-level behavior change.
+    requires: []
+
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Detailed specifications for the change
+    template: spec.md
+    instruction: |
+      Create specification files that define WHAT the system must do.
+
+      A spec is a behavior contract, not an implementation plan. Include
+      observable behavior, inputs, outputs, error conditions, compatibility, and
+      scenarios that can be tested or explicitly validated.
+
+      Create one spec file per capability listed in proposal.md. Use the exact
+      capability path from the proposal at `specs/<capability-path>/spec.md`.
+
+      Delta operations must use these `##` headers:
+      - **ADDED Requirements** for new behavior.
+      - **MODIFIED Requirements** for changed behavior, including the full updated requirement block.
+      - **REMOVED Requirements** for deprecated behavior, including **Reason** and **Migration**.
+      - **RENAMED Requirements** for name changes only, using FROM:/TO: format.
+
+      Format requirements:
+      - New capabilities must start with `## Purpose` containing at least 50 characters.
+      - Each requirement uses `### Requirement: <name>`.
+      - Requirement text uses SHALL/MUST for normative behavior.
+      - Each scenario uses exactly `#### Scenario: <name>` with WHEN/THEN bullets.
+      - Every requirement must have at least one scenario.
+    requires:
+      - proposal
+
+  - id: design
+    generates: design.md
+    description: Governed design document with five-step loop, contracts, and architecture drift control
+    template: design.md
+    instruction: |
+      Create the design document using the project-governed template.
+
+      The design must explain HOW the change will be delivered and must include:
+      - **Overview**: chosen approach and why it fits the proposal.
+      - **Five-Step Loop**: Characterize, Select, Contract, Compile, and Prove. Use `N/A + reason` for any step that does not apply; do not leave a step blank.
+      - **Contracts**: API/CLI, data, and runtime instruction contracts.
+      - **Architecture Drift Control**: reviewed docs, docs requiring updates, OpenSpec specs, agent required reads, evidence/baseline policy, and accepted drift with follow-up.
+      - **Alternatives Considered**: options rejected and trade-offs.
+      - **Risks**: risk and mitigation pairs.
+      - **Rollout**: migration, compatibility, and fallback.
+
+      Open questions are allowed only when they can safely be answered later
+      without changing the specs, approach, or task breakdown. Resolve blocking
+      questions before writing tasks.
+    requires:
+      - proposal
+
+  - id: tasks
+    generates: tasks.md
+    description: Governed implementation checklist with minimum loop and drift gates
+    template: tasks.md
+    instruction: |
+      Create the task list using the project-governed template.
+
+      The apply phase parses checkbox format, so every task must use `- [ ]`.
+      Keep the six required sections:
+      - Characterize
+      - Select
+      - Contract
+      - Implementation
+      - Verification
+      - Architecture Drift Check
+
+      Each task should state how completion will be verified using a command,
+      observable artifact, report, or explicit skipped-check rationale.
+      Before writing tasks, check design.md for Open Questions. If any would
+      change what gets built, resolve them instead of baking in assumptions.
+    requires:
+      - specs
+      - design
+
+apply:
+  requires: [ tasks ]
+  tracks: tasks.md
+  instruction: |
+    Read context files, work through pending tasks, mark complete as you go,
+    and preserve the five-step loop plus architecture drift checks. Pause if
+    you hit blockers or need clarification.

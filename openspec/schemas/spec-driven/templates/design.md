@@ -1,0 +1,70 @@
+# Design: <change-id>
+
+## Overview
+
+Explain the chosen approach and why it fits the proposal.
+
+## Five-Step Loop
+
+Use `N/A + reason` for steps that do not apply. Do not leave a step blank.
+
+### 1. Characterize
+
+- Current behavior, evidence, or baseline:
+- Problem boundary:
+- Known unknowns or `unclassified` items:
+
+### 2. Select
+
+- Selected smallest safe slice:
+- Alternatives rejected:
+- Selection evidence:
+
+### 3. Contract
+
+- API, CLI, schema, artifact, or documentation contract changes:
+- Compatibility and migration expectations:
+- Unsupported, degraded, or legacy behavior:
+
+### 4. Compile
+
+- Implementation seam or documentation landing point:
+- Fallback or rollback path:
+- Module boundaries and ownership:
+
+### 5. Prove
+
+- Verification commands or skipped-check rationale:
+- Evidence to capture:
+- Regression, holdout, or hard-guard expectations:
+
+## Contracts
+
+- API or CLI contract:
+- Data contract:
+- Runtime instruction contract:
+
+## Architecture Drift Control
+
+- Relevant architecture docs reviewed:
+- Architecture docs requiring updates:
+- OpenSpec specs requiring updates:
+- Agent registry or required reads requiring updates:
+- Evidence, baseline, or artifact policy requiring updates:
+- Accepted drift, if any, with reason and follow-up:
+
+## Alternatives Considered
+
+- Option:
+- Trade-off:
+
+## Risks
+
+- Risk:
+- Mitigation:
+
+## Rollout
+
+- Migration:
+- Compatibility:
+- Fallback:

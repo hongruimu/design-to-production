@@ -29,6 +29,20 @@ Describe the user or system problem. Avoid implementation details until the beha
 
 Summarize the behavior, contract, or workflow change.
 
+## Capabilities
+
+### New Capabilities
+<!-- Capabilities being introduced. Use kebab-case for path segments you introduce.
+     Each creates specs/<capability-path>/spec.md. Leave empty if none. -->
+- `<capability-path>`: <brief description of what this capability covers>
+
+### Modified Capabilities
+<!-- Existing capabilities whose REQUIREMENTS are changing. Use the exact existing
+     path under openspec/specs/. Leave empty if none. If there are no new or
+     modified capabilities, set skip_specs: true in .openspec.yaml instead of
+     inventing a spec delta. -->
+- `<existing-capability-path>`: <what requirement is changing>
+
 ## Minimum Slice Rationale
 
 - Why this is the smallest safe change:
