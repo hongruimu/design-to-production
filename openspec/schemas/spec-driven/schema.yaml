@@ -87,7 +87,8 @@ artifacts:
       Create the task list using the project-governed template.
 
       The apply phase parses checkbox format, so every task must use `- [ ]`.
-      Keep the six required sections:
+      Keep the seven required sections:
+      - Change Guardrails
       - Characterize
       - Select
       - Contract

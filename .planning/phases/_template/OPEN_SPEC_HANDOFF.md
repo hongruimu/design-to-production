@@ -1,0 +1,36 @@
+# OpenSpec Handoff
+
+## Source Contract
+
+- Change:
+- Proposal:
+- Design:
+- Specs:
+- Tasks:
+- GSD phase:
+- Completion check:
+
+## Guardrail Source
+
+- OpenSpec guardrails: openspec/changes/<change-id>/tasks.md#change-guardrails
+- GSD must execute and verify these guardrails, not redefine them.
+
+## Tool Boundary
+
+- OpenSpec owns durable requirements and acceptance facts.
+- GSD owns execution plan, execution state, verification evidence, and summary.
+- Agent Fabric owns bridge validation and drift checks.
+
+## Required GSD Action
+
+Generate or update a GSD-native `PLAN.md` from this handoff context.
+Do not copy OpenSpec checkbox tasks as GSD requirements.
+Do not mark OpenSpec tasks complete before matching evidence exists.
+
+## Completion Gate
+
+Run:
+
+```bash
+agent-fabric handoff complete --target . --change <change-id> --phase <phase-id> --check
+```

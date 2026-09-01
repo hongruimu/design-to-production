@@ -1,5 +1,13 @@
 # Tasks: select-first-generator-capability-slice
 
+## Change Guardrails
+
+- [ ] 0.1 Confirm source-of-truth ownership is unchanged or explicitly updated.
+- [ ] 0.2 Confirm this change does not create a second interpretation of the same fact.
+- [ ] 0.3 Confirm forbidden behavior has a test, or record an explicit N/A reason.
+- [ ] 0.4 Confirm affected templates, policies, docs, and current project replay were checked when relevant.
+- [ ] 0.5 Confirm completion claims are backed by fresh verification evidence.
+
 ## Characterize
 
 - [ ] 1.1 Create `openspec/changes/select-first-generator-capability-slice/evidence-characterization.md` with the current `project-generator` entrypoints, generation branches, emitted project shape, legacy fallback behavior, and current test coverage; verify concrete repo paths are referenced.

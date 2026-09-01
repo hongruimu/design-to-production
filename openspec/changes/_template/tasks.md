@@ -1,5 +1,13 @@
 # Tasks: <change-id>
 
+## Change Guardrails
+
+- [ ] Source-of-truth ownership is unchanged or explicitly updated.
+- [ ] This change does not create a second interpretation of the same fact.
+- [ ] Forbidden behavior has a test, or an explicit N/A reason is recorded.
+- [ ] Affected templates, policies, docs, and current project replay were checked when relevant.
+- [ ] Completion claims are backed by fresh verification evidence.
+
 ## Characterize
 
 - [ ] Record current behavior, baseline, or evidence.
