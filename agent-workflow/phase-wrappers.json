@@ -1,7 +1,7 @@
 {
   "sourceLayers": {
     "facts": "openspec",
-    "executionState": ".planning",
+    "executionState": ".planning/phases",
     "qualityGates": "agent-workflow/policies.json"
   },
   "wrappers": [
@@ -22,7 +22,7 @@
       "role": "Execute planned work inside declared project boundaries.",
       "requiredReads": [
         "openspec/changes/{change-id}/tasks.md",
-        ".planning/features/{change-id}/PLAN.md"
+        ".planning/phases/{phase-id}/PLAN.md"
       ],
       "outputs": [
         "Code changes",

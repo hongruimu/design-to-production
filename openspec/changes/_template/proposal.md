@@ -17,6 +17,21 @@ Describe the user or system problem. Avoid implementation details until the beha
 - Deterministic generator compilation seam:
 - Visual evidence and regression acceptance:
 
+## Decision Context
+
+Required when this change modifies `packages/project-generator/**` or claims generator capability, visual-fidelity, or mismatch improvement. For unrelated changes, set `Applies to generator capability governance` to `no` and record the reason.
+
+- Applies to generator capability governance: yes | no
+- Source decision change:
+- Decision status: selected | provisional | no-selection | not-applicable
+- Candidate capability:
+- Problem-space category:
+- Open `unclassified` findings:
+- Evidence consumed:
+- Allowed implementation claim:
+- Forbidden implementation claim:
+- Promotion evidence required:
+
 ## Goals
 
 - <goal>

@@ -1,5 +1,20 @@
 # OpenSpec Handoff
 
+## Decision Governance Source
+
+- Decision Context is carried by `CONTEXT.md` `<decisions>` so GSD plan coverage gates can verify decision and capability coverage.
+- If this change modifies `packages/project-generator/**` or claims generator capability, visual-fidelity, or mismatch improvement, GSD must read `CONTEXT.md` `<decisions>` before planning implementation work.
+- GSD must preserve the recorded decision status: `selected`, `provisional`, `no-selection`, or `not-applicable`.
+- GSD must not convert `provisional` implementation success into capability promotion.
+- GSD must verify open `unclassified` findings are preserved, explicitly scoped out, or resolved with evidence.
+- GSD must not hard-code any prior decision change as a universal prerequisite; concrete decision changes are consumed only when the current change declares them.
+
+## Change Loop Source
+
+- OpenSpec loop source: openspec/changes/select-first-generator-capability-slice/tasks.md
+- Required loop sections: Change Guardrails, Characterize, Select, Contract, Implementation, Verification, and Architecture Drift Check.
+- GSD must map execution and evidence to the loop source, not redefine it.
+
 ## Guardrail Source
 
 - OpenSpec guardrails: openspec/changes/select-first-generator-capability-slice/tasks.md#change-guardrails
@@ -26,6 +41,7 @@
 Generate or update a GSD-native `PLAN.md` from this handoff context.
 Do not copy OpenSpec checkbox tasks as GSD requirements.
 Do not mark OpenSpec tasks complete before matching evidence exists.
+Run `agent-fabric handoff ready --target . --change select-first-generator-capability-slice --phase select-first-generator-capability-slice --check` before executing the plan; route back to GSD planning or review if it fails.
 
 ## Completion Gate
 
@@ -33,4 +49,12 @@ Run:
 
 ```bash
 agent-fabric handoff complete --target . --change select-first-generator-capability-slice --phase select-first-generator-capability-slice --check
+agent-fabric handoff complete --target . --change select-first-generator-capability-slice --phase select-first-generator-capability-slice --write
 ```
+
+## Archive Trigger
+
+- Archive requires explicit user intent such as `归档 select-first-generator-capability-slice`, `正式归档 select-first-generator-capability-slice`, or `archive select-first-generator-capability-slice`.
+- `Advance` and `handoff complete` must not automatically archive; after completion they may only report `ready-to-archive` and ask for confirmation.
+- After OpenSpec archive completes, run `agent-fabric handoff archive --target . --change select-first-generator-capability-slice --phase select-first-generator-capability-slice --archive <archive-path> --write` with the relative archive path to clear the active change and record the archive location.
+- OpenSpec archive moves accepted change facts into spec history; GSD phase artifacts remain under `.planning/phases/select-first-generator-capability-slice` as execution history unless a separate GSD archive policy exists.

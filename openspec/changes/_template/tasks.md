@@ -8,6 +8,14 @@
 - [ ] Affected templates, policies, docs, and current project replay were checked when relevant.
 - [ ] Completion claims are backed by fresh verification evidence.
 
+## Decision Governance
+
+- [ ] If this change modifies `packages/project-generator/**` or claims generator capability, visual-fidelity, or mismatch improvement, `proposal.md#decision-context` records the consumed decision context; otherwise it records `not-applicable` with a reason.
+- [ ] The candidate capability maps to one of the thirteen generator problem-space categories or remains `unclassified` with a blocking or non-blocking rationale.
+- [ ] Open high-impact `unclassified` findings block promotion claims until classified, explicitly scoped out, or resolved by evidence.
+- [ ] Implementation success and capability promotion are evaluated separately.
+- [ ] The change does not hard-code any prior decision change as a universal prerequisite.
+
 ## Characterize
 
 - [ ] Record current behavior, baseline, or evidence.
