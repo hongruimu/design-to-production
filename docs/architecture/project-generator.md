@@ -50,6 +50,8 @@ The generator must respond to these limits by preserving provenance, exposing un
 
 Future generator capability work depends on four foundations. They are cognitive, diagnostic, and capability-selection foundations; they are not proof that every design can be generated with low mismatch.
 
+Long-term sequencing for these capabilities is tracked in `docs/architecture/project-generator-system-roadmap.md`. The roadmap explains capability lifecycle, promotion criteria, kill/defer criteria, and the boundary between architecture docs, OpenSpec requirements, GSD execution state, and Agent Fabric workflow checks.
+
 1. **Layered problem space plus `unclassified`**: the thirteen generator problem-space categories provide the attribution coordinate system. `unclassified` keeps unknown failures visible instead of forcing them into familiar capabilities.
 2. **Authoritative Design IR contract**: Design IR must distinguish observed facts, inferred intent, provenance, confidence, and unresolved ambiguity before the generator compiles anything.
 3. **Deterministic generator compilation seam**: the generator must compile explicit IR semantics through narrow capability seams with explicit legacy fallback, not infer design meaning from source identity or experiment-specific context.

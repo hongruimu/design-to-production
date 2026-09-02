@@ -34,7 +34,13 @@ Design To Production workspace generated from the design-to-production blueprint
 ## Required Reads
 
 - `docs/architecture/delivery-pipeline.md`
-- `docs/experiments/experiment-01.md`
+- `docs/architecture/source-adapters.md`
+- `docs/architecture/design-understanding.md`
+- `docs/architecture/design-ir.md`
+- `docs/architecture/project-generator.md`
+- `docs/architecture/agent-environment.md`
+- `docs/architecture/verification-loop.md`
+- `docs/architecture/deployment-adapters.md`
 
 ## Write Scope
 

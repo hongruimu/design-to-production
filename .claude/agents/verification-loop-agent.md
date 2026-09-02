@@ -34,7 +34,8 @@ Design To Production workspace generated from the design-to-production blueprint
 ## Required Reads
 
 - `docs/architecture/verification-loop.md`
-- `docs/experiments/experiment-01.md`
+- `docs/architecture/project-generator.md`
+- `docs/architecture/design-ir.md`
 
 ## Write Scope
 

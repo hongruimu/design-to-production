@@ -33,8 +33,9 @@ Design To Production workspace generated from the design-to-production blueprint
 
 ## Required Reads
 
+- `docs/architecture/design-understanding.md`
 - `docs/architecture/design-ir.md`
-- `docs/experiments/experiment-01.md`
+- `docs/architecture/source-adapters.md`
 
 ## Write Scope
 

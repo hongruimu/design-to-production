@@ -1,12 +1,25 @@
 # Roadmap
 
+This file is the GSD phase backlog and execution queue. ROADMAP is not the architecture source of truth; use OpenSpec for accepted requirement contracts and `docs/architecture/` for durable system direction.
+
 ## Bootstrap
 
 - [x] Initialize Agent Fabric workflow files.
 - [x] Create first OpenSpec change.
+- [x] Create first GSD phase for an active OpenSpec change.
 
 ## Experiment Sequence
 
 - [x] Experiment 01 — Simple Light: basic Figma-to-Web conversion and accepted regression baseline.
-- [ ] Experiment 02 — Landwind: reusable components and desktop/mobile responsive behavior.
+- [x] Experiment 02 — Landwind: reusable components, desktop/mobile responsive behavior, and accepted workflow evidence.
 - [ ] Experiment 03 — Synkra: design-system consistency and multi-page project generation.
+
+## Project Generator Systematic Evolution
+
+Architecture source: `docs/architecture/project-generator-system-roadmap.md`.
+
+- [x] Select first generator capability slice — `select-first-generator-capability-slice`, archived at `openspec/changes/archive/2026-09-02-select-first-generator-capability-slice/`.
+- [ ] Implement Font Metrics and Fallback capability — next OpenSpec change candidate.
+- [ ] Evaluate Layout Stack capability after typography evidence is stable.
+- [ ] Evaluate Responsive Constraints capability after layout and typography evidence are separated.
+- [ ] Promote or kill each capability using regression, holdout, and architecture drift evidence.

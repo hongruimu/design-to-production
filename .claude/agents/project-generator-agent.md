@@ -35,6 +35,10 @@ Design To Production workspace generated from the design-to-production blueprint
 
 - `docs/architecture/project-generator.md`
 - `docs/architecture/design-ir.md`
+- `docs/architecture/project-generator-capability-system-adversarial-review.md`
+- `docs/architecture/project-generator-system-roadmap.md`
+- `docs/architecture/design-understanding.md`
+- `docs/architecture/verification-loop.md`
 
 ## Write Scope
 
