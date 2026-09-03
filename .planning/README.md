@@ -38,7 +38,15 @@ Before implementing a medium or high risk OpenSpec change, create or update a na
 2. Let GSD create or update `PLAN.md` from `CONTEXT.md`, especially `<decisions>`, and `OPEN_SPEC_HANDOFF.md`.
 3. Keep `PLAN.md` updated while work is active.
 4. Record check output in `VERIFICATION.md` before completion.
-5. Write `SUMMARY.md` after execution completion, then run the completion bridge check.
+5. For output-affecting `packages/project-generator/**` changes, record generated project artifacts, browser render evidence, target and generated screenshots, and a visual diff or mismatch report before completion.
+6. Write `SUMMARY.md` after execution completion, then run the completion bridge check.
+
+## Visual Diff Hard Gate
+
+- This gate is required for any change that can affect generated page output or claims generator capability, visual-fidelity, or mismatch improvement.
+- Required evidence lives in `phases/<phase>/VERIFICATION.md`: generation output, browser render, target screenshot, generated screenshot, visual diff or mismatch report, threshold, viewport, command, timestamp, and result.
+- Unit tests, OpenSpec validation, Agent Fabric doctor, and generated-runtime drift checks never substitute for visual diff evidence.
+- If evidence is skipped, pending, blocked, unavailable, deferred, or left as follow-up, the phase is not complete; report `effect-evidence-required` instead of `handoff completed` or `ready-to-archive`.
 
 ## Source Of Truth
 

@@ -1,6 +1,16 @@
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import {
+  collectTypographyReport,
+  compileTypographyStyle,
+  fontAvailabilityKey,
+  normalizeFontWeight,
+  type FontAvailability,
+  type TypographyReport,
+} from './typography-capability.ts';
+import { quoteStyleString, renderFontFaceCss, roundCssNumber } from './typography-css.ts';
+
 export interface DesignIrV0Like {
   schemaVersion: string;
   sourceArtifact: {
@@ -54,11 +64,20 @@ export interface DesignIrSectionLike {
     sourceBounds?: SourceBounds;
     typography?: {
       fontFamily?: string;
+      fallbackFamilies?: string[];
       fontSize: number;
       lineHeight: number;
       fontWeight: number;
+      fontStyle?: 'normal' | 'italic';
       letterSpacing?: number;
       textAlign?: 'left' | 'center' | 'right' | 'justify';
+      confidence?: number;
+      ambiguities?: string[];
+      provenance?: Array<{
+        source: string;
+        nodeId?: string;
+        property?: string;
+      }>;
     };
     visualStyle?: {
       color?: string;
@@ -169,11 +188,20 @@ export interface DesignIrAssetReferenceLike {
 
 export interface TypographyToken {
   fontFamily: string;
+  fallbackFamilies?: string[];
   fontSize: number;
   lineHeight: number;
   fontWeight: number;
+  fontStyle?: 'normal' | 'italic';
   letterSpacing?: number;
   textAlign?: 'left' | 'center' | 'right' | 'justify';
+  confidence?: number;
+  ambiguities?: string[];
+  provenance?: Array<{
+    source: string;
+    nodeId?: string;
+    property?: string;
+  }>;
 }
 
 export interface GenerateNextJsProjectInput {
@@ -192,12 +220,7 @@ export interface GeneratedProject {
   framework: 'nextjs';
   projectName: string;
   files: GeneratedProjectFile[];
-}
-
-interface FontAvailability {
-  defaultFamily: string;
-  sourceFontKeys: Set<string>;
-  bundledInterWeights: Set<number>;
+  typographyReport: TypographyReport;
 }
 
 export interface ProjectGenerationStageInput {
@@ -214,6 +237,7 @@ export interface ProjectGenerationStageResult {
   designIrPath: string;
   outputDirectory: string;
   generatedFiles: string[];
+  typographyReport: TypographyReport;
   generatedAt: string;
 }
 
@@ -223,10 +247,18 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
   const fontFiles = renderProjectFontFiles(input.designIr);
   const bundledInterWeights = collectBundledInterWeights(input.designIr);
   const fontAvailability = createFontAvailability(input.designIr, bundledInterWeights);
+  const typographyReport = collectTypographyReport(
+    input.designIr.sections.flatMap((section) => section.text.map((text) => ({
+      typography: text.typography,
+      sourceBounds: text.sourceBounds,
+    }))),
+    fontAvailability
+  );
 
   return {
     framework: 'nextjs',
     projectName,
+    typographyReport,
     files: [
       {
         path: 'package.json',
@@ -297,6 +329,7 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
     designIrPath: input.designIrPath,
     outputDirectory: input.outputDirectory,
     generatedFiles: project.files.map((file) => file.path),
+    typographyReport: project.typographyReport,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
   };
 }
@@ -413,29 +446,6 @@ function createFontAvailability(designIr: DesignIrV0Like, bundledInterWeights: n
     ))),
     bundledInterWeights: new Set(bundledInterWeights),
   };
-}
-
-function hasReproducibleFont(
-  typography: DesignIrSectionLike['text'][number]['typography'],
-  availability: FontAvailability
-): boolean {
-  const family = typography?.fontFamily ?? availability.defaultFamily;
-  const weight = normalizeFontWeight(typography?.fontWeight ?? 400);
-  if (availability.sourceFontKeys.has(fontAvailabilityKey(family, weight))) {
-    return true;
-  }
-
-  const normalizedFamily = family.trim().toLowerCase();
-  return (normalizedFamily === 'inter' || normalizedFamily.startsWith('inter '))
-    && availability.bundledInterWeights.has(weight);
-}
-
-function fontAvailabilityKey(family: string, weight: number): string {
-  return `${family.trim().toLowerCase()}:${normalizeFontWeight(weight)}`;
-}
-
-function normalizeFontWeight(weight: number): number {
-  return Math.min(900, Math.max(100, Math.round(weight / 100) * 100));
 }
 
 function renderPage(designIr: DesignIrV0Like, fontAvailability: FontAvailability): string {
@@ -605,7 +615,7 @@ function renderTextNode(
     node.sourceBounds,
     node.typography,
     node.visualStyle,
-    hasReproducibleFont(node.typography, fontAvailability)
+    fontAvailability
   );
 
   if (node.role === 'heading') {
@@ -1028,25 +1038,6 @@ p {
 `;
 }
 
-function renderFontFaceCss(fontAssets: DesignIrFontAssetReferenceLike[]): string {
-  if (fontAssets.length === 0) {
-    return '';
-  }
-
-  const uniqueFonts = new Map<string, DesignIrFontAssetReferenceLike>();
-  for (const fontAsset of fontAssets) {
-    uniqueFonts.set(`${fontAsset.family}:${fontAsset.weight}:${fontAsset.style ?? 'normal'}:${fontAsset.sourcePath}`, fontAsset);
-  }
-
-  return `${[...uniqueFonts.values()].map((fontAsset) => `@font-face {
-  font-family: ${quoteStyleString(fontAsset.family)};
-  font-style: ${fontAsset.style ?? 'normal'};
-  font-weight: ${roundCssNumber(fontAsset.weight)};
-  font-display: swap;
-  src: url('/fonts/${escapeCssUrlPath(path.basename(fontAsset.sourcePath))}') format('${fontAsset.format ?? fontFormatFromPath(fontAsset.sourcePath)}');
-}`).join('\n\n')}\n\n`;
-}
-
 interface RenderableAsset {
   id: string;
   name: string;
@@ -1221,11 +1212,15 @@ function semanticNodeStyle(
   sourceBounds?: SourceBounds,
   typography?: DesignIrSectionLike['text'][number]['typography'],
   visualStyle?: DesignIrSectionLike['text'][number]['visualStyle'],
-  hasStableFont = false
+  fontAvailability?: FontAvailability
 ): string {
   if (!sourceBounds && !visualStyle) {
     return '';
   }
+
+  const typographyStyle = fontAvailability
+    ? compileTypographyStyle({ typography, sourceBounds, fontAvailability })
+    : undefined;
 
   const styleEntries = [
     ...(sourceBounds ? [
@@ -1234,37 +1229,12 @@ function semanticNodeStyle(
       `width: ${roundCssNumber(sourceBounds.width)}`,
       `minHeight: ${roundCssNumber(sourceBounds.height)}`,
     ] : []),
-    ...(typography ? [
-      ...(typography.fontFamily ? [`fontFamily: ${quoteStyleString(cssFontStack(typography.fontFamily))}`] : []),
-      `fontSize: ${roundCssNumber(typography.fontSize)}`,
-      `lineHeight: '${roundCssNumber(typography.lineHeight)}px'`,
-      `fontWeight: ${roundCssNumber(typography.fontWeight)}`,
-      ...(typeof typography.letterSpacing === 'number' ? [`letterSpacing: '${roundCssNumber(typography.letterSpacing)}px'`] : []),
-      ...(typography.textAlign ? [`textAlign: ${quoteStyleString(typography.textAlign)}`] : []),
-      ...(shouldApplyCenteredTextFallbackOffset(sourceBounds, typography, hasStableFont) ? [`transform: 'translateX(-3px)'`] : []),
-    ] : []),
+    ...(typographyStyle?.styleEntries ?? []),
     ...(visualStyle?.linearGradient ? gradientTextStyleEntries(visualStyle.linearGradient) : []),
     ...(visualStyle?.color ? [`color: ${quoteStyleString(visualStyle.color)}`] : []),
   ];
 
   return ` style={{ ${styleEntries.join(', ')} }}`;
-}
-
-function shouldApplyCenteredTextFallbackOffset(
-  sourceBounds: SourceBounds | undefined,
-  typography: DesignIrSectionLike['text'][number]['typography'],
-  hasStableFont: boolean
-): boolean {
-  return Boolean(sourceBounds && typography?.textAlign === 'center' && !hasStableFont);
-}
-
-function cssFontStack(fontFamily: string): string {
-  const fallbackFamilies = ['Inter', 'system-ui', 'sans-serif'];
-  const families = [fontFamily, ...fallbackFamilies]
-    .map((family) => family.trim())
-    .filter((family, index, allFamilies) => family.length > 0 && allFamilies.indexOf(family) === index);
-
-  return families.join(', ');
 }
 
 function gradientTextStyleEntries(gradient: NonNullable<NonNullable<DesignIrSectionLike['text'][number]['visualStyle']>['linearGradient']>): string[] {
@@ -1293,29 +1263,12 @@ function hexToRgba(color: string, opacity: number): string {
   return `rgba(${parseInt(red, 16)}, ${parseInt(green, 16)}, ${parseInt(blue, 16)}, ${roundCssNumber(opacity)})`;
 }
 
-function quoteStyleString(value: string): string {
-  return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
-}
-
-function roundCssNumber(value: number): number {
-  return Math.round(value * 1000) / 1000;
-}
-
 function assetExtension(asset: RenderableAsset): string {
   return asset.kind === 'node-export' && asset.format === 'png' ? 'png' : 'svg';
 }
 
 function assetSlug(asset: RenderableAsset): string {
   return className(asset.id || asset.sourceRef || asset.name) || 'asset';
-}
-
-function fontFormatFromPath(sourcePath: string): string {
-  const extension = path.extname(sourcePath).slice(1).toLowerCase();
-  return extension === 'ttf' ? 'truetype' : extension || 'woff2';
-}
-
-function escapeCssUrlPath(value: string): string {
-  return value.replaceAll('\\', '/').replaceAll("'", '%27').replaceAll(' ', '%20');
 }
 
 function sourceArtifactRoot(designIr: DesignIrV0Like): string | undefined {

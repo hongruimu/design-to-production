@@ -32,6 +32,14 @@ Stack: `typescript-package-nextjs-output`
 - Renders semantic sections, headings, paragraphs, image placeholders with alt text, and buttons from Design IR content nodes.
 - Keeps framework-specific output inside the Next.js adapter API.
 
+## Typography Capability
+
+`Font Metrics and Fallback` is the first focused generator capability seam. Typography compilation lives in dedicated modules instead of accumulating inside `src/index.ts`.
+
+- `src/typography-capability.ts` compiles explicit Design IR typography facts into style entries and degraded findings.
+- `src/typography-css.ts` owns CSS string helpers for font stacks, numeric formatting, and `@font-face` emission.
+- `generateNextJsProject` and `runProjectGenerationStage` expose `typographyReport` so unavailable fonts, missing or ambiguous typography facts, and `unclassified` findings can be inspected without claiming universal visual mismatch reduction.
+
 Run the package verification with:
 
 ```bash

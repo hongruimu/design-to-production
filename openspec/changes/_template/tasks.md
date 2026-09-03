@@ -7,6 +7,7 @@
 - [ ] Forbidden behavior has a test, or an explicit N/A reason is recorded.
 - [ ] Affected templates, policies, docs, and current project replay were checked when relevant.
 - [ ] Completion claims are backed by fresh verification evidence.
+- [ ] Visual diff hard gate is classified as required or not-applicable; if required, skipped or follow-up visual diff evidence blocks completion.
 
 ## Decision Governance
 
@@ -43,6 +44,8 @@
 ## Verification
 
 - [ ] Run project checks.
+- [ ] For output-affecting `packages/project-generator/**` changes, record generated project artifacts, browser render evidence, target and generated screenshots, and visual diff or mismatch report with threshold, viewport, command, timestamp, and artifact paths.
+- [ ] Verify unit tests, OpenSpec validation, Agent Fabric doctor, and generated-runtime drift checks are not used as substitutes for required visual diff evidence.
 - [ ] Verify generated artifacts have no drift.
 - [ ] Record evidence in planning verification.
 
@@ -51,4 +54,5 @@
 - [ ] Confirm implementation still matches relevant architecture docs, or update the docs.
 - [ ] Confirm `AGENTS.md` required reads still match `agent-workflow/agents.json`, or regenerate them.
 - [ ] Confirm specs, docs, code, evidence, and baselines are synchronized, or record accepted drift with follow-up.
+- [ ] Confirm effect drift is absent: output-affecting generator claims are backed by fresh visual diff evidence, or the change is explicitly non-output with a reason.
 - [ ] Confirm skipped checks include a reason.

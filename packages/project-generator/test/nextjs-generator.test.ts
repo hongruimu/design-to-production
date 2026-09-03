@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { generateNextJsProject, runProjectGenerationStage, writeGeneratedProject } from '../src/index.ts';
+import { compileTypographyStyle } from '../src/typography-capability.ts';
 
 const designIr = {
   schemaVersion: 'design-understanding.design-ir.v0',
@@ -165,6 +166,9 @@ test('runs a stable project generation stage from a Design IR file', async () =>
     assert.equal(result.designIrPath, designIrPath);
     assert.equal(result.outputDirectory, outputDirectory);
     assert.equal(result.generatedAt, '2026-08-21T00:00:00.000Z');
+    assert.equal(result.typographyReport.capability, 'Font Metrics and Fallback');
+    assert.equal(result.typographyReport.findings.length, 2);
+    assert.equal(result.typographyReport.findings[0]?.code, 'typography-missing');
     assert.deepEqual(result.generatedFiles.sort(), [
       'app/globals.css',
       'app/layout.tsx',
@@ -428,6 +432,127 @@ test('keeps centered text fallback offset when the requested font is unavailable
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
 
   assert.match(page, /fontFamily: 'Acme Sans, Inter, system-ui, sans-serif'[^}]*textAlign: 'center', transform: 'translateX\(-3px\)'/);
+  assert.equal(project.typographyReport.findings[0]?.code, 'font-unavailable');
+});
+
+test('keeps typography fallback behavior independent from source identity', () => {
+  const renamedDesignIr = {
+    ...designIrWithUnavailableCenteredFont,
+    sourceArtifact: {
+      ...designIrWithUnavailableCenteredFont.sourceArtifact,
+      sourceId: 'renamed-source',
+      rawPath: '/workspace/artifacts/raw/renamed-source.json',
+      metadataPath: '/workspace/artifacts/metadata/renamed-source.json',
+    },
+    page: {
+      ...designIrWithUnavailableCenteredFont.page,
+      id: 'renamed-page',
+      name: 'Renamed Page',
+    },
+  };
+  const originalProject = generateNextJsProject({ designIr: designIrWithUnavailableCenteredFont, projectName: 'Cruip Simple Light' });
+  const renamedProject = generateNextJsProject({ designIr: renamedDesignIr, projectName: 'Renamed Source' });
+  const originalPage = originalProject.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const renamedPage = renamedProject.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const typographyStyle = /fontFamily: 'Acme Sans, Inter, system-ui, sans-serif'[^}]*transform: 'translateX\(-3px\)'/;
+
+  assert.match(originalPage, typographyStyle);
+  assert.match(renamedPage, typographyStyle);
+  assert.deepEqual(originalProject.typographyReport, renamedProject.typographyReport);
+});
+
+test('compiles explicit typography facts through a reportable capability seam', () => {
+  const result = compileTypographyStyle({
+    typography: {
+      fontFamily: 'Acme Sans',
+      fontSize: 32,
+      lineHeight: 40,
+      fontWeight: 600,
+      fontStyle: 'italic',
+      letterSpacing: -0.25,
+      textAlign: 'center',
+      confidence: 0.92,
+      provenance: [{ source: 'figma', nodeId: '1:2', property: 'style.fontFamily' }],
+    },
+    sourceBounds: { x: 0, y: 0, width: 240, height: 40 },
+    fontAvailability: {
+      defaultFamily: 'Inter',
+      sourceFontKeys: new Set(),
+      bundledInterWeights: new Set([400, 700]),
+    },
+  });
+
+  assert.deepEqual(result.styleEntries, [
+    "fontFamily: 'Acme Sans, Inter, system-ui, sans-serif'",
+    'fontSize: 32',
+    "lineHeight: '40px'",
+    'fontWeight: 600',
+    "fontStyle: 'italic'",
+    "letterSpacing: '-0.25px'",
+    "textAlign: 'center'",
+    "transform: 'translateX(-3px)'",
+  ]);
+  assert.deepEqual(result.report.findings, [
+    {
+      code: 'font-unavailable',
+      stage: 'project-generator',
+      category: 'Typography and text layout',
+      candidateCapability: 'Font Metrics and Fallback',
+      severity: 'degraded',
+      message: "Font family 'Acme Sans' is not available; using fallback stack 'Inter, system-ui, sans-serif'.",
+    },
+  ]);
+});
+
+test('records unclassified typography findings when typography facts are missing', () => {
+  const result = compileTypographyStyle({
+    fontAvailability: {
+      defaultFamily: 'Inter',
+      sourceFontKeys: new Set(),
+      bundledInterWeights: new Set([400]),
+    },
+  });
+
+  assert.deepEqual(result.styleEntries, []);
+  assert.equal(result.hasStableFont, false);
+  assert.deepEqual(result.report.findings, [
+    {
+      code: 'typography-missing',
+      stage: 'project-generator',
+      category: 'unclassified',
+      candidateCapability: 'Font Metrics and Fallback',
+      severity: 'degraded',
+      message: 'Typography facts are missing; generated output preserves legacy fallback behavior without inferring hidden text metrics.',
+    },
+  ]);
+});
+
+test('records unclassified typography findings for ambiguous facts', () => {
+  const result = compileTypographyStyle({
+    typography: {
+      fontFamily: 'Inter',
+      fontSize: 18,
+      lineHeight: 24,
+      fontWeight: 400,
+      ambiguities: ['line-height inferred from source bounds'],
+    },
+    fontAvailability: {
+      defaultFamily: 'Inter',
+      sourceFontKeys: new Set(),
+      bundledInterWeights: new Set([400]),
+    },
+  });
+
+  assert.deepEqual(result.report.findings, [
+    {
+      code: 'typography-ambiguous',
+      stage: 'project-generator',
+      category: 'unclassified',
+      candidateCapability: 'Font Metrics and Fallback',
+      severity: 'degraded',
+      message: 'Typography contains ambiguous facts: line-height inferred from source bounds.',
+    },
+  ]);
 });
 
 test('copies declared source font assets and emits font-face rules', () => {

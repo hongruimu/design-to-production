@@ -4,7 +4,8 @@
     "GSD-style planning captures execution state and handoff context.",
     "Superpowers-style quality gates define evidence before completion claims.",
     "Every change should pass through the five-step minimum loop: characterize, select, contract, compile, and prove.",
-    "Architecture drift must be checked before completion so docs, specs, code, agent instructions, and evidence remain synchronized."
+    "Architecture drift must be checked before completion so docs, specs, code, agent instructions, and evidence remain synchronized.",
+    "Project-generator changes that affect generated page output require fresh visual diff evidence before handoff completion, ready-to-archive, or mismatch-improvement claims."
   ],
   "riskLevels": {
     "low": {
@@ -93,7 +94,26 @@
         "Before completing any change that may affect architecture, specs, code, generated agent instructions, evidence, or baselines."
       ],
       "evidence": [
-        "Relevant architecture docs, OpenSpec specs, agent required reads, evidence, and baselines were either updated, confirmed unchanged, or recorded as accepted drift with follow-up."
+        "Relevant architecture docs, OpenSpec specs, agent required reads, evidence, and baselines were either updated, confirmed unchanged, or recorded as accepted drift with follow-up.",
+        "Effect drift is checked for output-affecting generator changes: implementation and capability claims must match browser screenshot and visual diff evidence."
+      ]
+    },
+    "visual_diff_hard_gate": {
+      "skill": "project-policy",
+      "appliesWhen": [
+        "When a change modifies packages/project-generator/** in a way that can affect generated HTML, CSS, assets, layout, typography, components, or rendering.",
+        "When any change claims generator capability, visual-fidelity, or mismatch improvement."
+      ],
+      "evidence": [
+        "Generated project artifact paths are recorded.",
+        "Browser render evidence is recorded.",
+        "Target and generated screenshot artifact paths are recorded.",
+        "Visual diff or mismatch report artifact path, threshold, viewport, command, and result are recorded."
+      ],
+      "blockingRules": [
+        "Unit tests, OpenSpec validation, Agent Fabric doctor, and generated-runtime drift checks cannot substitute for visual diff evidence.",
+        "Skipped, pending, blocked, unavailable, deferred, or follow-up visual diff evidence blocks handoff completion, ready-to-archive, capability completion, promotion, and mismatch-improvement claims for output-affecting generator changes.",
+        "A non-output change may mark the gate not-applicable only with an explicit reason proving generated page output cannot change."
       ]
     }
   }

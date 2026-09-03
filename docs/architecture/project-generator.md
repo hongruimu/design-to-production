@@ -55,9 +55,34 @@ Long-term sequencing for these capabilities is tracked in `docs/architecture/pro
 1. **Layered problem space plus `unclassified`**: the thirteen generator problem-space categories provide the attribution coordinate system. `unclassified` keeps unknown failures visible instead of forcing them into familiar capabilities.
 2. **Authoritative Design IR contract**: Design IR must distinguish observed facts, inferred intent, provenance, confidence, and unresolved ambiguity before the generator compiles anything.
 3. **Deterministic generator compilation seam**: the generator must compile explicit IR semantics through narrow capability seams with explicit legacy fallback, not infer design meaning from source identity or experiment-specific context.
-4. **Visual evidence and regression acceptance**: capability changes must be validated through browser evidence, visual diff, regression budgets, hard guards, and holdout evidence before promotion.
+4. **Visual evidence and regression acceptance**: output-affecting capability changes must be validated through browser evidence, visual diff, regression budgets, hard guards, and holdout evidence before handoff completion, ready-to-archive, promotion, or mismatch-improvement claims.
 
 These foundations form the minimum entry criteria for selecting or implementing a generator capability. A proposal that skips any of them risks adding another page-specific heuristic rather than improving the generation system.
+
+## Visual Diff Hard Gate
+
+Visual diff is a hard gate for any `project-generator` change that can affect generated page output, including HTML, CSS, assets, layout, typography, components, or rendering behavior.
+
+Required evidence:
+
+- Generated project artifact paths.
+- Browser render evidence.
+- Target design or baseline screenshot path.
+- Generated page screenshot path.
+- Visual diff or mismatch report path.
+- Threshold, viewport, command, timestamp, and result.
+
+Unit tests, OpenSpec validation, Agent Fabric doctor, generated-runtime drift checks, and written follow-up notes never substitute for visual diff evidence. If the evidence is skipped, pending, blocked, unavailable, or deferred, the safe state is `effect-evidence-required`, not `handoff completed`, `ready-to-archive`, or `mismatch improved`.
+
+Passing the product mismatch threshold is only a visual safety gate. Generator capability evaluation must also record:
+
+- **Visual delta**: compare candidate mismatch against the accepted baseline and classify the result as `improved`, `neutral`, or `regressed`.
+- **Capability effect**: explain whether the selected capability plausibly affected the measured output, or whether the evidence only proves that the new seam is safe for covered fixtures.
+- **Claim boundary**: separate implementation completion, baseline replacement, capability promotion, and mismatch-improvement claims.
+
+A candidate that remains under threshold but is neutral or not attributable to the selected capability may be implementation-complete, but it must not be promoted as mismatch-improving. A candidate that regresses relative to accepted baseline must be treated as a regression unless an explicit product decision accepts the trade-off.
+
+For non-output generator changes, the OpenSpec proposal and GSD verification must explicitly mark the gate as `not-applicable` and state why generated page output cannot change.
 
 ## Generator Problem Space
 
@@ -103,6 +128,14 @@ Every generator-related mismatch or generation failure should be described with:
 - Do not add behavior keyed to experiment id, file key, node id, page name, or benchmark identity.
 - Do not reduce mismatch through screenshot substitution or hand-edited generated business code.
 - Produce machine-readable degraded or unsupported behavior when explicit IR semantics cannot be compiled.
+
+## Implemented Capability Seams
+
+### Font Metrics And Fallback
+
+`Font Metrics and Fallback` is the first generator capability seam. It compiles explicit Design IR typography facts into browser CSS style entries, deterministic fallback stacks, source font `@font-face` rules, and degraded findings for unavailable fonts or ambiguous typography facts.
+
+The seam is implemented in focused `packages/project-generator/src/typography-*` modules. The public generator entrypoints remain stable, while `generateNextJsProject` exposes a `typographyReport` that distinguishes implementation evidence from broader capability-promotion claims.
 
 ## Change Notes
 

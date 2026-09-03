@@ -19,7 +19,7 @@ This file is the GSD phase backlog and execution queue. ROADMAP is not the archi
 Architecture source: `docs/architecture/project-generator-system-roadmap.md`.
 
 - [x] Select first generator capability slice — `select-first-generator-capability-slice`, archived at `openspec/changes/archive/2026-09-02-select-first-generator-capability-slice/`.
-- [ ] Implement Font Metrics and Fallback capability — next OpenSpec change candidate.
+- [x] Implement Font Metrics and Fallback capability — `implement-font-metrics-fallback-capability`, archived at `openspec/changes/archive/2026-09-03-implement-font-metrics-fallback-capability/`; implementation seam plus visual safety/delta/effect evidence exist, while generated-source baseline replacement and stable promotion are deferred.
 - [ ] Evaluate Layout Stack capability after typography evidence is stable.
 - [ ] Evaluate Responsive Constraints capability after layout and typography evidence are separated.
 - [ ] Promote or kill each capability using regression, holdout, and architecture drift evidence.

@@ -21,6 +21,7 @@ Design To Production workspace generated from the design-to-production blueprint
 - Keep changes inside the selected project write scope unless a cross-project task is explicitly split.
 - Do not edit protected scopes directly from another project task.
 - Record verification evidence before claiming completion.
+- For output-affecting project-generator changes, visual diff evidence is a hard completion gate and cannot be replaced by unit tests, generated-runtime checks, or follow-up notes.
 
 ## Project Boundaries
 
@@ -100,6 +101,8 @@ Design To Production workspace generated from the design-to-production blueprint
   - Generate maintainable project structure, not only pixel-positioned HTML.
   - Keep framework-specific output behind generator adapters.
   - Expose a stable stage entrypoint that delivery-runner can invoke to regenerate generated projects from Design IR without hand-written page edits.
+  - Treat output-affecting changes to generated HTML, CSS, assets, layout, typography, components, or rendering as incomplete until fresh browser screenshot and visual diff evidence is recorded.
+  - Do not claim mismatch reduction, capability completion, handoff completion, or ready-to-archive from unit tests, OpenSpec validation, Agent Fabric doctor, or generated-runtime drift checks alone.
 
 
 ### agent-environment

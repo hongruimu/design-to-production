@@ -36,6 +36,7 @@ Use `N/A + reason` for steps that do not apply. Do not leave a step blank.
 
 - Verification commands or skipped-check rationale:
 - Evidence to capture:
+- Visual diff hard gate: required | not-applicable; if required, list generation, browser render, target screenshot, generated screenshot, visual diff/mismatch report, threshold, viewport, command, timestamp, and artifact paths. Skipped or follow-up visual diff evidence blocks completion.
 - Regression, holdout, or hard-guard expectations:
 
 ## Contracts
@@ -51,6 +52,7 @@ Use `N/A + reason` for steps that do not apply. Do not leave a step blank.
 - OpenSpec specs requiring updates:
 - Agent registry or required reads requiring updates:
 - Evidence, baseline, or artifact policy requiring updates:
+- Effect drift status: for output-affecting generator changes, verify capability and mismatch claims match fresh browser screenshot and visual diff evidence.
 - Accepted drift, if any, with reason and follow-up:
 
 ## Alternatives Considered

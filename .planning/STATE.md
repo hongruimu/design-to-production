@@ -2,6 +2,6 @@
 
 - **Project:** design-to-production
 - **OpenSpec Change:** none
-- **Last Archived Change:** archive/2026-09-02-select-first-generator-capability-slice
-- **Status:** archived select-first-generator-capability-slice
-- **GSD Phase:** select-first-generator-capability-slice
+- **Last Archived Change:** archive/2026-09-03-implement-font-metrics-fallback-capability
+- **Status:** archived implement-font-metrics-fallback-capability
+- **GSD Phase:** implement-font-metrics-fallback-capability

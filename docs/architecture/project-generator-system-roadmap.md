@@ -25,7 +25,7 @@ The next system-level improvement must therefore move from workflow hardening in
 1. **Thirteen-layer problem space plus `unclassified`**: every mismatch must be attributed to a stable category or left visible as `unclassified` until it can be explained.
 2. **Authoritative Design IR contract**: the generator compiles explicit facts, intent, provenance, confidence, and ambiguity from Design IR; it does not infer hidden intent from experiment identity.
 3. **Deterministic generator compile seam**: capabilities are selected and executed through narrow seams with explicit fallback behavior.
-4. **Visual evidence and regression acceptance**: capability changes require fresh browser evidence, visual diff checks, and holdout/regression reporting before promotion.
+4. **Visual evidence and regression acceptance**: output-affecting capability changes require fresh browser evidence, visual diff checks, and holdout/regression reporting before handoff completion, ready-to-archive, promotion, or mismatch-improvement claims.
 
 ## Capability Lifecycle
 
@@ -35,7 +35,13 @@ Every generator capability change should follow the same loop:
 2. **Select**: justify why this capability is the next smallest cross-experiment slice instead of a page-specific fix.
 3. **Contract**: update or confirm Design IR, generator input/output, fallback, and verification contracts before implementation.
 4. **Compile**: implement deterministic generator behavior behind the capability seam and preserve legacy fallback when required.
-5. **Prove**: run browser verification, visual diff, regression checks, and architecture drift checks before completion or promotion.
+5. **Prove**: run browser verification, visual diff, regression checks, and architecture drift checks before handoff completion, ready-to-archive, or promotion.
+
+### Visual Diff Hard Gate
+
+For any capability implementation that can affect generated page output, visual diff evidence is non-substitutable. The phase cannot be completed by unit tests, OpenSpec validation, Agent Fabric doctor, generated-runtime checks, or follow-up notes alone.
+
+The minimum evidence set is generated project artifacts, browser render evidence, target and generated screenshots, visual diff or mismatch report, threshold, viewport, command, timestamp, and result. If any required item is missing, the next safe state is `effect-evidence-required`.
 
 ## Near-Term Capability Queue
 
@@ -55,6 +61,7 @@ A capability can be promoted from candidate to stable generator behavior only wh
 - The Design IR contract explicitly carries the facts the generator needs.
 - The implementation is deterministic and does not depend on experiment names, file keys, node IDs, or fixture-specific selectors.
 - Verification includes at least one regression case and one holdout or cross-experiment rationale.
+- Output-affecting implementation has passed the Visual Diff Hard Gate; skipped or deferred visual diff evidence blocks completion and promotion.
 - Architecture drift is checked across docs, OpenSpec specs, agent workflow reads, evidence policy, and generated runtime instructions.
 
 ## Kill Or Defer Criteria

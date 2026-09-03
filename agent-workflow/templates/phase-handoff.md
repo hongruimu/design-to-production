@@ -19,6 +19,7 @@ Use this when pausing, switching runtime, or passing work to another implementat
 
 - [ ] Action:
 - [ ] Verification:
+- [ ] Visual diff hard gate: required | blocked | passed | not-applicable
 - [ ] Documentation update:
 
 ## Risks

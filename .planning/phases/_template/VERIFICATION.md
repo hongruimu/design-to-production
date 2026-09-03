@@ -11,6 +11,22 @@
 - Runtime:
 - Result:
 
+## Visual Diff Hard Gate
+
+- Required: yes | no
+- Reason:
+- Generation evidence:
+- Browser render evidence:
+- Target screenshot:
+- Generated screenshot:
+- Visual diff or mismatch report:
+- Threshold:
+- Viewport:
+- Command:
+- Timestamp:
+- Result:
+- Blocking status: pass | blocked | not-applicable
+
 ## Completion Evidence
 
 - Tests:

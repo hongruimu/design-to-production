@@ -24,5 +24,6 @@ Use this file when implementation diverges from an accepted spec, plan, or runti
 ## Verification
 
 - Commands run:
+- Visual diff hard gate status:
 - Evidence:
 - Remaining risk:

@@ -74,6 +74,13 @@ Summarize the behavior, contract, or workflow change.
 
 - <criterion>
 
+## Visual Diff Hard Gate
+
+- Required: yes | no
+- Reason: required for output-affecting `packages/project-generator/**` changes or any generator capability, visual-fidelity, or mismatch-improvement claim; `no` is allowed only when generated page output cannot change.
+- Required evidence when `yes`: generated project artifacts, browser render evidence, target and generated screenshots, visual diff or mismatch report, threshold, viewport, command, timestamp, and artifact paths.
+- Blocking rule: skipped, pending, blocked, unavailable, deferred, or follow-up visual diff evidence blocks handoff completion, ready-to-archive, capability completion, promotion, and mismatch-improvement claims.
+
 ## Drift Expectations
 
 - Architecture docs expected to change:

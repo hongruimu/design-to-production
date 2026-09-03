@@ -30,6 +30,7 @@ Design To Production workspace generated from the design-to-production blueprint
 - Keep changes inside the selected project write scope unless a cross-project task is explicitly split.
 - Do not edit protected scopes directly from another project task.
 - Record verification evidence before claiming completion.
+- For output-affecting project-generator changes, visual diff evidence is a hard completion gate and cannot be replaced by unit tests, generated-runtime checks, or follow-up notes.
 
 ## Required Reads
 
