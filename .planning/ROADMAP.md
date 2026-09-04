@@ -20,6 +20,7 @@ Architecture source: `docs/architecture/project-generator-system-roadmap.md`.
 
 - [x] Select first generator capability slice — `select-first-generator-capability-slice`, archived at `openspec/changes/archive/2026-09-02-select-first-generator-capability-slice/`.
 - [x] Implement Font Metrics and Fallback capability — `implement-font-metrics-fallback-capability`, archived at `openspec/changes/archive/2026-09-03-implement-font-metrics-fallback-capability/`; implementation seam plus visual safety/delta/effect evidence exist, while generated-source baseline replacement and stable promotion are deferred.
+- [x] Select next generator capability after Font Metrics — `select-next-generator-capability-after-font-metrics`, archived at `openspec/changes/archive/2026-09-04-select-next-generator-capability-after-font-metrics/`; decision is `no-output-capability-selected`, and the next safe requirement is residual mismatch attribution plus baseline-sync readiness before any new `project-generator` implementation.
 - [ ] Evaluate Layout Stack capability after typography evidence is stable.
 - [ ] Evaluate Responsive Constraints capability after layout and typography evidence are separated.
 - [ ] Promote or kill each capability using regression, holdout, and architecture drift evidence.

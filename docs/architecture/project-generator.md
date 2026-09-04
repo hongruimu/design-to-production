@@ -121,7 +121,7 @@ Every generator-related mismatch or generation failure should be described with:
 
 ## Capability Evolution Rules
 
-- Select the first generator capability only after evidence-backed attribution and candidate scoring.
+- Select each generator capability only after evidence-backed attribution and candidate scoring; do not treat prior queue order as approval.
 - Do not select `Layout Stack`, Typography, Asset Crop, Responsive Reflow, or any other candidate solely because it appears foundational.
 - Introduce each capability through a narrow migration seam with explicit legacy fallback.
 - Keep future TypeScript changes under `packages/**` split into focused modules rather than growing package `index.ts` files.
@@ -136,6 +136,8 @@ Every generator-related mismatch or generation failure should be described with:
 `Font Metrics and Fallback` is the first generator capability seam. It compiles explicit Design IR typography facts into browser CSS style entries, deterministic fallback stacks, source font `@font-face` rules, and degraded findings for unavailable fonts or ambiguous typography facts.
 
 The seam is implemented in focused `packages/project-generator/src/typography-*` modules. The public generator entrypoints remain stable, while `generateNextJsProject` exposes a `typographyReport` that distinguishes implementation evidence from broader capability-promotion claims.
+
+Post-Font Metrics status is `implementation-complete-not-promoted`: covered Experiment 01/02 visual evidence is safe, Experiment 01 improved slightly, Experiment 02 was neutral, and generated-source baseline synchronization plus stable promotion remain deferred. The next output-affecting capability must wait for residual mismatch attribution and baseline-sync readiness instead of defaulting to `Layout Stack` or any other candidate.
 
 ## Change Notes
 

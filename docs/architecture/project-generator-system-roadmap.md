@@ -18,7 +18,9 @@ Its job is to keep generator capability work deterministic, evidence-driven, and
 
 The experiments established that the delivery workflow can ingest Figma artifacts, generate runnable web output, capture browser screenshots, and record visual evidence. Experiment 02 also proved that tool stability and evidence handling can improve without necessarily improving `project-generator` fidelity.
 
-The next system-level improvement must therefore move from workflow hardening into generator capability construction. The first selected capability slice is `Font Metrics and Fallback` because typography is a cross-experiment mismatch source, has measurable browser evidence, and can be improved without relying on page-specific heuristics.
+The first selected capability slice, `Font Metrics and Fallback`, has been implemented as a bounded seam and archived as `implementation-complete-not-promoted`. Covered Experiment 01/02 evidence proves visual safety, with Experiment 01 slightly improved and Experiment 02 neutral, but generated-source baseline synchronization and stable capability promotion remain deferred.
+
+The next system-level improvement must therefore reconcile residual mismatch attribution and baseline-sync readiness before another output-affecting generator capability is implemented. `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization remain candidates, not defaults.
 
 ## Four Foundations
 
@@ -43,13 +45,14 @@ For any capability implementation that can affect generated page output, visual 
 
 The minimum evidence set is generated project artifacts, browser render evidence, target and generated screenshots, visual diff or mismatch report, threshold, viewport, command, timestamp, and result. If any required item is missing, the next safe state is `effect-evidence-required`.
 
-## Near-Term Capability Queue
+## Near-Term Work Queue
 
-1. **Font Metrics and Fallback**: normalize font-family, fallback, weight, line-height, letter-spacing, and text measurement assumptions so browser text layout becomes more reproducible.
-2. **Layout Stack**: only after typography evidence is stable, evaluate whether recurring component and responsive mismatches justify a layout-stack capability.
-3. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
-4. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
-5. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
+1. **Font Metrics and Fallback**: implemented as a bounded seam; keep promotion and accepted generated-source baseline replacement deferred until separate evidence supports them.
+2. **Residual Mismatch Attribution and Baseline-Sync Readiness**: classify remaining Experiment 01/02 visual deltas by owner stage and thirteen-layer problem-space category, keep high-impact unknowns as `unclassified`, and decide whether generated-source hash drift is acceptable before selecting the next output capability.
+3. **Layout Stack**: evaluate only after residual evidence shows recurring layout primitive or component-structure mismatch that is not better explained by typography, assets, tokens, source ingest, or verification scaling.
+4. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
+5. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
+6. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
 
 This queue is intentionally provisional. New evidence may reorder it, but every reorder must explain the problem-space layer, evidence, and rejected alternatives.
 
@@ -84,12 +87,13 @@ A candidate should be killed or deferred when:
 
 ## Next OpenSpec Candidate
 
-The next change should implement the first generator capability slice: `Font Metrics and Fallback`.
+The next change should not implement a new output-affecting generator capability yet. It should produce `Residual Mismatch Attribution and Baseline-Sync Readiness` so the following implementation change can choose a capability from evidence rather than intuition.
 
 Minimum change scope:
 
-- Add or confirm Design IR fields required for font family, fallback, weight, line height, letter spacing, and text measurement confidence.
-- Add a deterministic `project-generator` capability seam for typography compilation.
-- Add fallback behavior when font metadata is missing or ambiguous.
-- Add evidence fixtures and browser verification for typography-sensitive mismatch.
-- Record any unexplained mismatch under `unclassified` rather than forcing attribution.
+- Review Experiment 01 and Experiment 02 accepted/candidate screenshots, visual diff artifacts, generated-source comparison output, and verification reports.
+- Map residual mismatches to owner stage and the thirteen generator problem-space categories, or keep them as `unclassified` with blocking/non-blocking rationale.
+- Decide whether generated-source baseline hash drift after Font Metrics should be accepted, rejected, or split into a separate investigation.
+- Refresh the capability scorecard for `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization using residual attribution evidence.
+- Produce an explicit next implementation candidate only if high-impact `unclassified` blockers and baseline-sync ambiguity are resolved.
+- Preserve Visual Diff Hard Gate requirements for any subsequent output-affecting generator implementation.

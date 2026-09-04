@@ -826,7 +826,7 @@ The project should not begin by changing the highest-mismatch Hero or Pricing re
 5. Capability, composition, regression, and uncontaminated holdout evidence.
 6. Predeclared visual targets, hard guards, complexity budget, and kill criteria.
 
-A suitable first validation slice could be:
+A suitable validation slice considered during first-slice planning was:
 
 ```text
 Layout Stack Capability
@@ -838,7 +838,7 @@ Layout Stack Capability
   -> holdout verification
 ```
 
-The specific first capability remains a design decision and should not be considered approved solely because it appears in this review. `Layout Stack` must compete against other candidates using the selection scorecard.
+The first implemented capability became `Font Metrics and Fallback`, and it was archived as `implementation-complete-not-promoted`. `Layout Stack` remains a future candidate, not an approved default; after Font Metrics, it must still compete against other candidates using the selection scorecard and residual mismatch attribution evidence.
 
 ## Final Review Decision
 
@@ -850,4 +850,4 @@ The second-order review finds no remaining architectural blocker after the corre
 
 Experiment 01 and Experiment 02 should remain regression benchmarks rather than business projects or sources of page-specific generator rules. Experiment 03 should test whether the capability system generalizes to Design System and multi-page requirements, not become another manually optimized page.
 
-The evidence foundation provides a sufficiently reliable measurement base. Future primary investment should move from evidence infrastructure to one capability slice that can prove a measurable, generalizable improvement in generated output quality. If that slice cannot pass the decision gates, the capability-system hypothesis must be revised rather than expanded.
+The evidence foundation provides a sufficiently reliable measurement base for visual safety, but not automatically for capability promotion. After Font Metrics, future primary investment should first resolve residual mismatch attribution and baseline-sync readiness, then move into one capability slice that can prove a measurable, generalizable improvement in generated output quality. If that slice cannot pass the decision gates, the capability-system hypothesis must be revised rather than expanded.
