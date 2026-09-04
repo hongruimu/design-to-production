@@ -15,6 +15,24 @@ Use this file when implementation diverges from an accepted spec, plan, or runti
 - Actual constraint or finding:
 - Decision made:
 
+## Issue Analysis
+
+Use this section when the issue affects claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency. For trivial issues, record `N/A + reason`.
+
+- Problem:
+- Problem Type:
+- Affected Gate:
+- Evidence Observed:
+- First-Principles Impact:
+- Root Cause:
+- Adversarial Objections:
+- Decision:
+- Minimal Fix:
+- Durable Fix:
+- Verification Evidence:
+- Allowed Claims:
+- Forbidden Claims:
+
 ## Impact
 
 - Scope affected:

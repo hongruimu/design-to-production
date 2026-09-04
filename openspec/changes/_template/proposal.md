@@ -74,6 +74,15 @@ Summarize the behavior, contract, or workflow change.
 
 - <criterion>
 
+## Issue Analysis Governance
+
+- Required: yes | no
+- Reason: required when this change is created because of, or discovers, a non-trivial issue affecting claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency.
+- Problem Type:
+- Affected Gate:
+- Allowed Claims:
+- Forbidden Claims:
+
 ## Visual Diff Hard Gate
 
 - Required: yes | no

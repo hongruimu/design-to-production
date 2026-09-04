@@ -14,6 +14,7 @@ Design To Production workspace generated from the design-to-production blueprint
 - OpenSpec Specs: `openspec/specs/`
 - GSD State: `.planning/`
 - Workflow Capabilities: `agent-workflow/capabilities.json`
+- Issue Analysis Governance: `docs/architecture/agent-workflow-issue-analysis-governance.md`
 
 ## Runtime Rules
 
@@ -22,6 +23,7 @@ Design To Production workspace generated from the design-to-production blueprint
 - Do not edit protected scopes directly from another project task.
 - Record verification evidence before claiming completion.
 - For output-affecting project-generator changes, visual diff evidence is a hard completion gate and cannot be replaced by unit tests, generated-runtime checks, or follow-up notes.
+- For non-trivial issues that affect claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency, apply the issue-analysis governance protocol before proposing fixes or claiming resolution.
 
 ## Local Workflow Capabilities
 
@@ -42,6 +44,18 @@ Design To Production workspace generated from the design-to-production blueprint
 - OpenSpec `tasks.md` owns the durable loop and guardrail checklist.
 - GSD `PLAN.md`, `VERIFICATION.md`, and `SUMMARY.md` execute the loop and record evidence; they must not redefine OpenSpec facts.
 - Agent Fabric validates bridge state and drift; it does not replace OpenSpec, generate GSD plans, or execute GSD work.
+
+## Issue Analysis Workflow Trigger
+
+When the user asks to analyze a problem, including phrases like `问题分析`, `分析这个问题`, `按问题分析治理流程`, `结构化分析`, `先分类分析`, or `先看影响哪些 gate`, treat it as a request to apply the issue-analysis governance protocol before proposing fixes.
+
+1. Read `docs/architecture/agent-workflow-issue-analysis-governance.md` before acting.
+2. Classify whether the issue is trivial or non-trivial; trivial issues may be handled inline with `N/A + reason` when no gate, claim, architecture, baseline, promotion, routing, or evidence impact exists.
+3. For non-trivial issues, identify Problem Type, Affected Gate, Evidence Observed, Root Cause or `Unclassified`, Decision, Verification Evidence, Allowed Claims, and Forbidden Claims.
+4. If the issue changes requirements or acceptance, route durable updates to OpenSpec.
+5. If the issue concerns execution-time evidence, route the record to GSD phase artifacts.
+6. If the issue reveals a stable structural workflow check, route deterministic enforcement to Agent Fabric.
+7. Do not implement fixes until classification and affected gates are stated.
 
 ## Requirement Initialization Workflow Trigger
 

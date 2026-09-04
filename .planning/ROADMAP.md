@@ -23,3 +23,7 @@ Architecture source: `docs/architecture/project-generator-system-roadmap.md`.
 - [ ] Evaluate Layout Stack capability after typography evidence is stable.
 - [ ] Evaluate Responsive Constraints capability after layout and typography evidence are separated.
 - [ ] Promote or kill each capability using regression, holdout, and architecture drift evidence.
+
+## Workflow Governance
+
+- [x] Add issue analysis governance protocol — `add-issue-analysis-governance-protocol`, archived at `openspec/changes/archive/2026-09-04-add-issue-analysis-governance-protocol/`; project-local workflow governance only, with no `packages/**` business code or experiment evidence changes.

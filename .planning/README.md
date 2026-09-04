@@ -26,6 +26,13 @@ Before implementing a medium or high risk OpenSpec change, create or update a na
 - If `ROADMAP.md` is missing the active phase or contradicts `STATE.md`, route to the project-local GSD phase workflow or report ROADMAP drift before execution.
 - During execution, update `PLAN.md`, `VERIFICATION.md`, and `SUMMARY.md` through GSD workflows; do not rewrite OpenSpec facts inside GSD files.
 
+## Issue Analysis Touchpoints
+
+- Apply `docs/architecture/agent-workflow-issue-analysis-governance.md` when a non-trivial issue affects claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency.
+- Record execution-time issue analysis in `phases/<phase>/VERIFICATION.md` or `phases/<phase>/SUMMARY.md`.
+- Route requirement or acceptance changes back to OpenSpec instead of redefining them in GSD files.
+- Keep trivial issues lightweight: record `N/A + reason` or handle inline when no gate, claim, architecture, baseline, promotion, routing, or evidence impact exists.
+
 ## Archive Workflow Touchpoints
 
 - Before archive, verify `ROADMAP.md`, `STATE.md`, `OPEN_SPEC_HANDOFF.md`, and OpenSpec status agree on the change and phase being archived.

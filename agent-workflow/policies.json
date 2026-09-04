@@ -5,7 +5,8 @@
     "Superpowers-style quality gates define evidence before completion claims.",
     "Every change should pass through the five-step minimum loop: characterize, select, contract, compile, and prove.",
     "Architecture drift must be checked before completion so docs, specs, code, agent instructions, and evidence remain synchronized.",
-    "Project-generator changes that affect generated page output require fresh visual diff evidence before handoff completion, ready-to-archive, or mismatch-improvement claims."
+    "Project-generator changes that affect generated page output require fresh visual diff evidence before handoff completion, ready-to-archive, or mismatch-improvement claims.",
+    "Non-trivial issues must be classified, mapped to affected gates, and bounded by explicit allowed/forbidden claims before fixes or completion claims."
   ],
   "riskLevels": {
     "low": {
@@ -13,6 +14,7 @@
       "requiredGates": [
         "minimum_vertical_loop",
         "architecture_drift_check",
+        "issue_analysis_governance",
         "verification_before_completion"
       ]
     },
@@ -23,6 +25,7 @@
         "minimum_vertical_loop",
         "implementation_plan",
         "architecture_drift_check",
+        "issue_analysis_governance",
         "verification_before_completion"
       ]
     },
@@ -34,6 +37,7 @@
         "implementation_plan",
         "architecture_drift_check",
         "requesting_code_review",
+        "issue_analysis_governance",
         "verification_before_completion"
       ]
     }
@@ -114,6 +118,20 @@
         "Unit tests, OpenSpec validation, Agent Fabric doctor, and generated-runtime drift checks cannot substitute for visual diff evidence.",
         "Skipped, pending, blocked, unavailable, deferred, or follow-up visual diff evidence blocks handoff completion, ready-to-archive, capability completion, promotion, and mismatch-improvement claims for output-affecting generator changes.",
         "A non-output change may mark the gate not-applicable only with an explicit reason proving generated page output cannot change."
+      ]
+    },
+    "issue_analysis_governance": {
+      "skill": "project-policy",
+      "appliesWhen": [
+        "When a discovered issue can affect completion claims, quality gates, architecture direction, baseline acceptance, capability promotion, workflow routing, or evidence sufficiency."
+      ],
+      "evidence": [
+        "Problem type, affected gate, observed evidence, root cause or unknowns, decision, verification evidence, allowed claims, and forbidden claims are recorded.",
+        "Trivial issues are either handled inline or explicitly treated as not requiring a full issue-analysis record."
+      ],
+      "blockingRules": [
+        "Do not propose fixes for non-trivial issues before classifying the issue and identifying affected gates.",
+        "Do not claim completion, promotion, mismatch improvement, or baseline acceptance beyond the evidence recorded."
       ]
     }
   }

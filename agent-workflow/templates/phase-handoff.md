@@ -15,6 +15,16 @@ Use this when pausing, switching runtime, or passing work to another implementat
 - Reason:
 - Source artifact:
 
+## Issue Analysis Handoff
+
+- Required: yes | no
+- Reason:
+- Problem Type:
+- Affected Gate:
+- Allowed Claims:
+- Forbidden Claims:
+- Next owner: inline | OpenSpec | GSD | Agent Fabric | architecture docs
+
 ## Next Actions
 
 - [ ] Action:

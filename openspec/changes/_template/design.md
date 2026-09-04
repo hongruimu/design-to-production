@@ -39,6 +39,17 @@ Use `N/A + reason` for steps that do not apply. Do not leave a step blank.
 - Visual diff hard gate: required | not-applicable; if required, list generation, browser render, target screenshot, generated screenshot, visual diff/mismatch report, threshold, viewport, command, timestamp, and artifact paths. Skipped or follow-up visual diff evidence blocks completion.
 - Regression, holdout, or hard-guard expectations:
 
+## Issue Analysis Governance
+
+Use for non-trivial issues affecting claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency. For trivial issues, record `N/A + reason`.
+
+- Trigger conditions:
+- Problem types:
+- Affected gates:
+- Ownership routing:
+- Allowed claims:
+- Forbidden claims:
+
 ## Contracts
 
 - API or CLI contract:

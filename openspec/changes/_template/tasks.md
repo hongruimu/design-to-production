@@ -8,6 +8,15 @@
 - [ ] Affected templates, policies, docs, and current project replay were checked when relevant.
 - [ ] Completion claims are backed by fresh verification evidence.
 - [ ] Visual diff hard gate is classified as required or not-applicable; if required, skipped or follow-up visual diff evidence blocks completion.
+- [ ] Issue analysis governance is applied when non-trivial issues affect claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency; otherwise record `N/A + reason`.
+
+## Issue Analysis Governance
+
+- [ ] Classify non-trivial issues with one or more problem types, or record that no trigger occurred.
+- [ ] Map each non-trivial issue to affected gates, including safety, delta, capability effect, baseline sync, promotion, archive, or workflow routing when relevant.
+- [ ] Record observed evidence, root cause or `Unclassified`, adversarial objections, decision, minimal fix, durable fix, and verification evidence.
+- [ ] Record allowed claims and forbidden claims before marking the issue resolved.
+- [ ] Route durable updates to the right owner: OpenSpec, GSD, Agent Fabric, architecture docs, or inline response.
 
 ## Decision Governance
 
