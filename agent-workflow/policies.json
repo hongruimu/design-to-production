@@ -5,6 +5,7 @@
     "Superpowers-style quality gates define evidence before completion claims.",
     "Every change should pass through the five-step minimum loop: characterize, select, contract, compile, and prove.",
     "Architecture drift must be checked before completion so docs, specs, code, agent instructions, and evidence remain synchronized.",
+    "Governed capability discovery probes produce candidate-selection evidence only and must not bypass implementation, promotion, baseline replacement, or stable mismatch-improvement gates.",
     "Project-generator changes that affect generated page output require fresh visual diff evidence before handoff completion, ready-to-archive, or mismatch-improvement claims.",
     "Non-trivial issues must be classified, mapped to affected gates, and bounded by explicit allowed/forbidden claims before fixes or completion claims."
   ],
@@ -106,6 +107,7 @@
       "skill": "project-policy",
       "appliesWhen": [
         "When a change modifies packages/project-generator/** in a way that can affect generated HTML, CSS, assets, layout, typography, components, or rendering.",
+        "When a governed discovery probe affects generated HTML, CSS, assets, layout, typography, components, dependencies, or rendering behavior.",
         "When any change claims generator capability, visual-fidelity, or mismatch improvement."
       ],
       "evidence": [
@@ -118,6 +120,22 @@
         "Unit tests, OpenSpec validation, Agent Fabric doctor, and generated-runtime drift checks cannot substitute for visual diff evidence.",
         "Skipped, pending, blocked, unavailable, deferred, or follow-up visual diff evidence blocks handoff completion, ready-to-archive, capability completion, promotion, and mismatch-improvement claims for output-affecting generator changes.",
         "A non-output change may mark the gate not-applicable only with an explicit reason proving generated page output cannot change."
+      ]
+    },
+    "governed_discovery_probe": {
+      "skill": "project-policy",
+      "appliesWhen": [
+        "When a change or phase runs output-affecting experiments to rank generator capability candidates without selecting implementation or replacing baselines."
+      ],
+      "evidence": [
+        "Probe hypothesis, candidate capability, problem-space category, scope, isolated artifact boundary, kill criteria, and candidate count are recorded before execution.",
+        "Visual diff evidence and source drift classification are recorded for every output-affecting probe.",
+        "Probe exit decision and allowed/forbidden claims are recorded."
+      ],
+      "blockingRules": [
+        "Probe artifacts must not write accepted evidence, accepted screenshots, accepted generated source, baseline manifests, or promoted specs.",
+        "Probe evidence cannot be used to claim capability completion, promotion, baseline replacement, default generator behavior, or stable mismatch improvement.",
+        "Missing visual diff evidence, missing source diff classification, unexpected semantic drift, dependency-unstable drift, or high-impact unclassified drift blocks candidate selection until routed."
       ]
     },
     "issue_analysis_governance": {

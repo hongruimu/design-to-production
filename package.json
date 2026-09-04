@@ -16,7 +16,8 @@
     "workflow:experiment-01:reuse-source": "node --experimental-strip-types ./run-experiment-01-workflow.mjs --reuse-source",
     "workflow:experiment-02": "node --experimental-strip-types ./run-experiment-02-workflow.mjs",
     "workflow:experiment-02:provider-refresh": "node --experimental-strip-types ./run-experiment-02-workflow.mjs --provider-refresh",
-    "workflow:experiment-02:reuse-source": "node --experimental-strip-types ./run-experiment-02-workflow.mjs --reuse-source"
+    "workflow:experiment-02:reuse-source": "node --experimental-strip-types ./run-experiment-02-workflow.mjs --reuse-source",
+    "probe:governed": "node --experimental-strip-types ./run-governed-probe.mjs"
   },
   "dependencies": {
     "@hongruimu/agent-fabric-requirements": "^0.2.1"

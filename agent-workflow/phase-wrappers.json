@@ -18,6 +18,25 @@
       ]
     },
     {
+      "id": "discovery-probe",
+      "role": "Run isolated output-affecting generator experiments for candidate ranking evidence without accepting baselines or promoting capabilities.",
+      "requiredReads": [
+        "openspec/changes/{change-id}/tasks.md",
+        ".planning/phases/{phase-id}/PLAN.md",
+        "docs/architecture/project-generator-system-roadmap.md",
+        "docs/architecture/project-generator.md",
+        "agent-workflow/policies.json"
+      ],
+      "outputs": [
+        "Probe hypothesis and scope",
+        "Isolated candidate artifacts",
+        "Visual diff evidence",
+        "Source drift classification",
+        "Probe exit decision",
+        "Allowed and forbidden claims"
+      ]
+    },
+    {
       "id": "implementation",
       "role": "Execute planned work inside declared project boundaries.",
       "requiredReads": [

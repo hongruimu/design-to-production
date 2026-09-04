@@ -84,6 +84,26 @@ A candidate that remains under threshold but is neutral or not attributable to t
 
 For non-output generator changes, the OpenSpec proposal and GSD verification must explicitly mark the gate as `not-applicable` and state why generated page output cannot change.
 
+## Governed Discovery Probes
+
+A governed discovery probe is an evidence-producing experiment for ranking generator capability candidates. It is not an implementation, promotion, accepted baseline update, or stable mismatch-improvement claim.
+
+Discovery probes exist to avoid a selection deadlock when existing evidence is insufficient to choose the next capability but strict acceptance gates correctly block baseline replacement or promotion. They are allowed to affect generated output only inside isolated candidate or phase-scoped artifact paths.
+
+When a manifest-backed governed probe runner is available, discovery probes must execute through that runner rather than ad hoc generated-source edits or direct default `project-generator` mutation. Runner success proves only the governed execution seam and recorded evidence quality; it does not prove candidate capability completion or stable visual mismatch reduction.
+
+Every output-affecting discovery probe must record:
+
+- Candidate capability and generator problem-space category.
+- Falsifiable hypothesis and expected affected regions.
+- Experiment scope, isolated artifact boundary, kill criteria, and batch candidate limit.
+- Generated project artifacts, browser render evidence, target screenshot, generated screenshot, visual diff or mismatch report, threshold, viewport, command, timestamp, and result.
+- Source diff classification separating expected capability drift, metadata/path drift, dependency lock drift, semantic unrelated drift, and `unclassified` drift.
+- Exit decision: `select-for-implementation`, `reject-candidates`, `split-upstream-downstream`, or `more-design-evidence-required`.
+- Allowed and forbidden claims.
+
+Probe evidence may support candidate ranking under isolated conditions. It must not be used to claim capability completion, promotion, default generator behavior, accepted baseline replacement, or stable mismatch reduction. Missing visual diff evidence or unresolved unexpected source drift blocks probe completion and candidate selection.
+
 ## Generator Problem Space
 
 The generator capability problem space is a discovery vocabulary and attribution coordinate system. It is not an implementation backlog, complete registry, or requirement to implement every category upfront.
@@ -122,6 +142,7 @@ Every generator-related mismatch or generation failure should be described with:
 ## Capability Evolution Rules
 
 - Select each generator capability only after evidence-backed attribution and candidate scoring; do not treat prior queue order as approval.
+- When direct capability selection is blocked but evidence can be produced safely, use governed discovery probes before implementation rather than weakening acceptance gates.
 - Do not select `Layout Stack`, Typography, Asset Crop, Responsive Reflow, or any other candidate solely because it appears foundational.
 - Introduce each capability through a narrow migration seam with explicit legacy fallback.
 - Keep future TypeScript changes under `packages/**` split into focused modules rather than growing package `index.ts` files.

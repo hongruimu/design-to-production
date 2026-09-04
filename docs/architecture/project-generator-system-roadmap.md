@@ -22,6 +22,8 @@ The first selected capability slice, `Font Metrics and Fallback`, has been imple
 
 The next system-level improvement must therefore reconcile residual mismatch attribution, generated-source drift normalization, and baseline-sync readiness before another output-affecting generator capability is implemented. `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization remain candidates, not defaults.
 
+When those gates block direct implementation but more evidence is needed to rank candidates, the project uses governed discovery probes. A discovery probe may generate isolated candidate output and visual/source evidence, but it cannot replace accepted baselines, promote a capability, or claim stable mismatch reduction.
+
 ## Four Foundations
 
 1. **Thirteen-layer problem space plus `unclassified`**: every mismatch must be attributed to a stable category or left visible as `unclassified` until it can be explained.
@@ -51,10 +53,11 @@ The minimum evidence set is generated project artifacts, browser render evidence
 2. **Residual Mismatch Attribution and Baseline-Sync Readiness**: completed as an assessment pattern; current readiness is `split-investigation`, because residual visual evidence is only partially attributable and generated-source drift is mixed.
 3. **Generated-Source Drift Normalization Investigation**: completed as a classification pattern; current result remains `split-investigation`, because Experiment 01 contains semantic unrelated source drift and both experiments contain dependency lock drift.
 4. **Generated-Source Comparator and Dependency Determinism**: define or implement normalization for non-rendering metadata/path fields, dependency lock determinism policy, and owner routing for Experiment 01 semantic generated-source drift before accepted generated-source baseline replacement.
-5. **Layout Stack**: evaluate only after residual evidence shows recurring layout primitive or component-structure mismatch that is not better explained by typography, assets, tokens, source ingest, verification scaling, or unresolved generated-source drift.
-6. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
-7. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
-8. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
+5. **Governed Capability Discovery Probes**: when direct output capability selection remains blocked, run isolated probe batches with mandatory visual diff and source drift evidence to rank Typography, Layout Stack, Responsive Constraints, or other candidates without accepting baselines or promoting behavior.
+6. **Layout Stack**: evaluate only after residual evidence or discovery probes show recurring layout primitive or component-structure mismatch that is not better explained by typography, assets, tokens, source ingest, verification scaling, or unresolved generated-source drift.
+7. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
+8. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
+9. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
 
 This queue is intentionally provisional. New evidence may reorder it, but every reorder must explain the problem-space layer, evidence, and rejected alternatives.
 
@@ -89,13 +92,15 @@ A candidate should be killed or deferred when:
 
 ## Next OpenSpec Candidate
 
-The next change should not implement a new output-affecting generator capability yet. It should turn `Generated-Source Drift Normalization` findings into a bounded comparator/determinism follow-up so metadata/path drift, dependency lock drift, expected Font Metrics output, and semantic unrelated generated-source drift cannot be conflated during accepted baseline replacement.
+After the governed discovery-probe workflow is in place, the next change should not immediately implement or promote a new output-affecting generator capability. It should run the first bounded discovery-probe batch so candidate ranking can be based on isolated visual/source evidence without bypassing generated-source drift, baseline replacement, promotion, or Visual Diff Hard Gate requirements.
+
+If the first probe batch cannot produce complete visual/source evidence without hand-edited generated output or implicit dependency setup, add a deterministic manifest-backed governed probe runner first, then return to the probe batch. The runner is an evidence seam only: it may prove `noop-control` mechanics and dependency readiness, but it must not select, implement, promote, or claim stable mismatch reduction for Typography, Layout Stack, Responsive Constraints, or any other output capability.
 
 Minimum change scope:
 
-- Normalize or canonicalize only explicitly non-rendering metadata/path fields, with exact field names and comparator behavior.
-- Define dependency lock determinism policy for generated projects before treating lockfile-only drift as acceptable.
-- Split Experiment 01 semantic generated-source drift into expected Font Metrics output versus unrelated layout/responsive/decorative generator behavior.
-- Produce a baseline-sync decision rule that cannot mask visual regression, dependency behavior changes, or unrelated generator behavior changes.
-- Re-run or update capability selection only after generated-source drift is explainable enough to preserve future visual delta attribution.
-- Preserve Visual Diff Hard Gate requirements for any subsequent output-affecting generator implementation.
+- Define two or three candidate hypotheses, likely Typography stabilization, Layout Stack, and Responsive Constraints unless newer evidence changes the candidate set.
+- Run each probe inside isolated candidate or phase-scoped artifact paths.
+- Require visual diff evidence and source drift classification for every output-affecting probe.
+- Keep probe artifacts separate from accepted evidence, baseline manifests, accepted screenshots, accepted generated source, and promoted specs.
+- Require probe exit decisions: `select-for-implementation`, `reject-candidates`, `split-upstream-downstream`, or `more-design-evidence-required`.
+- Preserve Visual Diff Hard Gate, generated-source drift, baseline replacement, promotion, and implementation requirements for any subsequent output-affecting generator work.
