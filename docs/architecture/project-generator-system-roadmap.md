@@ -20,7 +20,7 @@ The experiments established that the delivery workflow can ingest Figma artifact
 
 The first selected capability slice, `Font Metrics and Fallback`, has been implemented as a bounded seam and archived as `implementation-complete-not-promoted`. Covered Experiment 01/02 evidence proves visual safety, with Experiment 01 slightly improved and Experiment 02 neutral, but generated-source baseline synchronization and stable capability promotion remain deferred.
 
-The next system-level improvement must therefore reconcile residual mismatch attribution and baseline-sync readiness before another output-affecting generator capability is implemented. `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization remain candidates, not defaults.
+The next system-level improvement must therefore reconcile residual mismatch attribution, generated-source drift normalization, and baseline-sync readiness before another output-affecting generator capability is implemented. `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization remain candidates, not defaults.
 
 ## Four Foundations
 
@@ -48,11 +48,13 @@ The minimum evidence set is generated project artifacts, browser render evidence
 ## Near-Term Work Queue
 
 1. **Font Metrics and Fallback**: implemented as a bounded seam; keep promotion and accepted generated-source baseline replacement deferred until separate evidence supports them.
-2. **Residual Mismatch Attribution and Baseline-Sync Readiness**: classify remaining Experiment 01/02 visual deltas by owner stage and thirteen-layer problem-space category, keep high-impact unknowns as `unclassified`, and decide whether generated-source hash drift is acceptable before selecting the next output capability.
-3. **Layout Stack**: evaluate only after residual evidence shows recurring layout primitive or component-structure mismatch that is not better explained by typography, assets, tokens, source ingest, or verification scaling.
-4. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
-5. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
-6. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
+2. **Residual Mismatch Attribution and Baseline-Sync Readiness**: completed as an assessment pattern; current readiness is `split-investigation`, because residual visual evidence is only partially attributable and generated-source drift is mixed.
+3. **Generated-Source Drift Normalization Investigation**: completed as a classification pattern; current result remains `split-investigation`, because Experiment 01 contains semantic unrelated source drift and both experiments contain dependency lock drift.
+4. **Generated-Source Comparator and Dependency Determinism**: define or implement normalization for non-rendering metadata/path fields, dependency lock determinism policy, and owner routing for Experiment 01 semantic generated-source drift before accepted generated-source baseline replacement.
+5. **Layout Stack**: evaluate only after residual evidence shows recurring layout primitive or component-structure mismatch that is not better explained by typography, assets, tokens, source ingest, verification scaling, or unresolved generated-source drift.
+6. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
+7. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
+8. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
 
 This queue is intentionally provisional. New evidence may reorder it, but every reorder must explain the problem-space layer, evidence, and rejected alternatives.
 
@@ -87,13 +89,13 @@ A candidate should be killed or deferred when:
 
 ## Next OpenSpec Candidate
 
-The next change should not implement a new output-affecting generator capability yet. It should produce `Residual Mismatch Attribution and Baseline-Sync Readiness` so the following implementation change can choose a capability from evidence rather than intuition.
+The next change should not implement a new output-affecting generator capability yet. It should turn `Generated-Source Drift Normalization` findings into a bounded comparator/determinism follow-up so metadata/path drift, dependency lock drift, expected Font Metrics output, and semantic unrelated generated-source drift cannot be conflated during accepted baseline replacement.
 
 Minimum change scope:
 
-- Review Experiment 01 and Experiment 02 accepted/candidate screenshots, visual diff artifacts, generated-source comparison output, and verification reports.
-- Map residual mismatches to owner stage and the thirteen generator problem-space categories, or keep them as `unclassified` with blocking/non-blocking rationale.
-- Decide whether generated-source baseline hash drift after Font Metrics should be accepted, rejected, or split into a separate investigation.
-- Refresh the capability scorecard for `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization using residual attribution evidence.
-- Produce an explicit next implementation candidate only if high-impact `unclassified` blockers and baseline-sync ambiguity are resolved.
+- Normalize or canonicalize only explicitly non-rendering metadata/path fields, with exact field names and comparator behavior.
+- Define dependency lock determinism policy for generated projects before treating lockfile-only drift as acceptable.
+- Split Experiment 01 semantic generated-source drift into expected Font Metrics output versus unrelated layout/responsive/decorative generator behavior.
+- Produce a baseline-sync decision rule that cannot mask visual regression, dependency behavior changes, or unrelated generator behavior changes.
+- Re-run or update capability selection only after generated-source drift is explainable enough to preserve future visual delta attribution.
 - Preserve Visual Diff Hard Gate requirements for any subsequent output-affecting generator implementation.

@@ -2,6 +2,6 @@
 
 - **Project:** design-to-production
 - **OpenSpec Change:** none
-- **Last Archived Change:** archive/2026-09-04-select-next-generator-capability-after-font-metrics
-- **Status:** archived select-next-generator-capability-after-font-metrics
-- **GSD Phase:** select-next-generator-capability-after-font-metrics
+- **Last Archived Change:** archive/2026-09-04-investigate-generated-source-drift-normalization
+- **Status:** archived investigate-generated-source-drift-normalization
+- **GSD Phase:** investigate-generated-source-drift-normalization

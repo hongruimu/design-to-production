@@ -31,7 +31,7 @@ The system SHALL attribute residual visual mismatch and generation gaps after Fo
 
 ### Requirement: Next capability candidate scoring
 
-The system SHALL score next generator capability candidates before selecting, deferring, or rejecting a follow-up implementation change.
+The system SHALL score next generator capability candidates before selecting, deferring, or rejecting a follow-up implementation change, and the post-Font Metrics scorecard MUST consume residual mismatch attribution plus generated-source baseline readiness when those blockers are open.
 
 #### Scenario: Candidate pool is scored
 - **WHEN** the post-Font Metrics selection decision is made
@@ -44,6 +44,10 @@ The system SHALL score next generator capability candidates before selecting, de
 #### Scenario: No candidate is selected
 - **WHEN** evidence is insufficient, baseline instability blocks attribution, or high-impact `unclassified` findings could change the ranking
 - **THEN** the decision is `no-selection` and records concrete evidence or classification work required before implementation
+
+#### Scenario: Residual readiness is required before selection
+- **WHEN** the previous post-Font Metrics decision records high-impact residual `unclassified` findings or deferred generated-source baseline synchronization
+- **THEN** the system requires a residual mismatch attribution and baseline-readiness decision before selecting another output-affecting generator capability
 
 ### Requirement: Planning-only selection boundary
 
