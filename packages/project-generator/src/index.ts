@@ -2,6 +2,11 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
+  compileResponsiveConstraints,
+  type ResponsiveConstraintsReport,
+} from './responsive-constraints.ts';
+import { renderResponsiveConstraintsCss } from './responsive-css.ts';
+import {
   collectTypographyReport,
   compileTypographyStyle,
   fontAvailabilityKey,
@@ -221,6 +226,7 @@ export interface GeneratedProject {
   projectName: string;
   files: GeneratedProjectFile[];
   typographyReport: TypographyReport;
+  responsiveConstraintsReport: ResponsiveConstraintsReport;
 }
 
 export interface ProjectGenerationStageInput {
@@ -238,6 +244,7 @@ export interface ProjectGenerationStageResult {
   outputDirectory: string;
   generatedFiles: string[];
   typographyReport: TypographyReport;
+  responsiveConstraintsReport: ResponsiveConstraintsReport;
   generatedAt: string;
 }
 
@@ -247,6 +254,12 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
   const fontFiles = renderProjectFontFiles(input.designIr);
   const bundledInterWeights = collectBundledInterWeights(input.designIr);
   const fontAvailability = createFontAvailability(input.designIr, bundledInterWeights);
+  const usePageCoordinates = shouldUsePageCoordinateLayout(input.designIr);
+  const responsiveConstraintsReport = compileResponsiveConstraints({
+    page: input.designIr.page,
+    sections: input.designIr.sections,
+    usePageCoordinates,
+  });
   const typographyReport = collectTypographyReport(
     input.designIr.sections.flatMap((section) => section.text.map((text) => ({
       typography: text.typography,
@@ -259,6 +272,7 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
     framework: 'nextjs',
     projectName,
     typographyReport,
+    responsiveConstraintsReport,
     files: [
       {
         path: 'package.json',
@@ -278,11 +292,11 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
       },
       {
         path: 'app/page.tsx',
-        contents: renderPage(input.designIr, fontAvailability),
+        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates),
       },
       {
         path: 'app/globals.css',
-        contents: renderGlobalCss(input.designIr),
+        contents: renderGlobalCss(input.designIr, responsiveConstraintsReport),
       },
       ...fontFiles,
       ...assetFiles,
@@ -330,6 +344,7 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
     outputDirectory: input.outputDirectory,
     generatedFiles: project.files.map((file) => file.path),
     typographyReport: project.typographyReport,
+    responsiveConstraintsReport: project.responsiveConstraintsReport,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
   };
 }
@@ -448,8 +463,7 @@ function createFontAvailability(designIr: DesignIrV0Like, bundledInterWeights: n
   };
 }
 
-function renderPage(designIr: DesignIrV0Like, fontAvailability: FontAvailability): string {
-  const usePageCoordinates = shouldUsePageCoordinateLayout(designIr);
+function renderPage(designIr: DesignIrV0Like, fontAvailability: FontAvailability, usePageCoordinates: boolean): string {
   const pageClassName = usePageCoordinates ? 'page-shell page-shell-bounds' : 'page-shell';
   const pageStyle = usePageCoordinates
     ? ` style={{ width: ${roundCssNumber(designIr.page.width)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
@@ -733,12 +747,13 @@ function cssBoxShadow(boxShadows: NonNullable<SourceSectionVisualStyle['boxShado
     .join(', ');
 }
 
-function renderGlobalCss(designIr: DesignIrV0Like): string {
+function renderGlobalCss(designIr: DesignIrV0Like, responsiveConstraintsReport: ResponsiveConstraintsReport): string {
   const primaryTextColor = designIr.tokens.colors['color.text.primary'] ?? '#111827';
   const backgroundColor = designIr.tokens.colors['color.background'] ?? '#ffffff';
   const defaultGap = firstSpacingValue(designIr.tokens.spacing) ?? 24;
   const displayTypography = firstTypographyValue(designIr.tokens.typography);
   const fontFaceCss = renderFontFaceCss(designIr.sourceArtifact.fontAssets ?? []);
+  const responsiveConstraintsCss = renderResponsiveConstraintsCss(responsiveConstraintsReport);
 
   return `${fontFaceCss}:root {
   --color-text-primary: ${primaryTextColor};
@@ -947,90 +962,7 @@ p {
   position: relative;
   z-index: 1;
 }
-
-@media (max-width: 900px) {
-  .page-shell-bounds {
-    width: 100% !important;
-    min-height: 100vh !important;
-    overflow: visible;
-  }
-
-  .section-page-positioned {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-    width: 100% !important;
-    min-height: 0 !important;
-  }
-
-  .section-content-bounds {
-    padding: 48px 24px;
-    gap: 20px;
-    align-items: stretch;
-  }
-
-  .section-header .section-content-bounds {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    padding-top: 20px;
-    padding-bottom: 20px;
-  }
-
-  .section-header .text-node-positioned:first-child {
-    flex-basis: 100%;
-    text-align: center !important;
-  }
-
-  .asset-visual-positioned,
-  .text-node-positioned,
-  .button-positioned {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-  }
-
-  .asset-visual-positioned {
-    width: min(100%, 720px) !important;
-    height: auto !important;
-  }
-
-  .text-node-positioned,
-  .button-positioned {
-    width: auto !important;
-    min-height: 0 !important;
-  }
-
-  .button-positioned {
-    height: auto !important;
-    min-height: 40px !important;
-    padding: 10px 16px;
-  }
-
-  .section-hero h1.text-node-positioned {
-    order: 1;
-    width: 100% !important;
-    font-size: clamp(2.5rem, 12vw, 3.75rem) !important;
-    line-height: 1.05 !important;
-  }
-
-  .section-hero p.text-node-positioned {
-    order: 2;
-  }
-
-  .section-hero .button-positioned {
-    order: 3;
-  }
-
-  .section-hero .asset-visual-positioned {
-    order: 4;
-  }
-
-  .section-decoration {
-    display: none;
-  }
-}
+${responsiveConstraintsCss}
 
 .layout-note {
   color: #92400e;

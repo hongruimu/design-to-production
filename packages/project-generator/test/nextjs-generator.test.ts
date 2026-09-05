@@ -645,11 +645,47 @@ test('restores bounded desktop pages to document flow on narrow screens', () => 
   const project = generateNextJsProject({ designIr: designIrWithPageCoordinateSections, projectName: 'Cruip Simple Light' });
   const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
 
+  assert.equal(project.responsiveConstraintsReport.capability, 'Responsive Constraints');
+  assert.equal(project.responsiveConstraintsReport.applied, true);
+  assert.equal(project.responsiveConstraintsReport.breakpointPx, 900);
+  assert.equal(project.responsiveConstraintsReport.findings.at(-1)?.code, 'responsive-applied');
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-shell-bounds \{[\s\S]*width: 100% !important;[\s\S]*min-height: 100vh !important;[\s\S]*overflow: visible;/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-page-positioned \{[\s\S]*position: relative;[\s\S]*left: auto !important;[\s\S]*top: auto !important;[\s\S]*width: 100% !important;[\s\S]*min-height: 0 !important;/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-content-bounds \{[\s\S]*padding: 48px 24px;[\s\S]*gap: 20px;/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-header \.section-content-bounds \{[\s\S]*flex-direction: row;[\s\S]*flex-wrap: wrap;/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-hero h1\.text-node-positioned \{[\s\S]*font-size: clamp\(2\.5rem, 12vw, 3\.75rem\) !important;[\s\S]*line-height: 1\.05 !important;/);
+});
+
+test('does not apply Responsive Constraints when page-coordinate facts are absent', () => {
+  const project = generateNextJsProject({ designIr, projectName: 'Cruip Simple Light' });
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.equal(project.responsiveConstraintsReport.capability, 'Responsive Constraints');
+  assert.equal(project.responsiveConstraintsReport.applied, false);
+  assert.equal(project.responsiveConstraintsReport.findings[0]?.code, 'responsive-not-applied');
+  assert.doesNotMatch(css, /@media \(max-width: 900px\)/);
+});
+
+test('keeps ambiguous responsive findings unclassified', () => {
+  const designIrWithAmbiguousResponsiveLayout = {
+    ...designIrWithPageCoordinateSections,
+    sections: [
+      {
+        ...designIrWithPageCoordinateSections.sections[0],
+        layout: {
+          ...designIrWithPageCoordinateSections.sections[0].layout,
+          ambiguities: ['Responsive collapse order is ambiguous.'],
+        },
+      },
+      ...designIrWithPageCoordinateSections.sections.slice(1),
+    ],
+  } as const;
+  const project = generateNextJsProject({ designIr: designIrWithAmbiguousResponsiveLayout, projectName: 'Cruip Simple Light' });
+
+  assert.equal(project.responsiveConstraintsReport.applied, true);
+  assert.equal(project.responsiveConstraintsReport.findings[0]?.code, 'responsive-unclassified');
+  assert.equal(project.responsiveConstraintsReport.findings[0]?.category, 'unclassified');
+  assert.match(project.responsiveConstraintsReport.findings[0]?.message ?? '', /Responsive collapse order is ambiguous/);
 });
 
 test('orders page-positioned sections by vertical source position for responsive flow', () => {
