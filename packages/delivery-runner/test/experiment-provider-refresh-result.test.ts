@@ -97,8 +97,10 @@ test('writes comparator-backed generated-source drift evidence without authorizi
   try {
     await mkdir(acceptedRoot, { recursive: true });
     await mkdir(generatedSourceRoot, { recursive: true });
-    await writeFile(path.join(acceptedRoot, 'page.tsx'), 'export function Page(){return 1}\n', 'utf8');
-    await writeFile(path.join(generatedSourceRoot, 'page.tsx'), 'export function Page ( ) { return 1 }\n', 'utf8');
+    await mkdir(path.join(acceptedRoot, 'metadata'), { recursive: true });
+    await mkdir(path.join(generatedSourceRoot, 'metadata'), { recursive: true });
+    await writeFile(path.join(acceptedRoot, 'metadata/config.json'), '{"safe":true}\n', 'utf8');
+    await writeFile(path.join(generatedSourceRoot, 'metadata/config.json'), '{ "safe" : true }\n', 'utf8');
     const acceptedGeneratedSource = await createGeneratedSourceTreeArtifact({
       workspaceRoot,
       generatedSourceRoot: acceptedRoot,

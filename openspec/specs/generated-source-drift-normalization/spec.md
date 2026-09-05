@@ -35,7 +35,12 @@ The system MUST classify each generated-source drift item by semantic risk befor
 
 #### Scenario: Drift is format only
 - **WHEN** a difference affects whitespace, formatting, or file ordering without changing generated runtime semantics
-- **THEN** the drift class is `format-only-drift` and may be non-blocking for candidate implementation only when comparator evidence proves no semantic source or runtime behavior changed
+- **THEN** the drift class is `format-only-drift` only if comparator evidence provides deterministic file-type-specific proof that no semantic source, runtime behavior, or rendered output changed
+
+#### Scenario: Code-like drift lacks semantic equivalence proof
+- **WHEN** a changed generated-source file is code-like runtime source such as JavaScript, TypeScript, JSX, TSX, CSS, HTML, or other render-affecting source
+- **AND** the comparator only has broad whitespace, punctuation, or semicolon normalization evidence
+- **THEN** the drift class MUST NOT be `format-only-drift` and MUST remain blocking as `semantic-output-drift` or `unclassified`
 
 #### Scenario: Drift is expected capability output
 - **WHEN** a difference is directly caused by the active capability contract and is backed by source evidence plus required visual evidence for output-affecting changes

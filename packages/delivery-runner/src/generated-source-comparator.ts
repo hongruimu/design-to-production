@@ -275,12 +275,12 @@ async function classifyDiffItem(input: {
       readFile(path.join(input.acceptedRoot, input.relativePath), 'utf8'),
       readFile(path.join(input.candidateRoot, input.relativePath), 'utf8'),
     ]);
-    if (normalizeFormatting(acceptedContent) === normalizeFormatting(candidateContent)) {
+    if (isFormatOnlyDrift(input.relativePath, acceptedContent, candidateContent)) {
       return {
         classification: 'format-only-drift',
         semanticRisk: 'low',
         blocking: false,
-        evidence: [`${input.relativePath} differs only after whitespace and punctuation-spacing normalization.`],
+        evidence: [`${input.relativePath} differs only after deterministic file-type-specific formatting normalization.`],
         owner: 'delivery-runner',
       };
     }
@@ -421,9 +421,61 @@ function normalizeRelativePath(relativePath: string): string {
   return relativePath.split(path.sep).join('/').replace(/^\.\//, '').replace(/\/$/, '');
 }
 
-function normalizeFormatting(content: string): string {
-  return content
-    .replace(/\s+/g, '')
-    .replace(/;/g, '')
-    .trim();
+function isFormatOnlyDrift(
+  relativePath: string,
+  acceptedContent: string,
+  candidateContent: string
+): boolean {
+  if (isCodeLikeGeneratedSourcePath(relativePath)) {
+    return false;
+  }
+
+  if (path.posix.extname(relativePath).toLowerCase() === '.json') {
+    const acceptedJson = stableJsonParse(acceptedContent);
+    const candidateJson = stableJsonParse(candidateContent);
+    return acceptedJson !== undefined && acceptedJson === candidateJson;
+  }
+
+  return false;
+}
+
+function isCodeLikeGeneratedSourcePath(relativePath: string): boolean {
+  return new Set([
+    '.js',
+    '.jsx',
+    '.ts',
+    '.tsx',
+    '.mjs',
+    '.cjs',
+    '.mts',
+    '.cts',
+    '.css',
+    '.scss',
+    '.sass',
+    '.less',
+    '.html',
+    '.htm',
+    '.svg',
+  ]).has(path.posix.extname(relativePath).toLowerCase());
+}
+
+function stableJsonParse(content: string): string | undefined {
+  try {
+    return stableJson(JSON.parse(content) as unknown);
+  } catch {
+    return undefined;
+  }
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableJson).join(',')}]`;
+  }
+  if (value && typeof value === 'object') {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, child]) => `${JSON.stringify(key)}:${stableJson(child)}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value);
 }

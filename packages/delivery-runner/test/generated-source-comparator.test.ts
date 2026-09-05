@@ -14,12 +14,12 @@ test('creates deterministic generated-source drift inventory', async () => {
     await writeFixture(accepted, {
       'app/a.tsx': 'export const A = 1;\n',
       'app/remove.tsx': 'remove\n',
-      'app/format.tsx': 'export function format(){return 1}\n',
+      'metadata/format.json': '{"safe":true}\n',
     });
     await writeFixture(candidate, {
       'app/a.tsx': 'export const A = 2;\n',
       'app/add.tsx': 'add\n',
-      'app/format.tsx': 'export function format ( ) { return 1 }\n',
+      'metadata/format.json': '{ "safe" : true }\n',
     });
 
     const report = await compareGeneratedSourceTrees({
@@ -32,17 +32,92 @@ test('creates deterministic generated-source drift inventory', async () => {
     assert.deepEqual(report.diff.items.map((item) => [item.path, item.changeType]), [
       ['app/a.tsx', 'changed'],
       ['app/add.tsx', 'added'],
-      ['app/format.tsx', 'changed'],
       ['app/remove.tsx', 'removed'],
+      ['metadata/format.json', 'changed'],
     ]);
     assert.equal(
-      report.generatedSourceDrift.items.find((item) => item.path === 'app/format.tsx')?.classification,
+      report.generatedSourceDrift.items.find((item) => item.path === 'metadata/format.json')?.classification,
       'format-only-drift'
     );
     assert.equal(
       report.generatedSourceDrift.items.find((item) => item.path === 'app/a.tsx')?.classification,
       'semantic-output-drift'
     );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('blocks code-like string drift that broad whitespace normalization would hide', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'generated-source-comparator-code-string-'));
+  try {
+    const accepted = path.join(root, 'accepted');
+    const candidate = path.join(root, 'candidate');
+    await writeFixture(accepted, {
+      'app/message.tsx': 'export const message = "Hello world";\n',
+    });
+    await writeFixture(candidate, {
+      'app/message.tsx': 'export const message="Helloworld"\n',
+    });
+
+    const report = await compareGeneratedSourceTrees({
+      acceptedRoot: accepted,
+      candidateRoot: candidate,
+      generatedAt: '2026-09-05T00:00:00.000Z',
+    });
+
+    assert.equal(report.generatedSourceDrift.status, 'blocking');
+    assert.equal(report.generatedSourceDrift.items[0].classification, 'semantic-output-drift');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('blocks code-like JSX text drift that broad whitespace normalization would hide', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'generated-source-comparator-code-jsx-'));
+  try {
+    const accepted = path.join(root, 'accepted');
+    const candidate = path.join(root, 'candidate');
+    await writeFixture(accepted, {
+      'app/page.tsx': 'export default function Page(){return <p>Hello world</p>}\n',
+    });
+    await writeFixture(candidate, {
+      'app/page.tsx': 'export default function Page ( ) { return <p>Helloworld</p> }\n',
+    });
+
+    const report = await compareGeneratedSourceTrees({
+      acceptedRoot: accepted,
+      candidateRoot: candidate,
+      generatedAt: '2026-09-05T00:00:00.000Z',
+    });
+
+    assert.equal(report.generatedSourceDrift.status, 'blocking');
+    assert.equal(report.generatedSourceDrift.items[0].classification, 'semantic-output-drift');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('blocks code-like template literal drift that broad whitespace normalization would hide', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'generated-source-comparator-code-template-'));
+  try {
+    const accepted = path.join(root, 'accepted');
+    const candidate = path.join(root, 'candidate');
+    await writeFixture(accepted, {
+      'app/message.ts': 'export const message = `Hello world`;\n',
+    });
+    await writeFixture(candidate, {
+      'app/message.ts': 'export const message=`Helloworld`\n',
+    });
+
+    const report = await compareGeneratedSourceTrees({
+      acceptedRoot: accepted,
+      candidateRoot: candidate,
+      generatedAt: '2026-09-05T00:00:00.000Z',
+    });
+
+    assert.equal(report.generatedSourceDrift.status, 'blocking');
+    assert.equal(report.generatedSourceDrift.items[0].classification, 'semantic-output-drift');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -145,6 +220,27 @@ test('classifies known metadata path drift as non-blocking', async () => {
 
     assert.equal(report.generatedSourceDrift.status, 'non-blocking');
     assert.equal(report.generatedSourceDrift.items[0].classification, 'metadata-path-drift');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('blocks invalid JSON drift instead of treating parse failures as format-only', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'generated-source-comparator-invalid-json-'));
+  try {
+    const accepted = path.join(root, 'accepted');
+    const candidate = path.join(root, 'candidate');
+    await writeFixture(accepted, { 'metadata/data.json': '{ invalid accepted }\n' });
+    await writeFixture(candidate, { 'metadata/data.json': '{ invalid candidate }\n' });
+
+    const report = await compareGeneratedSourceTrees({
+      acceptedRoot: accepted,
+      candidateRoot: candidate,
+      generatedAt: '2026-09-05T00:00:00.000Z',
+    });
+
+    assert.equal(report.generatedSourceDrift.status, 'blocking');
+    assert.equal(report.generatedSourceDrift.items[0].classification, 'semantic-output-drift');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
