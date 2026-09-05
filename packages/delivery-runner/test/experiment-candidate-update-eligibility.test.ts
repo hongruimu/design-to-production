@@ -5,17 +5,18 @@ import { evaluateExperimentCandidateGates } from '../src/experiment-candidate-ev
 import { evaluateExperimentCandidateUpdateEligibility } from '../src/experiment-candidate-update-eligibility.ts';
 import type { ExperimentBaselineManifest, ExperimentRunManifest } from '../src/experiment-evidence-types.ts';
 
-test('allows reviewed generated-source drift when all quality gates pass', () => {
+test('rejects generated-source drift for baseline update until baseline sync is current', () => {
   const input = candidateInput('cached-source');
   input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
   const evaluation = evaluateExperimentCandidateGates(input);
 
   assert.equal(evaluation.status, 'failed');
   assert.equal(evaluation.failedPhase, 'generated-source');
-  assert.deepEqual(evaluateExperimentCandidateUpdateEligibility({ ...input, evaluation }), {
-    status: 'eligible',
-    reasons: [],
-  });
+  assert.equal(evaluateExperimentCandidateUpdateEligibility({ ...input, evaluation }).status, 'ineligible');
+  assert.match(
+    evaluateExperimentCandidateUpdateEligibility({ ...input, evaluation }).reasons.join('\n'),
+    /baseline sync status to be current/i
+  );
 });
 
 test('allows internally consistent provider source hash drift', () => {

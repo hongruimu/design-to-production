@@ -57,6 +57,11 @@ test('rejects failed, stale, unsupported, or source-changing cached candidates',
       error: /candidate must pass/i,
     },
     {
+      name: 'stale comparison schema',
+      mutate: ({ comparison }) => { comparison.schemaVersion = 'delivery-runner.experiment-candidate-comparison.v1' as never; },
+      error: /schema version is stale/i,
+    },
+    {
       name: 'stale accepted identity',
       mutate: ({ comparison }) => { comparison.acceptedRunId = 'older-run'; },
       error: /accepted run id/i,
@@ -65,6 +70,16 @@ test('rejects failed, stale, unsupported, or source-changing cached candidates',
       name: 'archive-check candidate',
       mutate: ({ candidate }) => { candidate.mode = 'archive-check'; },
       error: /cached-source or provider-refresh/i,
+    },
+    {
+      name: 'deferred baseline sync',
+      mutate: ({ comparison }) => { comparison.baselineSyncStatus = 'deferred'; },
+      error: /baseline sync/i,
+    },
+    {
+      name: 'missing baseline sync status',
+      mutate: ({ comparison }) => { delete (comparison as Partial<ExperimentCandidateComparisonReport>).baselineSyncStatus; },
+      error: /baseline sync/i,
     },
     {
       name: 'changed cached source',
@@ -151,7 +166,7 @@ function candidateRun(): ExperimentRunManifest {
 
 function passingComparison(): ExperimentCandidateComparisonReport {
   return {
-    schemaVersion: 'delivery-runner.experiment-candidate-comparison.v1',
+    schemaVersion: 'delivery-runner.experiment-candidate-comparison.v2',
     status: 'failed',
     failedPhase: 'source',
     checks: [{ phase: 'source', status: 'failed', reasons: ['reviewed source identity drift'] }],
@@ -162,5 +177,11 @@ function passingComparison(): ExperimentCandidateComparisonReport {
     candidateRunManifestPath: 'examples/example/artifacts/candidates/candidate-run/run-manifest.json',
     candidateGates: { visual: { status: 'passed', mismatchRatio: 0.004, maxMismatchRatio: 0.01 } },
     updateEligibility: { status: 'eligible', reasons: [] },
+    baselineSyncStatus: 'current',
+    baselineComparisonStatus: 'passed',
+    candidateGateStatus: 'passed',
+    generatedSourceDrift: { status: 'none', items: [], reasons: [], allowedClaims: [], forbiddenClaims: [] },
+    allowedClaims: [],
+    forbiddenClaims: [],
   };
 }

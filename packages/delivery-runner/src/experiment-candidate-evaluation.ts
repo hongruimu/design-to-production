@@ -3,6 +3,12 @@ import type {
   ExperimentCoverageGates,
   ExperimentRunManifest,
 } from './experiment-evidence-types.ts';
+import { readGeneratedSourceDriftDecision, type GeneratedSourceDriftDecision } from './generated-source-drift.ts';
+import {
+  evaluateGeneratedSourcePolicy,
+  type BaselineComparisonStatus,
+  type BaselineSyncStatus,
+} from './generated-source-policy.ts';
 
 export type ExperimentCandidateGatePhase =
   | 'source'
@@ -25,6 +31,14 @@ export interface ExperimentCandidateGateCheck {
 export interface ExperimentCandidateGateEvaluation {
   status: 'passed' | 'failed';
   failedPhase?: ExperimentCandidateGatePhase;
+  baselineComparisonStatus: BaselineComparisonStatus;
+  baselineSyncStatus: BaselineSyncStatus;
+  strictGeneratedSourceStatus: 'passed' | 'failed';
+  candidateGeneratedSourceStatus: 'passed' | 'failed';
+  candidateGateStatus: 'passed' | 'failed';
+  generatedSourceDrift: GeneratedSourceDriftDecision;
+  allowedClaims: string[];
+  forbiddenClaims: string[];
   checks: ExperimentCandidateGateCheck[];
 }
 
@@ -40,9 +54,11 @@ export interface EvaluateExperimentCandidateGatesInput {
 export function evaluateExperimentCandidateGates(
   input: EvaluateExperimentCandidateGatesInput
 ): ExperimentCandidateGateEvaluation {
+  const generatedSource = generatedSourceCheck(input);
+  const visual = visualCheck(input);
   const checks = [
     sourceCheck(input),
-    generatedSourceCheck(input),
+    generatedSource.check,
     coverageCheck(
       'section-coverage',
       input.manifest.gates.sections,
@@ -67,14 +83,27 @@ export function evaluateExperimentCandidateGates(
     runtimeCheck(input),
     responsiveCheck(input),
     maintainabilityCheck(input),
-    visualCheck(input),
+    visual,
     terminalDecisionCheck(input),
   ];
+  enforceGeneratedSourceVisualEvidence(generatedSource.check, generatedSource.policy.drift, visual);
   const failedCheck = checks.find((check) => check.status === 'failed');
+  const candidateGateStatus = failedCheck ? 'failed' : 'passed';
+  const allowedClaims = candidateGateStatus === 'passed'
+    ? generatedSource.policy.allowedClaims
+    : [];
 
   return {
-    status: failedCheck ? 'failed' : 'passed',
+    status: candidateGateStatus,
     ...(failedCheck ? { failedPhase: failedCheck.phase } : {}),
+    baselineComparisonStatus: generatedSource.policy.baselineComparisonStatus,
+    baselineSyncStatus: generatedSource.policy.baselineSyncStatus,
+    strictGeneratedSourceStatus: generatedSource.policy.strictHashStatus,
+    candidateGeneratedSourceStatus: generatedSource.policy.candidateGeneratedSourceStatus,
+    candidateGateStatus,
+    generatedSourceDrift: generatedSource.policy.drift,
+    allowedClaims,
+    forbiddenClaims: generatedSource.policy.forbiddenClaims,
     checks,
   };
 }
@@ -118,22 +147,43 @@ function sourceCheck(input: EvaluateExperimentCandidateGatesInput): ExperimentCa
 
 function generatedSourceCheck(
   input: EvaluateExperimentCandidateGatesInput
-): ExperimentCandidateGateCheck {
+): { check: ExperimentCandidateGateCheck; policy: ReturnType<typeof evaluateGeneratedSourcePolicy> } {
   const accepted = input.manifest.artifacts.find((artifact) => artifact.role === 'generated-source');
   const candidate = input.runManifest.artifacts.find((artifact) => artifact.role === 'generated-source');
-  const reasons: string[] = [];
+  const policy = evaluateGeneratedSourcePolicy({
+    accepted,
+    candidate,
+    mode: input.runManifest.mode,
+    drift: readGeneratedSourceDriftDecision(
+      input.evaluationReport,
+      input.deliveryReport,
+      input.verificationReport,
+      input.responsiveReport
+    ),
+  });
 
-  if (!accepted) {
-    reasons.push('Accepted manifest does not declare generated-source evidence.');
-  }
-  if (!candidate) {
-    reasons.push('Candidate run does not declare generated-source evidence.');
-  }
-  if (accepted && candidate) {
-    compareEqual(reasons, 'generated-source hash', candidate.sha256, accepted.sha256);
+  return {
+    check: check('generated-source', policy.reasons),
+    policy,
+  };
+}
+
+function enforceGeneratedSourceVisualEvidence(
+  generatedSource: ExperimentCandidateGateCheck,
+  drift: GeneratedSourceDriftDecision,
+  visual: ExperimentCandidateGateCheck
+): void {
+  const requiresVisualEvidence = drift.items.some(
+    (item) => item.classification === 'expected-capability-drift'
+  );
+  if (!requiresVisualEvidence || visual.status === 'passed') {
+    return;
   }
 
-  return check('generated-source', reasons);
+  generatedSource.status = 'failed';
+  generatedSource.reasons.push(
+    'expected-capability-drift requires passed visual diff evidence before candidate completion.'
+  );
 }
 
 function coverageCheck(

@@ -106,11 +106,34 @@ async function createFixture(candidateReportContent: string) {
     }, candidateGenerated],
   });
   const comparison = {
-    schemaVersion: 'delivery-runner.experiment-candidate-comparison.v1', status: 'passed',
+    schemaVersion: 'delivery-runner.experiment-candidate-comparison.v2', status: 'passed',
     experimentId: accepted.experimentId, runId: candidate.runId, acceptedRunId: accepted.acceptedRunId,
     acceptedManifestPath: relative(workspaceRoot, acceptedManifestPath), candidateRunManifestPath: relative(workspaceRoot, candidateRunManifestPath),
     candidateGates: { visual: { status: 'passed', mismatchRatio: 0.004, maxMismatchRatio: 0.01 } },
     updateEligibility: { status: 'eligible', reasons: [] },
+    baselineComparisonStatus: 'failed',
+    baselineSyncStatus: 'current',
+    strictGeneratedSourceStatus: 'failed',
+    candidateGeneratedSourceStatus: 'passed',
+    candidateGateStatus: 'passed',
+    generatedSourceDrift: {
+      status: 'non-blocking',
+      items: [{
+        path: 'page.tsx',
+        classification: 'expected-capability-drift',
+        semanticRisk: 'low',
+        blocking: false,
+        evidence: ['fixture represents a reviewed baseline-sync decision'],
+        owner: 'delivery-runner',
+        allowedClaims: [],
+        forbiddenClaims: [],
+      }],
+      reasons: [],
+      allowedClaims: [],
+      forbiddenClaims: [],
+    },
+    allowedClaims: [],
+    forbiddenClaims: [],
     checks: [{ phase: 'source', status: 'passed', reasons: [] }],
   };
 

@@ -73,8 +73,14 @@ test('writes a cached-source run manifest and accepted-gate comparison report', 
     assert.equal(runManifest.runId, 'run-1');
     assert.equal(runManifest.runtimeFingerprint.nodeVersion, 'v24.19.0');
     assert.equal(runManifest.artifacts.every((artifact: any) => artifact.classification === 'regenerable'), true);
-    assert.equal(comparison.schemaVersion, 'delivery-runner.experiment-candidate-comparison.v1');
+    assert.equal(comparison.schemaVersion, 'delivery-runner.experiment-candidate-comparison.v2');
     assert.equal(comparison.status, 'passed');
+    assert.equal(comparison.baselineComparisonStatus, 'passed');
+    assert.equal(comparison.baselineSyncStatus, 'current');
+    assert.equal(comparison.strictGeneratedSourceStatus, 'passed');
+    assert.equal(comparison.candidateGeneratedSourceStatus, 'passed');
+    assert.equal(comparison.candidateGateStatus, 'passed');
+    assert.equal(comparison.generatedSourceDrift.status, 'none');
     assert.deepEqual(comparison.updateEligibility, { status: 'eligible', reasons: [] });
     assert.equal(comparison.acceptedRunId, 'accepted-run');
     assert.deepEqual(comparison.candidateGates.visual, {

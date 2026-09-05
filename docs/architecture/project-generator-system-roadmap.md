@@ -47,6 +47,8 @@ For any capability implementation that can affect generated page output, visual 
 
 The minimum evidence set is generated project artifacts, browser render evidence, target and generated screenshots, visual diff or mismatch report, threshold, viewport, command, timestamp, and result. If any required item is missing, the next safe state is `effect-evidence-required`.
 
+Generated-source candidate evaluation separates strict replay, implementation, and baseline-sync decisions. `baselineComparisonStatus` records strict generated-source hash equality for replay, `strictGeneratedSourceStatus` records strict hash status, `candidateGeneratedSourceStatus` records whether generated-source drift is acceptable for candidate implementation, `candidateGateStatus` records whether the whole implementation candidate may complete after required gates pass, and `baselineSyncStatus` records whether accepted baseline replacement is current, deferred, or blocked. Classified non-blocking drift can support bounded implementation completion only; it cannot prove promotion, stable mismatch reduction, accepted baseline replacement, or global generator improvement.
+
 ## Near-Term Work Queue
 
 1. **Font Metrics and Fallback**: implemented as a bounded seam; keep promotion and accepted generated-source baseline replacement deferred until separate evidence supports them.

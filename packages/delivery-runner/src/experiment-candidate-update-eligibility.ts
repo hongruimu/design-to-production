@@ -41,6 +41,10 @@ export function evaluateExperimentCandidateUpdateEligibility(
     reasons.push('Candidate generated-source artifact is required for baseline update.');
   }
 
+  if (input.evaluation.baselineSyncStatus !== 'current') {
+    reasons.push('Baseline update requires generated-source baseline sync status to be current.');
+  }
+
   if (mode === 'cached-source' && !sameSourceIdentity(input.runManifest.source, input.manifest.source)) {
     reasons.push('Cached-source candidate must retain the accepted source identity.');
   }

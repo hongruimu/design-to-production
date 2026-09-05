@@ -74,6 +74,12 @@ test('records provider-refresh mode and the fetched candidate source identity wi
     assert.equal(result.evaluation.status, 'failed');
     assert.equal(result.evaluation.failedPhase, 'source');
     const comparison = JSON.parse(await readFile(result.comparisonReportPath, 'utf8'));
+    assert.equal(comparison.baselineComparisonStatus, 'passed');
+    assert.equal(comparison.baselineSyncStatus, 'current');
+    assert.equal(comparison.strictGeneratedSourceStatus, 'passed');
+    assert.equal(comparison.candidateGeneratedSourceStatus, 'passed');
+    assert.equal(comparison.candidateGateStatus, 'failed');
+    assert.equal(comparison.generatedSourceDrift.status, 'none');
     assert.deepEqual(comparison.updateEligibility, { status: 'eligible', reasons: [] });
   } finally {
     await rm(workspaceRoot, { recursive: true, force: true });

@@ -25,7 +25,7 @@ import type {
 } from './experiment-evidence-types.ts';
 
 export const EXPERIMENT_CANDIDATE_COMPARISON_SCHEMA_VERSION =
-  'delivery-runner.experiment-candidate-comparison.v1' as const;
+  'delivery-runner.experiment-candidate-comparison.v2' as const;
 
 export interface ExperimentCandidateReportPaths {
   deliveryReportPath: string;

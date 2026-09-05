@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 
-import type { ExperimentCandidateComparisonReport } from './experiment-candidate-result.ts';
+import {
+  EXPERIMENT_CANDIDATE_COMPARISON_SCHEMA_VERSION,
+  type ExperimentCandidateComparisonReport,
+} from './experiment-candidate-result.ts';
 import { createExperimentBaselineManifest } from './experiment-evidence-contract.ts';
 import type {
   ExperimentArtifactRecord,
@@ -63,11 +66,17 @@ function validateCandidate(input: {
 }): void {
   const { acceptedManifest, candidateRunManifest, comparison } = input;
 
+  if (comparison.schemaVersion !== EXPERIMENT_CANDIDATE_COMPARISON_SCHEMA_VERSION) {
+    throw new Error('Baseline update candidate comparison schema version is stale.');
+  }
   if (
     comparison.updateEligibility?.status !== 'eligible'
     || comparison.updateEligibility.reasons.length > 0
   ) {
     throw new Error('Baseline update candidate must pass update eligibility checks.');
+  }
+  if (comparison.baselineSyncStatus !== 'current') {
+    throw new Error('Baseline update candidate must have current baseline sync status.');
   }
   if (candidateRunManifest.mode !== 'cached-source' && candidateRunManifest.mode !== 'provider-refresh') {
     throw new Error('Baseline update candidate mode must be cached-source or provider-refresh.');

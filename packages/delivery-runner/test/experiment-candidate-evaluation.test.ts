@@ -7,10 +7,23 @@ import type {
   ExperimentRunManifest,
 } from '../src/experiment-evidence-types.ts';
 
+type GeneratedSourceDriftClassification =
+  | 'expected-capability-drift'
+  | 'metadata-path-drift'
+  | 'dependency-drift'
+  | 'format-only-drift'
+  | 'semantic-output-drift'
+  | 'unclassified';
+
 test('compares every applicable Experiment 02 candidate gate with the accepted manifest', () => {
   const result = evaluateExperimentCandidateGates(experiment02Candidate());
 
   assert.equal(result.status, 'passed');
+  assert.equal(result.baselineComparisonStatus, 'passed');
+  assert.equal(result.baselineSyncStatus, 'current');
+  assert.equal(result.strictGeneratedSourceStatus, 'passed');
+  assert.equal(result.candidateGeneratedSourceStatus, 'passed');
+  assert.equal(result.candidateGateStatus, 'passed');
   assert.deepEqual(result.checks.map((check) => [check.phase, check.status]), [
     ['source', 'passed'],
     ['generated-source', 'passed'],
@@ -23,6 +36,116 @@ test('compares every applicable Experiment 02 candidate gate with the accepted m
     ['visual', 'passed'],
     ['terminal-decision', 'passed'],
   ]);
+});
+
+test('passes candidate gate for classified non-blocking generated-source drift', async (context) => {
+  const cases = [
+    'expected-capability-drift',
+    'metadata-path-drift',
+    'dependency-drift',
+    'format-only-drift',
+  ] as const;
+
+  for (const classification of cases) {
+    await context.test(classification, () => {
+      const input = experiment02Candidate();
+      input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+      input.evaluationReport.generatedSourceDrift = driftReport([{ classification }]);
+
+      const result = evaluateExperimentCandidateGates(input);
+
+      assert.equal(result.status, 'passed');
+      assert.equal(result.baselineComparisonStatus, 'failed');
+      assert.equal(result.baselineSyncStatus, 'deferred');
+      assert.equal(result.strictGeneratedSourceStatus, 'failed');
+      assert.equal(result.candidateGeneratedSourceStatus, 'passed');
+      assert.equal(result.candidateGateStatus, 'passed');
+      assert.equal(result.checks.find((check) => check.phase === 'generated-source')?.status, 'passed');
+      assert.equal(result.generatedSourceDrift?.status, 'non-blocking');
+      assert.match(result.allowedClaims.join('\n'), /candidate implementation/i);
+      assert.match(result.forbiddenClaims.join('\n'), /accepted baseline replacement/i);
+    });
+  }
+});
+
+test('blocks candidate gate for semantic or unclassified generated-source drift', async (context) => {
+  const cases = ['semantic-output-drift', 'unclassified'] as const;
+
+  for (const classification of cases) {
+    await context.test(classification, () => {
+      const input = experiment02Candidate();
+      input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+      input.evaluationReport.generatedSourceDrift = driftReport([{ classification }]);
+
+      const result = evaluateExperimentCandidateGates(input);
+
+      assert.equal(result.status, 'failed');
+      assert.equal(result.failedPhase, 'generated-source');
+      assert.equal(result.baselineComparisonStatus, 'failed');
+      assert.equal(result.baselineSyncStatus, 'blocked');
+      assert.equal(result.candidateGateStatus, 'failed');
+      assert.equal(result.generatedSourceDrift?.status, 'blocking');
+      assert.match(result.checks.find((check) => check.phase === 'generated-source')?.reasons.join('\n') ?? '', new RegExp(classification));
+    });
+  }
+});
+
+test('blocks candidate gate when non-blocking generated-source drift lacks evidence', () => {
+  const input = experiment02Candidate();
+  input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+  input.evaluationReport.generatedSourceDrift = driftReport([
+    { classification: 'format-only-drift', evidence: [] },
+  ]);
+
+  const result = evaluateExperimentCandidateGates(input);
+
+  assert.equal(result.status, 'failed');
+  assert.equal(result.failedPhase, 'generated-source');
+  assert.equal(result.baselineComparisonStatus, 'failed');
+  assert.equal(result.baselineSyncStatus, 'blocked');
+  assert.equal(result.candidateGateStatus, 'failed');
+  assert.equal(result.generatedSourceDrift?.status, 'blocking');
+  assert.match(
+    result.checks.find((check) => check.phase === 'generated-source')?.reasons.join('\n') ?? '',
+    /add generated-source drift evidence/i
+  );
+});
+
+test('blocks expected capability drift when visual diff gate is unavailable', () => {
+  const input = experiment02Candidate();
+  input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+  input.evaluationReport.generatedSourceDrift = driftReport([
+    { classification: 'expected-capability-drift' },
+  ]);
+  delete input.manifest.gates.visual;
+
+  const result = evaluateExperimentCandidateGates(input);
+
+  assert.equal(result.status, 'failed');
+  assert.equal(result.failedPhase, 'generated-source');
+  assert.equal(result.candidateGateStatus, 'failed');
+  assert.equal(result.checks.find((check) => check.phase === 'visual')?.status, 'not-applicable');
+  assert.match(
+    result.checks.find((check) => check.phase === 'generated-source')?.reasons.join('\n') ?? '',
+    /requires passed visual diff evidence/i
+  );
+});
+
+test('keeps strict baseline replay failed on generated-source hash mismatch', () => {
+  const input = experiment02Candidate();
+  input.runManifest.mode = 'archive-check';
+  input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+  input.evaluationReport.generatedSourceDrift = driftReport([
+    { classification: 'format-only-drift' },
+  ]);
+
+  const result = evaluateExperimentCandidateGates(input);
+
+  assert.equal(result.status, 'failed');
+  assert.equal(result.failedPhase, 'generated-source');
+  assert.equal(result.baselineComparisonStatus, 'failed');
+  assert.equal(result.baselineSyncStatus, 'blocked');
+  assert.equal(result.candidateGateStatus, 'failed');
 });
 
 test('reports the first responsible phase for candidate regressions', async (context) => {
@@ -308,5 +431,22 @@ function experiment02Candidate(): {
         sourceArtifactsTraceable: true,
       },
     },
+  };
+}
+
+function driftReport(
+  items: Array<{
+    classification: GeneratedSourceDriftClassification;
+    evidence?: string[];
+    owner?: string;
+  }>
+) {
+  return {
+    items: items.map((item, index) => ({
+      path: index === 1 ? 'package-lock.json' : 'app/page.tsx',
+      classification: item.classification,
+      evidence: item.evidence ?? [`fixture ${item.classification}`],
+      owner: item.owner ?? 'delivery-runner',
+    })),
   };
 }

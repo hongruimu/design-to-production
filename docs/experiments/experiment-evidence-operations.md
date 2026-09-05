@@ -32,7 +32,7 @@ EXPERIMENT_01_RUN_ID=<new-run-id> npm run workflow:experiment-01:reuse-source
 EXPERIMENT_02_RUN_ID=<new-run-id> npm run workflow:experiment-02:reuse-source
 ```
 
-The command may exit `1` when ordinary comparison detects expected generated-source drift. Inspect the candidate `reports/baseline-comparison.json`; a candidate is suitable for explicit review only when `updateEligibility.status` is `eligible`.
+The command may exit `1` when strict baseline comparison detects generated-source drift. Inspect the candidate `reports/baseline-comparison.json`; implementation review and baseline replacement are separate decisions. A candidate can be implementation-safe only when `candidateGateStatus` is `passed`, while explicit baseline replacement requires `updateEligibility.status` to be `eligible` and `baselineSyncStatus` to be `current`.
 
 ## Provider Refresh
 
@@ -49,7 +49,7 @@ EXPERIMENT_02_RUN_ID=<new-run-id> npm run workflow:experiment-02:provider-refres
 unset FIGMA_ACCESS_TOKEN
 ```
 
-A provider-refresh command may exit `1` when refreshed source or generated-source hashes differ from the accepted baseline. Confirm that the workflow stages passed, the run manifest mode is `provider-refresh`, and `updateEligibility.status` is `eligible` before considering baseline update.
+A provider-refresh command may exit `1` when refreshed source or generated-source hashes differ from the accepted baseline. Confirm that the workflow stages passed, the run manifest mode is `provider-refresh`, `candidateGateStatus` reflects the intended implementation decision, and baseline update is considered only when `updateEligibility.status` is `eligible` and `baselineSyncStatus` is `current`.
 
 ## Explicit Baseline Update
 
