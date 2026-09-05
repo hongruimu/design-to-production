@@ -49,6 +49,7 @@ export interface EvaluateExperimentCandidateGatesInput {
   verificationReport: unknown;
   responsiveReport?: unknown;
   evaluationReport: unknown;
+  generatedSourceComparatorReport?: unknown;
 }
 
 export function evaluateExperimentCandidateGates(
@@ -155,6 +156,7 @@ function generatedSourceCheck(
     candidate,
     mode: input.runManifest.mode,
     drift: readGeneratedSourceDriftDecision(
+      input.generatedSourceComparatorReport,
       input.evaluationReport,
       input.deliveryReport,
       input.verificationReport,

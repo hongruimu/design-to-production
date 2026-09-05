@@ -68,6 +68,22 @@ test('passes candidate gate for classified non-blocking generated-source drift',
   }
 });
 
+test('prefers comparator generated-source drift evidence over embedded report drift', () => {
+  const input = experiment02Candidate();
+  input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+  input.evaluationReport.generatedSourceDrift = driftReport([{ classification: 'semantic-output-drift' }]);
+  input.generatedSourceComparatorReport = {
+    generatedSourceDrift: driftReport([{ classification: 'dependency-drift' }]),
+  };
+
+  const result = evaluateExperimentCandidateGates(input);
+
+  assert.equal(result.status, 'passed');
+  assert.equal(result.baselineComparisonStatus, 'failed');
+  assert.equal(result.baselineSyncStatus, 'deferred');
+  assert.equal(result.generatedSourceDrift.items[0].classification, 'dependency-drift');
+});
+
 test('blocks candidate gate for semantic or unclassified generated-source drift', async (context) => {
   const cases = ['semantic-output-drift', 'unclassified'] as const;
 
@@ -108,6 +124,44 @@ test('blocks candidate gate when non-blocking generated-source drift lacks evide
   assert.match(
     result.checks.find((check) => check.phase === 'generated-source')?.reasons.join('\n') ?? '',
     /add generated-source drift evidence/i
+  );
+});
+
+test('blocks candidate gate when comparator report records missing evidence', () => {
+  const input = experiment02Candidate();
+  input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+  input.generatedSourceComparatorReport = {
+    generatedSourceDrift: {
+      status: 'missing-evidence',
+      items: [],
+      reasons: ['accepted generated-source root is not materialized locally'],
+      allowedClaims: [],
+      forbiddenClaims: [],
+    },
+  };
+
+  const result = evaluateExperimentCandidateGates(input);
+
+  assert.equal(result.status, 'failed');
+  assert.equal(result.failedPhase, 'generated-source');
+  assert.equal(result.generatedSourceDrift.status, 'missing-evidence');
+  assert.match(result.checks.find((check) => check.phase === 'generated-source')?.reasons.join('\n') ?? '', /not materialized/i);
+});
+
+test('blocks candidate gate when non-blocking generated-source drift lacks owner', () => {
+  const input = experiment02Candidate();
+  input.runManifest.artifacts[0].sha256 = 'd'.repeat(64);
+  input.evaluationReport.generatedSourceDrift = driftReport([
+    { classification: 'format-only-drift', owner: '' },
+  ]);
+
+  const result = evaluateExperimentCandidateGates(input);
+
+  assert.equal(result.status, 'failed');
+  assert.equal(result.failedPhase, 'generated-source');
+  assert.match(
+    result.checks.find((check) => check.phase === 'generated-source')?.reasons.join('\n') ?? '',
+    /assign generated-source drift owner/i
   );
 });
 
@@ -312,6 +366,7 @@ function experiment02Candidate(): {
   verificationReport: any;
   responsiveReport: any;
   evaluationReport: any;
+  generatedSourceComparatorReport?: any;
 } {
   const source = {
     sourceId: 'experiment-02-generalization-challenge',

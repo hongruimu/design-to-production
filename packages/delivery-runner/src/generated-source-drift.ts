@@ -94,6 +94,15 @@ function readReport(source: unknown): GeneratedSourceDriftDecision | undefined {
   }
 
   if (rawItems.length === 0) {
+    if (report?.status === 'none') {
+      return noGeneratedSourceDriftDecision();
+    }
+    if (report?.status === 'missing-evidence') {
+      const reasons = readStringArray(report.reasons);
+      return missingGeneratedSourceDriftDecision(
+        reasons[0] ?? 'Generated-source drift evidence is missing.'
+      );
+    }
     return missingGeneratedSourceDriftDecision('Generated-source drift evidence must include at least one item.');
   }
 

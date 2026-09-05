@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
@@ -16,7 +16,14 @@ import {
 } from './experiment-candidate-artifacts.ts';
 import { loadExperimentBaselineManifest } from './experiment-baseline-runtime.ts';
 import { createExperimentRunManifest } from './experiment-evidence-contract.ts';
+import { normalizeWorkspaceRelativePath } from './experiment-evidence-paths.ts';
+import {
+  compareGeneratedSourceTrees,
+  createGeneratedSourceComparatorUnavailableReport,
+  type GeneratedSourceComparatorEvidence,
+} from './generated-source-comparator.ts';
 import type {
+  ExperimentArtifactRecord,
   ExperimentEvidenceSourceIdentity,
   ExperimentCoverageGates,
   ExperimentRunManifest,
@@ -44,6 +51,7 @@ export interface ExperimentCandidateComparisonReport extends ExperimentCandidate
   candidateRunManifestPath: string;
   candidateGates: ExperimentCoverageGates;
   updateEligibility: ExperimentCandidateUpdateEligibility;
+  generatedSourceComparator?: GeneratedSourceComparatorEvidence;
 }
 
 export interface ExperimentCandidateResult {
@@ -99,6 +107,13 @@ export async function writeExperimentCandidateResult(
     ...(runtimeFingerprint ? { runtimeFingerprint } : {}),
     artifacts,
   });
+  const generatedSourceComparator = await maybeCompareGeneratedSourceTrees({
+    workspaceRoot: input.workspaceRoot,
+    acceptedGeneratedSource: manifest.artifacts.find((artifact) => artifact.role === 'generated-source'),
+    candidateGeneratedSource: artifacts.find((artifact) => artifact.role === 'generated-source'),
+    candidateGeneratedSourceRoot: input.generatedSourceRoot,
+    generatedAt: input.generatedAt,
+  });
   const evaluation = evaluateExperimentCandidateGates({
     manifest,
     runManifest,
@@ -106,6 +121,7 @@ export async function writeExperimentCandidateResult(
     verificationReport,
     ...(responsiveReport ? { responsiveReport } : {}),
     evaluationReport,
+    ...(generatedSourceComparator ? { generatedSourceComparatorReport: generatedSourceComparator } : {}),
   });
   const candidateGates = projectExperimentCandidateGates({
     deliveryReport,
@@ -136,6 +152,7 @@ export async function writeExperimentCandidateResult(
     candidateRunManifestPath: runManifestPath,
     candidateGates,
     updateEligibility,
+    ...(generatedSourceComparator ? { generatedSourceComparator } : {}),
     ...evaluation,
   };
 
@@ -148,6 +165,57 @@ export async function writeExperimentCandidateResult(
     runManifestPath,
     comparisonReportPath,
   };
+}
+
+async function maybeCompareGeneratedSourceTrees(input: {
+  workspaceRoot: string;
+  acceptedGeneratedSource?: ExperimentArtifactRecord;
+  candidateGeneratedSource?: ExperimentArtifactRecord;
+  candidateGeneratedSourceRoot: string;
+  generatedAt: string;
+}): Promise<GeneratedSourceComparatorEvidence | undefined> {
+  const acceptedLocator = input.acceptedGeneratedSource?.locator;
+  if (!acceptedLocator) {
+    return undefined;
+  }
+
+  if (input.acceptedGeneratedSource?.sha256 === input.candidateGeneratedSource?.sha256) {
+    return undefined;
+  }
+
+  const acceptedRoot = path.resolve(
+    input.workspaceRoot,
+    normalizeWorkspaceRelativePath(input.workspaceRoot, acceptedLocator)
+  );
+  const missingInputs = [
+    ...(!await isDirectory(acceptedRoot) ? [`accepted generated-source root ${acceptedRoot}`] : []),
+    ...(!await isDirectory(input.candidateGeneratedSourceRoot)
+      ? [`candidate generated-source root ${input.candidateGeneratedSourceRoot}`]
+      : []),
+  ];
+  if (missingInputs.length > 0) {
+    return createGeneratedSourceComparatorUnavailableReport({
+      generatedAt: input.generatedAt,
+      acceptedRoot,
+      candidateRoot: input.candidateGeneratedSourceRoot,
+      missingInputs,
+      recoveryCommand: 'materialize accepted and candidate generated-source artifacts, then rerun the candidate workflow',
+    });
+  }
+
+  return compareGeneratedSourceTrees({
+    acceptedRoot,
+    candidateRoot: input.candidateGeneratedSourceRoot,
+    generatedAt: input.generatedAt,
+  });
+}
+
+async function isDirectory(filePath: string): Promise<boolean> {
+  try {
+    return (await stat(filePath)).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 async function readJson(filePath: string): Promise<unknown> {
