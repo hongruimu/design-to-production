@@ -165,3 +165,127 @@ export interface VerificationReport {
     blockers: string[];
   };
 }
+
+export type RegionResidualConfidence = 'high' | 'medium' | 'low' | 'unclassified';
+
+export type RegionResidualCandidateCapability =
+  | 'Layout Stack'
+  | 'Typography'
+  | 'Asset and Vector Handling'
+  | 'Token and Theme Emission'
+  | 'Responsive Constraints'
+  | 'Verification Scaling'
+  | 'Source or Design IR Gap'
+  | 'Unclassified';
+
+export interface RegionResidualBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface RegionResidualCandidateHint {
+  capability: RegionResidualCandidateCapability;
+  evidence: string;
+  confidence: RegionResidualConfidence;
+  source: string;
+}
+
+export interface RegionResidualAttributionInput {
+  targetScreenshotPath: string;
+  generatedScreenshotPath: string;
+  visualDiffReportPath?: string | null;
+  designIrPath?: string | null;
+  boundsSourcePath?: string | null;
+  outputPath?: string | null;
+  renderScale?: number;
+  threshold?: number;
+  command?: string;
+  timestamp?: string;
+  artifactIdentity?: VerificationEvidenceIdentity;
+}
+
+export interface RegionResidualAttributionInputs {
+  targetScreenshotPath: string;
+  generatedScreenshotPath: string;
+  visualDiffReportPath: string | null;
+  designIrPath: string | null;
+  boundsSourcePath: string | null;
+  viewport: ImageDimensions | null;
+  renderScale: number;
+  threshold: number;
+  command: string | null;
+  timestamp: string;
+}
+
+export interface RegionResidualAttributionEntry {
+  id: string;
+  name: string;
+  kind: string | null;
+  logicalBounds: RegionResidualBounds;
+  screenshotBounds: RegionResidualBounds;
+  mismatchPixels: number;
+  areaPixels: number;
+  mismatchRatio: number;
+  boundingBox: RegionResidualBounds | null;
+  confidence: RegionResidualConfidence;
+  evidencePaths: string[];
+  candidateHints: RegionResidualCandidateHint[];
+}
+
+export interface ComponentResidualAttributionEntry {
+  id: string;
+  sourceId: string;
+  role: string | null;
+  ownerRegionId: string;
+  logicalBounds: RegionResidualBounds;
+  screenshotBounds: RegionResidualBounds;
+  coordinateSpace: 'page' | 'section-local';
+  mismatchPixels: number;
+  areaPixels: number;
+  mismatchRatio: number;
+  boundingBox: RegionResidualBounds | null;
+  confidence: RegionResidualConfidence;
+  evidencePaths: string[];
+  candidateHints: RegionResidualCandidateHint[];
+}
+
+export interface RegionResidualUnclassifiedEntry {
+  reason:
+    | 'missing-design-ir'
+    | 'missing-sections'
+    | 'missing-section-bounds'
+    | 'missing-component-bounds'
+    | 'ambiguous-component-bounds'
+    | 'unsupported-image-dimensions'
+    | 'unattributed-mismatch-pixels';
+  sourceId?: string;
+  ownerRegionId?: string;
+  missingInput?: string;
+  mismatchPixels?: number;
+  areaPixels?: number;
+  confidenceImpact: RegionResidualConfidence;
+  requiredFollowUp: string;
+}
+
+export interface RegionResidualAttributionReport {
+  schemaVersion: 'verification-loop.region-residual-attribution.v0';
+  generatedAt: string;
+  artifactIdentity?: VerificationEvidenceIdentity;
+  inputs: RegionResidualAttributionInputs;
+  regions: RegionResidualAttributionEntry[];
+  components: ComponentResidualAttributionEntry[];
+  unclassified: RegionResidualUnclassifiedEntry[];
+  candidateHints: RegionResidualCandidateHint[];
+  summary: {
+    totalMismatchPixels: number;
+    attributedRegionMismatchPixels: number;
+    unattributedMismatchPixels: number;
+    topResidualRegions: string[];
+    blockingUnknowns: string[];
+    canFeedCapabilityScoring: boolean;
+    allowedClaims: string[];
+    forbiddenClaims: string[];
+  };
+}
