@@ -108,8 +108,14 @@ test('generates a maintainable Next.js project from Design IR', () => {
     'tsconfig.json',
   ]);
   assert.equal(packageJson.scripts.build, 'next build');
-  assert.equal(packageJson.dependencies.next, '^15.0.0');
-  assert.equal(typeof packageJson.dependencies['@fontsource/inter'], 'string');
+  assert.equal(packageJson.dependencies.next, '15.5.25');
+  assert.equal(packageJson.dependencies['@fontsource/inter'], '5.3.0');
+  assert.equal(packageJson.devDependencies.playwright, '1.63.0');
+  assert.deepEqual(
+    Object.entries({ ...packageJson.dependencies, ...packageJson.devDependencies })
+      .filter(([, version]) => typeof version === 'string' && /^[~^]/.test(version as string)),
+    []
+  );
   assert.equal(packageJson.dependencies['@next/font'], undefined);
   assert.match(layout, /import '@fontsource\/inter\/400\.css';/);
   assert.match(layout, /import '@fontsource\/inter\/700\.css';/);

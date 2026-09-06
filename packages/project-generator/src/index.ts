@@ -21,6 +21,7 @@ import {
   type TypographyReport,
 } from './typography-capability.ts';
 import { quoteStyleString, renderFontFaceCss, roundCssNumber } from './typography-css.ts';
+import { createGeneratedRuntimeDependencies } from './generated-runtime-dependencies.ts';
 
 export {
   compileLayoutStack,
@@ -373,6 +374,10 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
 }
 
 function createPackageJson(projectName: string, bundledInterWeights: number[]): Record<string, unknown> {
+  const runtimeDependencies = createGeneratedRuntimeDependencies({
+    includeBundledInter: bundledInterWeights.length > 0,
+  });
+
   return {
     name: projectName,
     private: true,
@@ -381,18 +386,8 @@ function createPackageJson(projectName: string, bundledInterWeights: number[]): 
       build: 'next build',
       start: 'next start',
     },
-    dependencies: {
-      ...(bundledInterWeights.length > 0 ? { '@fontsource/inter': '^5.3.0' } : {}),
-      next: '^15.0.0',
-      react: '^19.0.0',
-      'react-dom': '^19.0.0',
-    },
-    devDependencies: {
-      '@types/node': '^22.0.0',
-      '@types/react': '^19.0.0',
-      '@types/react-dom': '^19.0.0',
-      typescript: '^5.6.0',
-    },
+    dependencies: runtimeDependencies.dependencies,
+    devDependencies: runtimeDependencies.devDependencies,
   };
 }
 

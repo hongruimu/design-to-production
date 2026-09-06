@@ -167,7 +167,6 @@ const workflowInput = {
   stages: {
     runBuild: async (stage) => {
       await run('npm', ['install'], { cwd: stage.cwd });
-      await run('npm', ['install', 'playwright', '--save-dev'], { cwd: stage.cwd });
       await run('npm', ['run', 'build'], { cwd: stage.cwd });
       return { status: 'passed', logPath: stage.logPath };
     },
