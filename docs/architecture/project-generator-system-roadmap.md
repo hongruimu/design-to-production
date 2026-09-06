@@ -68,7 +68,7 @@ Generated-source candidate evaluation separates strict replay, implementation, a
 2. **Responsive Constraints**: implemented as a bounded seam; covered Experiment 02 visual/responsive evidence is safe but neutral, so promotion requires readiness review and likely holdout evidence.
 3. **Layout Stack / Repeated Section Composition**: implemented as a bounded seam; covered Experiment 02 visual evidence is safe but neutral, so promotion requires readiness review and stronger effect evidence.
 4. **Capability Promotion / Kill Readiness**: evaluate Font Metrics, Responsive Constraints, and Layout Stack against implementation, visual safety, delta, capability effect, generated-source drift, baseline sync, holdout/cross-experiment, and architecture drift gates before adding more output-affecting generator capability work.
-5. **Baseline Sync / Dependency Determinism Follow-Up**: if promotion readiness is blocked by package lock, generated-source, or accepted baseline drift, resolve those before any baseline replacement or stable promotion.
+5. **Baseline Sync / Dependency Determinism Follow-Up**: Font Metrics baseline-sync readiness is currently blocked by Experiment 01 package manifest/runtime dependency drift. The root `@next/font` to `@fontsource/inter` migration is intentional for the Font Metrics seam, but the associated lockfile also contains unrelated transitive runtime dependency changes. The dependency-normalization preflight selected `implementation-adjustment-required`, so the next safe work is generated runtime dependency determinism before any Font Metrics baseline replacement or stable promotion.
 6. **Holdout / Cross-Experiment Evidence**: if promotion readiness is blocked by generalization uncertainty, run a dedicated holdout evidence change rather than promoting from Experiment 01/02 alone.
 7. **Asset and Vector Handling**: improve image/vector compilation only after evidence separates asset fidelity issues from layout, typography, responsive behavior, source ingest, verification scaling, or unresolved baseline drift.
 8. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
@@ -106,13 +106,12 @@ A candidate should be killed or deferred when:
 
 ## Next OpenSpec Candidate
 
-The next change should evaluate promotion readiness for the implemented seams before adding more output-affecting generator capability work. The evaluation must not promote by assertion; it must decide whether each implemented capability should be `promote`, `defer`, `kill`, `needs-holdout`, or `needs-baseline-sync`.
+The next change should implement generated runtime dependency determinism before any Font Metrics baseline replacement or promotion decision. The dependency-normalization preflight found that the direct `@fontsource/inter` manifest migration is isolated, but current Experiment 01 lockfile evidence still includes unrelated transitive runtime dependency changes and cannot be safely baseline-synced as-is.
 
 Minimum change scope:
 
-- Read archived evidence for Font Metrics, Responsive Constraints, and Layout Stack.
-- Apply the same readiness matrix to all three capabilities.
-- Separate visual safety from visual delta, capability effect, generated-source drift, baseline sync, holdout/cross-experiment evidence, and architecture drift.
-- Keep accepted baselines, accepted screenshots, accepted generated source, and `packages/**` unchanged.
-- Produce one decision and next safe action per capability.
-- Preserve Visual Diff Hard Gate, generated-source drift, baseline replacement, promotion, and implementation requirements for any subsequent output-affecting generator work.
+- Read `normalize-font-metrics-generated-runtime-dependencies` readiness evidence and the prior dependency drift decisions.
+- Choose and implement a deterministic generated runtime dependency policy, such as exact generated dependency versions, controlled lockfile generation, package-manager normalization, or comparator normalization only for proven non-rendering/non-runtime-impacting fields.
+- Produce deterministic dependency evidence that a later `baseline-sync` change can cite.
+- Keep accepted baselines, accepted screenshots, accepted generated source, provider artifacts, and unrelated generated output unchanged unless the change is explicitly created as `baseline-sync`.
+- Preserve claim boundaries: no promotion, stable mismatch reduction, or global generator improvement from dependency readiness alone.

@@ -1,0 +1,458 @@
+{
+  "experimentId": "experiment-01-cruip-simple-light",
+  "acceptedRoot": "examples/experiment-01-cruip-simple-light/generated/cruip-simple-light",
+  "candidateRoot": "examples/experiment-01-cruip-simple-light/artifacts/candidates/font-metrics-gate-exp01/generated/cruip-simple-light",
+  "expectedCapabilityPaths": [
+    "app/globals.css",
+    "app/page.tsx",
+    "app/layout.tsx"
+  ],
+  "report": {
+    "schemaVersion": "delivery-runner.generated-source-comparator.v1",
+    "generatedAt": "2026-09-06T06:21:00.586Z",
+    "comparedRoots": {
+      "acceptedRoot": "examples/experiment-01-cruip-simple-light/generated/cruip-simple-light",
+      "candidateRoot": "examples/experiment-01-cruip-simple-light/artifacts/candidates/font-metrics-gate-exp01/generated/cruip-simple-light"
+    },
+    "inventory": {
+      "accepted": {
+        "root": "examples/experiment-01-cruip-simple-light/generated/cruip-simple-light",
+        "algorithm": "sha256-relative-path-file-digest-v1",
+        "fileCount": 22,
+        "sizeBytes": 2460934,
+        "sha256": "325c5a6930c5f8a44914f0b5f9a03d9c7a4c2c852d2b8a293606404a8ba15424",
+        "files": [
+          {
+            "path": "app/globals.css",
+            "sha256": "103b71d1c347138e44154731ae0c1d0a6ba4dd0028a652cf18564fd0c991e627",
+            "sizeBytes": 3570
+          },
+          {
+            "path": "app/layout.tsx",
+            "sha256": "02bef05daf000d58024327a58b4e006f65e0df37d9fd0ebe23a89f4e00ed4ef1",
+            "sizeBytes": 296
+          },
+          {
+            "path": "app/page.tsx",
+            "sha256": "7ea5d27326fe7d8ee3467aabfc118ab8dce213830ebe2dca2e29210ab59c1302",
+            "sizeBytes": 19374
+          },
+          {
+            "path": "next-env.d.ts",
+            "sha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+            "sizeBytes": 262
+          },
+          {
+            "path": "next.config.mjs",
+            "sha256": "a9efcd4551ec4d9101da830e825a669befa315c4577d1bbf05b49683cf0454a0",
+            "sizeBytes": 51
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "feafe80774fadc8d119c74da416e10177c92eb224defa65df55d4e118dbb3413",
+            "sizeBytes": 34564
+          },
+          {
+            "path": "package.json",
+            "sha256": "577785c2c9a7231e63c107942cd4c26f51a6932a4cf4fab940da0cf8d5ff3cb0",
+            "sizeBytes": 459
+          },
+          {
+            "path": "public/assets/design-ir/201-256-node-export.png",
+            "sha256": "31942cf77c646ef2e6802d8a41246f51046ae67d266354944593c625ee7abcba",
+            "sizeBytes": 31333
+          },
+          {
+            "path": "public/assets/design-ir/201-282-node-export.png",
+            "sha256": "fb5333c8be10635f2280dadf68e77c4b9a1687f59df73fd73173f7fd85430277",
+            "sizeBytes": 1624076
+          },
+          {
+            "path": "public/assets/design-ir/201-295-node-export.png",
+            "sha256": "93c7cc88149bdf0185454418bb19f7b3bb4b42507f9b9959dd2f9b0365aa0271",
+            "sizeBytes": 17769
+          },
+          {
+            "path": "public/assets/design-ir/201-305-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-306-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-310-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-311-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-316-node-export.png",
+            "sha256": "ceb76adf7c04592f65d325d3500aa3d4aaf48b73e595bb336e4fd356b9b2eaf9",
+            "sizeBytes": 62449
+          },
+          {
+            "path": "public/assets/design-ir/201-329-node-export.png",
+            "sha256": "dc2c3e079555387583304c95092ee5c71b68fbfdf2ce1b2466e1c4c7ad4cdba7",
+            "sizeBytes": 230358
+          },
+          {
+            "path": "public/assets/design-ir/201-483-node-export.png",
+            "sha256": "99b125b0d522ed8586ae144ac8e5fc9f6c60fd762885744dde87854aaaf8027e",
+            "sizeBytes": 1227
+          },
+          {
+            "path": "public/assets/design-ir/201-498-node-export.png",
+            "sha256": "ca994f0761053ae3339c2f0b88e8a3156137bf728116ee312799516baed143ee",
+            "sizeBytes": 906
+          },
+          {
+            "path": "public/assets/design-ir/201-61-node-export.png",
+            "sha256": "e001feff3d1c678c7e1d23507dc614c7a7ac64a73cc937006035f7c6ffcbb031",
+            "sizeBytes": 356423
+          },
+          {
+            "path": "public/assets/design-ir/201-8-node-export.png",
+            "sha256": "e18846db149b33b9da9b7a06ebfcb11427ca08696a17ca675de3ab1758a13bcd",
+            "sizeBytes": 46594
+          },
+          {
+            "path": "public/fonts/InterTight-Bold.woff2",
+            "sha256": "9c4f02f38678f2628292d66c4f7a1a6a06af7ffac4d279359b09074e7d0f1fe0",
+            "sizeBytes": 22748
+          },
+          {
+            "path": "tsconfig.json",
+            "sha256": "642202265069c4b3fce6775871c9cc2f87b23a2e7d37d9c87070c1599a8e3035",
+            "sizeBytes": 607
+          }
+        ],
+        "excludedDirectoryNames": [
+          ".git",
+          ".next",
+          "node_modules"
+        ]
+      },
+      "candidate": {
+        "root": "examples/experiment-01-cruip-simple-light/artifacts/candidates/font-metrics-gate-exp01/generated/cruip-simple-light",
+        "algorithm": "sha256-relative-path-file-digest-v1",
+        "fileCount": 22,
+        "sizeBytes": 2463677,
+        "sha256": "ecddbdf37d1affd1bf950c8314d920f0c23f7353f0f31635d88fc782c649146d",
+        "files": [
+          {
+            "path": "app/globals.css",
+            "sha256": "e7007fb3a43f21e95a2ea123e5c1a240f16ffc590e9a31c15e1219020d0366fa",
+            "sizeBytes": 5303
+          },
+          {
+            "path": "app/layout.tsx",
+            "sha256": "11eec0e1bd09614988d20fde1f11248d6fa1387c5c6b5cb1d8905b73721cbb83",
+            "sizeBytes": 404
+          },
+          {
+            "path": "app/page.tsx",
+            "sha256": "d2e624c2a1f8283f4bd9989237c658df214d8feb9ce9af1aa037f9c99f63dcf8",
+            "sizeBytes": 19234
+          },
+          {
+            "path": "next-env.d.ts",
+            "sha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+            "sizeBytes": 262
+          },
+          {
+            "path": "next.config.mjs",
+            "sha256": "a9efcd4551ec4d9101da830e825a669befa315c4577d1bbf05b49683cf0454a0",
+            "sizeBytes": 51
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "7b0de8b59b324c7b1848f6a4c5037a57c9d8b3ceb6ea4a2a044e97d1e6d81d22",
+            "sizeBytes": 35601
+          },
+          {
+            "path": "package.json",
+            "sha256": "b294a69d59a39a2ea84e37944b685398bd707f0a0abca72553d40d9868e4c5b1",
+            "sizeBytes": 464
+          },
+          {
+            "path": "public/assets/design-ir/201-256-node-export.png",
+            "sha256": "31942cf77c646ef2e6802d8a41246f51046ae67d266354944593c625ee7abcba",
+            "sizeBytes": 31333
+          },
+          {
+            "path": "public/assets/design-ir/201-282-node-export.png",
+            "sha256": "fb5333c8be10635f2280dadf68e77c4b9a1687f59df73fd73173f7fd85430277",
+            "sizeBytes": 1624076
+          },
+          {
+            "path": "public/assets/design-ir/201-295-node-export.png",
+            "sha256": "93c7cc88149bdf0185454418bb19f7b3bb4b42507f9b9959dd2f9b0365aa0271",
+            "sizeBytes": 17769
+          },
+          {
+            "path": "public/assets/design-ir/201-305-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-306-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-310-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-311-node-export.png",
+            "sha256": "d553c46fcb10edec6690c204de88459362446721d8f7df6afb7d14645430e51a",
+            "sizeBytes": 1967
+          },
+          {
+            "path": "public/assets/design-ir/201-316-node-export.png",
+            "sha256": "ceb76adf7c04592f65d325d3500aa3d4aaf48b73e595bb336e4fd356b9b2eaf9",
+            "sizeBytes": 62449
+          },
+          {
+            "path": "public/assets/design-ir/201-329-node-export.png",
+            "sha256": "dc2c3e079555387583304c95092ee5c71b68fbfdf2ce1b2466e1c4c7ad4cdba7",
+            "sizeBytes": 230358
+          },
+          {
+            "path": "public/assets/design-ir/201-483-node-export.png",
+            "sha256": "99b125b0d522ed8586ae144ac8e5fc9f6c60fd762885744dde87854aaaf8027e",
+            "sizeBytes": 1227
+          },
+          {
+            "path": "public/assets/design-ir/201-498-node-export.png",
+            "sha256": "ca994f0761053ae3339c2f0b88e8a3156137bf728116ee312799516baed143ee",
+            "sizeBytes": 906
+          },
+          {
+            "path": "public/assets/design-ir/201-61-node-export.png",
+            "sha256": "e001feff3d1c678c7e1d23507dc614c7a7ac64a73cc937006035f7c6ffcbb031",
+            "sizeBytes": 356423
+          },
+          {
+            "path": "public/assets/design-ir/201-8-node-export.png",
+            "sha256": "e18846db149b33b9da9b7a06ebfcb11427ca08696a17ca675de3ab1758a13bcd",
+            "sizeBytes": 46594
+          },
+          {
+            "path": "public/fonts/InterTight-Bold.woff2",
+            "sha256": "9c4f02f38678f2628292d66c4f7a1a6a06af7ffac4d279359b09074e7d0f1fe0",
+            "sizeBytes": 22748
+          },
+          {
+            "path": "tsconfig.json",
+            "sha256": "642202265069c4b3fce6775871c9cc2f87b23a2e7d37d9c87070c1599a8e3035",
+            "sizeBytes": 607
+          }
+        ],
+        "excludedDirectoryNames": [
+          ".git",
+          ".next",
+          "node_modules"
+        ]
+      }
+    },
+    "diff": {
+      "method": "sha256-relative-path-file-digest-v1",
+      "items": [
+        {
+          "path": "app/globals.css",
+          "changeType": "changed",
+          "acceptedSha256": "103b71d1c347138e44154731ae0c1d0a6ba4dd0028a652cf18564fd0c991e627",
+          "acceptedSizeBytes": 3570,
+          "candidateSha256": "e7007fb3a43f21e95a2ea123e5c1a240f16ffc590e9a31c15e1219020d0366fa",
+          "candidateSizeBytes": 5303,
+          "classification": "expected-capability-drift",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/globals.css.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator"
+        },
+        {
+          "path": "app/layout.tsx",
+          "changeType": "changed",
+          "acceptedSha256": "02bef05daf000d58024327a58b4e006f65e0df37d9fd0ebe23a89f4e00ed4ef1",
+          "acceptedSizeBytes": 296,
+          "candidateSha256": "11eec0e1bd09614988d20fde1f11248d6fa1387c5c6b5cb1d8905b73721cbb83",
+          "candidateSizeBytes": 404,
+          "classification": "expected-capability-drift",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/layout.tsx.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator"
+        },
+        {
+          "path": "app/page.tsx",
+          "changeType": "changed",
+          "acceptedSha256": "7ea5d27326fe7d8ee3467aabfc118ab8dce213830ebe2dca2e29210ab59c1302",
+          "acceptedSizeBytes": 19374,
+          "candidateSha256": "d2e624c2a1f8283f4bd9989237c658df214d8feb9ce9af1aa037f9c99f63dcf8",
+          "candidateSizeBytes": 19234,
+          "classification": "expected-capability-drift",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/page.tsx.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator"
+        },
+        {
+          "path": "package-lock.json",
+          "changeType": "changed",
+          "acceptedSha256": "feafe80774fadc8d119c74da416e10177c92eb224defa65df55d4e118dbb3413",
+          "acceptedSizeBytes": 34564,
+          "candidateSha256": "7b0de8b59b324c7b1848f6a4c5037a57c9d8b3ceb6ea4a2a044e97d1e6d81d22",
+          "candidateSizeBytes": 35601,
+          "classification": "semantic-output-drift",
+          "blocking": true,
+          "evidence": [
+            "Package manifest runtime fields changed; dependency semantics may affect generated output."
+          ],
+          "owner": "agent-environment"
+        },
+        {
+          "path": "package.json",
+          "changeType": "changed",
+          "acceptedSha256": "577785c2c9a7231e63c107942cd4c26f51a6932a4cf4fab940da0cf8d5ff3cb0",
+          "acceptedSizeBytes": 459,
+          "candidateSha256": "b294a69d59a39a2ea84e37944b685398bd707f0a0abca72553d40d9868e4c5b1",
+          "candidateSizeBytes": 464,
+          "classification": "semantic-output-drift",
+          "blocking": true,
+          "evidence": [
+            "Package manifest runtime fields changed; dependency semantics may affect generated output."
+          ],
+          "owner": "agent-environment"
+        }
+      ]
+    },
+    "generatedSourceDrift": {
+      "status": "blocking",
+      "items": [
+        {
+          "path": "app/globals.css",
+          "classification": "expected-capability-drift",
+          "semanticRisk": "output",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/globals.css.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator",
+          "allowedClaims": [
+            "Candidate implementation may complete within the verified runtime, responsive, maintainability, and visual scope."
+          ],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        },
+        {
+          "path": "app/layout.tsx",
+          "classification": "expected-capability-drift",
+          "semanticRisk": "output",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/layout.tsx.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator",
+          "allowedClaims": [
+            "Candidate implementation may complete within the verified runtime, responsive, maintainability, and visual scope."
+          ],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        },
+        {
+          "path": "app/page.tsx",
+          "classification": "expected-capability-drift",
+          "semanticRisk": "output",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/page.tsx.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator",
+          "allowedClaims": [
+            "Candidate implementation may complete within the verified runtime, responsive, maintainability, and visual scope."
+          ],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        },
+        {
+          "path": "package-lock.json",
+          "classification": "semantic-output-drift",
+          "semanticRisk": "output",
+          "blocking": true,
+          "evidence": [
+            "Package manifest runtime fields changed; dependency semantics may affect generated output."
+          ],
+          "owner": "agent-environment",
+          "nextAction": "split dependency/runtime change or prove runtime equivalence before candidate completion",
+          "allowedClaims": [],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        },
+        {
+          "path": "package.json",
+          "classification": "semantic-output-drift",
+          "semanticRisk": "output",
+          "blocking": true,
+          "evidence": [
+            "Package manifest runtime fields changed; dependency semantics may affect generated output."
+          ],
+          "owner": "agent-environment",
+          "nextAction": "split dependency/runtime change or prove runtime equivalence before candidate completion",
+          "allowedClaims": [],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        }
+      ],
+      "reasons": [
+        "package-lock.json is semantic-output-drift; split dependency/runtime change or prove runtime equivalence before candidate completion.",
+        "package.json is semantic-output-drift; split dependency/runtime change or prove runtime equivalence before candidate completion."
+      ],
+      "allowedClaims": [],
+      "forbiddenClaims": [
+        "Stable mismatch reduction is not proven by generated-source drift classification.",
+        "Capability promotion is not proven by generated-source drift classification.",
+        "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+        "Global generator improvement is not proven by generated-source drift classification."
+      ]
+    }
+  }
+}

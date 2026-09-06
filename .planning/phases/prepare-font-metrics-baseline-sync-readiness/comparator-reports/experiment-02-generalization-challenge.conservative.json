@@ -1,0 +1,636 @@
+{
+  "experimentId": "experiment-02-generalization-challenge",
+  "acceptedRoot": "examples/experiment-02-generalization-challenge/generated/app",
+  "candidateRoot": "examples/experiment-02-generalization-challenge/artifacts/candidates/font-metrics-gate-exp02/generated/app",
+  "expectedCapabilityPaths": [
+    "app/globals.css",
+    "app/page.tsx",
+    "app/layout.tsx"
+  ],
+  "report": {
+    "schemaVersion": "delivery-runner.generated-source-comparator.v1",
+    "generatedAt": "2026-09-06T06:21:00.606Z",
+    "comparedRoots": {
+      "acceptedRoot": "examples/experiment-02-generalization-challenge/generated/app",
+      "candidateRoot": "examples/experiment-02-generalization-challenge/artifacts/candidates/font-metrics-gate-exp02/generated/app"
+    },
+    "inventory": {
+      "accepted": {
+        "root": "examples/experiment-02-generalization-challenge/generated/app",
+        "algorithm": "sha256-relative-path-file-digest-v1",
+        "fileCount": 50,
+        "sizeBytes": 392718,
+        "sha256": "94433a7e599242c326685eba05bfe44fd63747425c06f69234f2fc471882a282",
+        "files": [
+          {
+            "path": "app/globals.css",
+            "sha256": "6dc6b6cd951f1736e665a57d5fd3e3da20cc6359b831aceec86e090f5bb1c457",
+            "sizeBytes": 5127
+          },
+          {
+            "path": "app/layout.tsx",
+            "sha256": "5aa2093fb69d80c2c401bef730aceb557d21f2eb03c5872d10131be77ee8fd16",
+            "sizeBytes": 560
+          },
+          {
+            "path": "app/page.tsx",
+            "sha256": "89a5b55e9dc67dc483c97d845875402badd3c5e51a66190ee6cbd2d7704fdf2c",
+            "sizeBytes": 54521
+          },
+          {
+            "path": "next-env.d.ts",
+            "sha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+            "sizeBytes": 262
+          },
+          {
+            "path": "next.config.mjs",
+            "sha256": "a9efcd4551ec4d9101da830e825a669befa315c4577d1bbf05b49683cf0454a0",
+            "sizeBytes": 51
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "cb1b8f4bdb454dcc542c291ad1a0962645f7458177df8255414299c99134482f",
+            "sizeBytes": 35641
+          },
+          {
+            "path": "package.json",
+            "sha256": "ca545df41d248fe5e2850137e32c3126c7253780100fcee770a309f2480391a0",
+            "sizeBytes": 484
+          },
+          {
+            "path": "public/assets/design-ir/1-16014-node-export.png",
+            "sha256": "611aee9ffe5dde78ed900a6754c6f582a2f7d208996936203b39c734a2fd0e0c",
+            "sizeBytes": 1791
+          },
+          {
+            "path": "public/assets/design-ir/1-16051-node-export.png",
+            "sha256": "43588e97c5cb06cd460e8dbe01e05b3a0490cd22112e2b7d097ad8fa1e23e8b7",
+            "sizeBytes": 109723
+          },
+          {
+            "path": "public/assets/design-ir/1-16077-node-export.png",
+            "sha256": "77a4422ed187b1e5048e3633a307d38208cbbade7117018a2a3e7dcc8413bbd8",
+            "sizeBytes": 70947
+          },
+          {
+            "path": "public/assets/design-ir/1-16080-node-export.png",
+            "sha256": "92cf35da476af7b35c6db7eccc7a119b51041f2fbf8a9d9456f215edbfee2178",
+            "sizeBytes": 78037
+          },
+          {
+            "path": "public/assets/design-ir/1-16175-node-export.png",
+            "sha256": "8b8a05cc85f88d63a9f4973565f72c41220166ab70ff761c847e4c450d61c3b2",
+            "sizeBytes": 1790
+          },
+          {
+            "path": "public/assets/design-ir/1-16184-node-export.png",
+            "sha256": "11dde757696668884c57d5ed4c47071df919f233653711fed2edf5bb93c4047b",
+            "sizeBytes": 1884
+          },
+          {
+            "path": "public/assets/design-ir/1-22499-node-export.png",
+            "sha256": "fda673b0a19aa8ef74d9367bed251474acd864e9258aee5503339aabce58708e",
+            "sizeBytes": 719
+          },
+          {
+            "path": "public/assets/design-ir/1-22501-node-export.png",
+            "sha256": "7447b72fa14c5071fe9a4e36b0726695dbe9762256d24118363a45774bd94310",
+            "sizeBytes": 1051
+          },
+          {
+            "path": "public/assets/design-ir/1-22503-node-export.png",
+            "sha256": "dea2a0187c41cfacd61f5933d5355bbe30bfda102ab9e541229f8bc405cd2c34",
+            "sizeBytes": 1313
+          },
+          {
+            "path": "public/assets/design-ir/1-22505-node-export.png",
+            "sha256": "1a6b31d0998eab1a69fb59621985810d990e68d16f0983e94c7073f7d849bdc8",
+            "sizeBytes": 925
+          },
+          {
+            "path": "public/assets/design-ir/1-22507-node-export.png",
+            "sha256": "265ede3c933fd966bbd8f550c341d1178d11c5200ba98e9a2773277cd991613e",
+            "sizeBytes": 335
+          },
+          {
+            "path": "public/assets/design-ir/1-22509-node-export.png",
+            "sha256": "265ede3c933fd966bbd8f550c341d1178d11c5200ba98e9a2773277cd991613e",
+            "sizeBytes": 335
+          },
+          {
+            "path": "public/assets/design-ir/1-22511-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22513-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22515-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22517-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22519-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22521-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22523-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22525-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22529-node-export.png",
+            "sha256": "ac3fdcc8b7f940edc3697bdf306d631d11081090bc40bf9e80606c572adf9a41",
+            "sizeBytes": 14307
+          },
+          {
+            "path": "public/assets/design-ir/1-22572-node-export.png",
+            "sha256": "78d221c28dddbe4718367362e38e91d08ae768e777ecc5117b153f5168ff2e26",
+            "sizeBytes": 628
+          },
+          {
+            "path": "public/assets/design-ir/1-22577-node-export.png",
+            "sha256": "61735283a293a7c08d289f0a4c019232984499045ac7cccf099ef2958cd44721",
+            "sizeBytes": 1722
+          },
+          {
+            "path": "public/assets/design-ir/1-22796-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22798-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22800-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22802-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22804-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22806-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22808-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22810-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22812-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22814-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22823-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22825-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22827-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22829-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22831-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22833-node-export.png",
+            "sha256": "3848a8666d6039b98d6295c12004efc51a4589ab1b2ada363c15b2771ae2d438",
+            "sizeBytes": 332
+          },
+          {
+            "path": "public/assets/design-ir/1-22835-node-export.png",
+            "sha256": "3848a8666d6039b98d6295c12004efc51a4589ab1b2ada363c15b2771ae2d438",
+            "sizeBytes": 332
+          },
+          {
+            "path": "public/assets/design-ir/1-22837-node-export.png",
+            "sha256": "cd72e125cd71a0a0e464fd003a2d1ce7f5de771db9a92715ddf382319822f089",
+            "sizeBytes": 302
+          },
+          {
+            "path": "public/assets/design-ir/1-22839-node-export.png",
+            "sha256": "3848a8666d6039b98d6295c12004efc51a4589ab1b2ada363c15b2771ae2d438",
+            "sizeBytes": 332
+          },
+          {
+            "path": "tsconfig.json",
+            "sha256": "642202265069c4b3fce6775871c9cc2f87b23a2e7d37d9c87070c1599a8e3035",
+            "sizeBytes": 607
+          }
+        ],
+        "excludedDirectoryNames": [
+          ".git",
+          ".next",
+          "node_modules"
+        ]
+      },
+      "candidate": {
+        "root": "examples/experiment-02-generalization-challenge/artifacts/candidates/font-metrics-gate-exp02/generated/app",
+        "algorithm": "sha256-relative-path-file-digest-v1",
+        "fileCount": 50,
+        "sizeBytes": 392660,
+        "sha256": "b29de6cb3293b33974b4fc3be6587602f38efbda758c1dbf0aca8215b7e2e51a",
+        "files": [
+          {
+            "path": "app/globals.css",
+            "sha256": "6dc6b6cd951f1736e665a57d5fd3e3da20cc6359b831aceec86e090f5bb1c457",
+            "sizeBytes": 5127
+          },
+          {
+            "path": "app/layout.tsx",
+            "sha256": "5aa2093fb69d80c2c401bef730aceb557d21f2eb03c5872d10131be77ee8fd16",
+            "sizeBytes": 560
+          },
+          {
+            "path": "app/page.tsx",
+            "sha256": "8fc25155e0532e9a6fdeded6cb57117efe09f5c0df3ae1ab27d64722d9c41af2",
+            "sizeBytes": 54463
+          },
+          {
+            "path": "next-env.d.ts",
+            "sha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+            "sizeBytes": 262
+          },
+          {
+            "path": "next.config.mjs",
+            "sha256": "a9efcd4551ec4d9101da830e825a669befa315c4577d1bbf05b49683cf0454a0",
+            "sizeBytes": 51
+          },
+          {
+            "path": "package-lock.json",
+            "sha256": "9f12eca1ff161339a943e06786caf8f90155199e53a1d04252d2d7d69c8732e3",
+            "sizeBytes": 35641
+          },
+          {
+            "path": "package.json",
+            "sha256": "ca545df41d248fe5e2850137e32c3126c7253780100fcee770a309f2480391a0",
+            "sizeBytes": 484
+          },
+          {
+            "path": "public/assets/design-ir/1-16014-node-export.png",
+            "sha256": "611aee9ffe5dde78ed900a6754c6f582a2f7d208996936203b39c734a2fd0e0c",
+            "sizeBytes": 1791
+          },
+          {
+            "path": "public/assets/design-ir/1-16051-node-export.png",
+            "sha256": "43588e97c5cb06cd460e8dbe01e05b3a0490cd22112e2b7d097ad8fa1e23e8b7",
+            "sizeBytes": 109723
+          },
+          {
+            "path": "public/assets/design-ir/1-16077-node-export.png",
+            "sha256": "77a4422ed187b1e5048e3633a307d38208cbbade7117018a2a3e7dcc8413bbd8",
+            "sizeBytes": 70947
+          },
+          {
+            "path": "public/assets/design-ir/1-16080-node-export.png",
+            "sha256": "92cf35da476af7b35c6db7eccc7a119b51041f2fbf8a9d9456f215edbfee2178",
+            "sizeBytes": 78037
+          },
+          {
+            "path": "public/assets/design-ir/1-16175-node-export.png",
+            "sha256": "8b8a05cc85f88d63a9f4973565f72c41220166ab70ff761c847e4c450d61c3b2",
+            "sizeBytes": 1790
+          },
+          {
+            "path": "public/assets/design-ir/1-16184-node-export.png",
+            "sha256": "11dde757696668884c57d5ed4c47071df919f233653711fed2edf5bb93c4047b",
+            "sizeBytes": 1884
+          },
+          {
+            "path": "public/assets/design-ir/1-22499-node-export.png",
+            "sha256": "fda673b0a19aa8ef74d9367bed251474acd864e9258aee5503339aabce58708e",
+            "sizeBytes": 719
+          },
+          {
+            "path": "public/assets/design-ir/1-22501-node-export.png",
+            "sha256": "7447b72fa14c5071fe9a4e36b0726695dbe9762256d24118363a45774bd94310",
+            "sizeBytes": 1051
+          },
+          {
+            "path": "public/assets/design-ir/1-22503-node-export.png",
+            "sha256": "dea2a0187c41cfacd61f5933d5355bbe30bfda102ab9e541229f8bc405cd2c34",
+            "sizeBytes": 1313
+          },
+          {
+            "path": "public/assets/design-ir/1-22505-node-export.png",
+            "sha256": "1a6b31d0998eab1a69fb59621985810d990e68d16f0983e94c7073f7d849bdc8",
+            "sizeBytes": 925
+          },
+          {
+            "path": "public/assets/design-ir/1-22507-node-export.png",
+            "sha256": "265ede3c933fd966bbd8f550c341d1178d11c5200ba98e9a2773277cd991613e",
+            "sizeBytes": 335
+          },
+          {
+            "path": "public/assets/design-ir/1-22509-node-export.png",
+            "sha256": "265ede3c933fd966bbd8f550c341d1178d11c5200ba98e9a2773277cd991613e",
+            "sizeBytes": 335
+          },
+          {
+            "path": "public/assets/design-ir/1-22511-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22513-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22515-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22517-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22519-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22521-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22523-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22525-node-export.png",
+            "sha256": "203fb1fb341972382e97cac1779358d122fd10bed5ac8dd99ded03966afaf02a",
+            "sizeBytes": 520
+          },
+          {
+            "path": "public/assets/design-ir/1-22529-node-export.png",
+            "sha256": "ac3fdcc8b7f940edc3697bdf306d631d11081090bc40bf9e80606c572adf9a41",
+            "sizeBytes": 14307
+          },
+          {
+            "path": "public/assets/design-ir/1-22572-node-export.png",
+            "sha256": "78d221c28dddbe4718367362e38e91d08ae768e777ecc5117b153f5168ff2e26",
+            "sizeBytes": 628
+          },
+          {
+            "path": "public/assets/design-ir/1-22577-node-export.png",
+            "sha256": "61735283a293a7c08d289f0a4c019232984499045ac7cccf099ef2958cd44721",
+            "sizeBytes": 1722
+          },
+          {
+            "path": "public/assets/design-ir/1-22796-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22798-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22800-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22802-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22804-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22806-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22808-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22810-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22812-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22814-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22823-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22825-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22827-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22829-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22831-node-export.png",
+            "sha256": "d7c95248012836d915f8fee9dffa3ff6077b5efb82191f6ded71a2cd148caacf",
+            "sizeBytes": 300
+          },
+          {
+            "path": "public/assets/design-ir/1-22833-node-export.png",
+            "sha256": "3848a8666d6039b98d6295c12004efc51a4589ab1b2ada363c15b2771ae2d438",
+            "sizeBytes": 332
+          },
+          {
+            "path": "public/assets/design-ir/1-22835-node-export.png",
+            "sha256": "3848a8666d6039b98d6295c12004efc51a4589ab1b2ada363c15b2771ae2d438",
+            "sizeBytes": 332
+          },
+          {
+            "path": "public/assets/design-ir/1-22837-node-export.png",
+            "sha256": "cd72e125cd71a0a0e464fd003a2d1ce7f5de771db9a92715ddf382319822f089",
+            "sizeBytes": 302
+          },
+          {
+            "path": "public/assets/design-ir/1-22839-node-export.png",
+            "sha256": "3848a8666d6039b98d6295c12004efc51a4589ab1b2ada363c15b2771ae2d438",
+            "sizeBytes": 332
+          },
+          {
+            "path": "tsconfig.json",
+            "sha256": "642202265069c4b3fce6775871c9cc2f87b23a2e7d37d9c87070c1599a8e3035",
+            "sizeBytes": 607
+          }
+        ],
+        "excludedDirectoryNames": [
+          ".git",
+          ".next",
+          "node_modules"
+        ]
+      }
+    },
+    "diff": {
+      "method": "sha256-relative-path-file-digest-v1",
+      "items": [
+        {
+          "path": "app/page.tsx",
+          "changeType": "changed",
+          "acceptedSha256": "89a5b55e9dc67dc483c97d845875402badd3c5e51a66190ee6cbd2d7704fdf2c",
+          "acceptedSizeBytes": 54521,
+          "candidateSha256": "8fc25155e0532e9a6fdeded6cb57117efe09f5c0df3ae1ab27d64722d9c41af2",
+          "candidateSizeBytes": 54463,
+          "classification": "expected-capability-drift",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/page.tsx.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator"
+        },
+        {
+          "path": "package-lock.json",
+          "changeType": "changed",
+          "acceptedSha256": "cb1b8f4bdb454dcc542c291ad1a0962645f7458177df8255414299c99134482f",
+          "acceptedSizeBytes": 35641,
+          "candidateSha256": "9f12eca1ff161339a943e06786caf8f90155199e53a1d04252d2d7d69c8732e3",
+          "candidateSizeBytes": 35641,
+          "classification": "dependency-drift",
+          "blocking": false,
+          "evidence": [
+            "Package manifest runtime fields are unchanged; dependency drift is limited to non-runtime manifest fields or lockfile resolution metadata."
+          ],
+          "owner": "agent-environment"
+        }
+      ]
+    },
+    "generatedSourceDrift": {
+      "status": "non-blocking",
+      "items": [
+        {
+          "path": "app/page.tsx",
+          "classification": "expected-capability-drift",
+          "semanticRisk": "output",
+          "blocking": false,
+          "evidence": [
+            "Path is in expected capability Font Metrics and Fallback: app/page.tsx.",
+            "Candidate completion still requires passed visual diff evidence for output-affecting capability drift."
+          ],
+          "owner": "project-generator",
+          "allowedClaims": [
+            "Candidate implementation may complete within the verified runtime, responsive, maintainability, and visual scope."
+          ],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        },
+        {
+          "path": "package-lock.json",
+          "classification": "dependency-drift",
+          "semanticRisk": "low",
+          "blocking": false,
+          "evidence": [
+            "Package manifest runtime fields are unchanged; dependency drift is limited to non-runtime manifest fields or lockfile resolution metadata."
+          ],
+          "owner": "agent-environment",
+          "allowedClaims": [
+            "Candidate implementation may complete within the verified runtime, responsive, maintainability, and visual scope."
+          ],
+          "forbiddenClaims": [
+            "Stable mismatch reduction is not proven by generated-source drift classification.",
+            "Capability promotion is not proven by generated-source drift classification.",
+            "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+            "Global generator improvement is not proven by generated-source drift classification."
+          ]
+        }
+      ],
+      "reasons": [],
+      "allowedClaims": [
+        "Candidate implementation may complete within the verified runtime, responsive, maintainability, and visual scope."
+      ],
+      "forbiddenClaims": [
+        "Stable mismatch reduction is not proven by generated-source drift classification.",
+        "Capability promotion is not proven by generated-source drift classification.",
+        "Accepted baseline replacement is not allowed without a separate baseline-sync decision.",
+        "Global generator improvement is not proven by generated-source drift classification."
+      ]
+    }
+  }
+}
