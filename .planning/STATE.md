@@ -2,6 +2,6 @@
 
 - **Project:** design-to-production
 - **OpenSpec Change:** none
-- **Last Archived Change:** archive/2026-09-05-select-next-generator-capability-from-region-attribution
-- **Status:** archived select-next-generator-capability-from-region-attribution
-- **GSD Phase:** select-next-generator-capability-from-region-attribution
+- **Last Archived Change:** archive/2026-09-06-implement-layout-stack-repeated-section-composition
+- **Status:** archived implement-layout-stack-repeated-section-composition
+- **GSD Phase:** implement-layout-stack-repeated-section-composition

@@ -2,6 +2,12 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
+  compileLayoutStack,
+  layoutStackAppliesToSection,
+  type LayoutStackReport,
+} from './layout-stack.ts';
+import { renderLayoutStackCss } from './layout-stack-css.ts';
+import {
   compileResponsiveConstraints,
   type ResponsiveConstraintsReport,
 } from './responsive-constraints.ts';
@@ -15,6 +21,15 @@ import {
   type TypographyReport,
 } from './typography-capability.ts';
 import { quoteStyleString, renderFontFaceCss, roundCssNumber } from './typography-css.ts';
+
+export {
+  compileLayoutStack,
+  layoutStackAppliesToSection,
+  type LayoutStackAppliedSection,
+  type LayoutStackFinding,
+  type LayoutStackReport,
+  type LayoutStackUnsupportedSection,
+} from './layout-stack.ts';
 
 export interface DesignIrV0Like {
   schemaVersion: string;
@@ -225,6 +240,7 @@ export interface GeneratedProject {
   framework: 'nextjs';
   projectName: string;
   files: GeneratedProjectFile[];
+  layoutStackReport: LayoutStackReport;
   typographyReport: TypographyReport;
   responsiveConstraintsReport: ResponsiveConstraintsReport;
 }
@@ -243,6 +259,7 @@ export interface ProjectGenerationStageResult {
   designIrPath: string;
   outputDirectory: string;
   generatedFiles: string[];
+  layoutStackReport: LayoutStackReport;
   typographyReport: TypographyReport;
   responsiveConstraintsReport: ResponsiveConstraintsReport;
   generatedAt: string;
@@ -260,6 +277,10 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
     sections: input.designIr.sections,
     usePageCoordinates,
   });
+  const layoutStackReport = compileLayoutStack({
+    sections: input.designIr.sections,
+    usePageCoordinates,
+  });
   const typographyReport = collectTypographyReport(
     input.designIr.sections.flatMap((section) => section.text.map((text) => ({
       typography: text.typography,
@@ -271,6 +292,7 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
   return {
     framework: 'nextjs',
     projectName,
+    layoutStackReport,
     typographyReport,
     responsiveConstraintsReport,
     files: [
@@ -292,11 +314,11 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
       },
       {
         path: 'app/page.tsx',
-        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates),
+        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates, layoutStackReport),
       },
       {
         path: 'app/globals.css',
-        contents: renderGlobalCss(input.designIr, responsiveConstraintsReport),
+        contents: renderGlobalCss(input.designIr, responsiveConstraintsReport, layoutStackReport),
       },
       ...fontFiles,
       ...assetFiles,
@@ -343,6 +365,7 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
     designIrPath: input.designIrPath,
     outputDirectory: input.outputDirectory,
     generatedFiles: project.files.map((file) => file.path),
+    layoutStackReport: project.layoutStackReport,
     typographyReport: project.typographyReport,
     responsiveConstraintsReport: project.responsiveConstraintsReport,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
@@ -463,13 +486,18 @@ function createFontAvailability(designIr: DesignIrV0Like, bundledInterWeights: n
   };
 }
 
-function renderPage(designIr: DesignIrV0Like, fontAvailability: FontAvailability, usePageCoordinates: boolean): string {
+function renderPage(
+  designIr: DesignIrV0Like,
+  fontAvailability: FontAvailability,
+  usePageCoordinates: boolean,
+  layoutStackReport: LayoutStackReport
+): string {
   const pageClassName = usePageCoordinates ? 'page-shell page-shell-bounds' : 'page-shell';
   const pageStyle = usePageCoordinates
     ? ` style={{ width: ${roundCssNumber(designIr.page.width)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
     : '';
   const sections = sectionsForRendering(designIr.sections, usePageCoordinates)
-    .map((section) => renderSection(section, designIr.page.id, usePageCoordinates, fontAvailability))
+    .map((section) => renderSection(section, designIr.page.id, usePageCoordinates, fontAvailability, layoutStackReport))
     .join('\n\n');
 
   return `const sourceArtifact = ${JSON.stringify(designIr.sourceArtifact, null, 2)};
@@ -511,14 +539,16 @@ function renderSection(
   section: DesignIrSectionLike,
   rootNodeId: string | undefined,
   usePageCoordinates: boolean,
-  fontAvailability: FontAvailability
+  fontAvailability: FontAvailability,
+  layoutStackReport: LayoutStackReport
 ): string {
   const tagName = section.kind === 'header' ? 'header' : section.kind === 'footer' ? 'footer' : 'section';
   const sectionKind = section.kind ? ` data-section-kind="${escapeAttribute(section.kind)}"` : '';
   const sourceVisualClass = section.sourceNode?.visualStyle ? ' section-source-visual' : '';
-  const className = `section ${sectionClassName(section)}${section.sourceNode?.bounds ? ' section-bounds' : ''}${usePageCoordinates && section.sourceNode?.bounds ? ' section-page-positioned' : ''}${sourceVisualClass}`;
+  const layoutStackClass = layoutStackAppliesToSection(layoutStackReport, section.id) ? ' section-layout-stack' : '';
+  const className = `section ${sectionClassName(section)}${section.sourceNode?.bounds ? ' section-bounds' : ''}${usePageCoordinates && section.sourceNode?.bounds ? ' section-page-positioned' : ''}${sourceVisualClass}${layoutStackClass}`;
   const sectionStyle = sectionStyleFromBounds(section.sourceNode?.bounds, usePageCoordinates, section.sourceNode?.visualStyle);
-  const contentClassName = `${section.sourceNode?.bounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}`;
+  const contentClassName = `${section.sourceNode?.bounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}${layoutStackClass ? ' section-layout-stack-content' : ''}`;
   const contentStyle = section.sourceNode?.bounds?.width ? ` style={{ maxWidth: ${roundCssNumber(section.sourceNode.bounds.width)} }}` : '';
   const backgrounds = renderSectionBackgroundLayers(section.sourceNode?.visualStyle).join('\n');
   const decorations = renderSectionDecorations(section).join('\n');
@@ -747,13 +777,18 @@ function cssBoxShadow(boxShadows: NonNullable<SourceSectionVisualStyle['boxShado
     .join(', ');
 }
 
-function renderGlobalCss(designIr: DesignIrV0Like, responsiveConstraintsReport: ResponsiveConstraintsReport): string {
+function renderGlobalCss(
+  designIr: DesignIrV0Like,
+  responsiveConstraintsReport: ResponsiveConstraintsReport,
+  layoutStackReport: LayoutStackReport
+): string {
   const primaryTextColor = designIr.tokens.colors['color.text.primary'] ?? '#111827';
   const backgroundColor = designIr.tokens.colors['color.background'] ?? '#ffffff';
   const defaultGap = firstSpacingValue(designIr.tokens.spacing) ?? 24;
   const displayTypography = firstTypographyValue(designIr.tokens.typography);
   const fontFaceCss = renderFontFaceCss(designIr.sourceArtifact.fontAssets ?? []);
   const responsiveConstraintsCss = renderResponsiveConstraintsCss(responsiveConstraintsReport);
+  const layoutStackCss = renderLayoutStackCss(layoutStackReport);
 
   return `${fontFaceCss}:root {
   --color-text-primary: ${primaryTextColor};
@@ -963,6 +998,7 @@ p {
   z-index: 1;
 }
 ${responsiveConstraintsCss}
+${layoutStackCss}
 
 .layout-note {
   color: #92400e;

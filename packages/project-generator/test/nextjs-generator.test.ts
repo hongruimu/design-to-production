@@ -617,6 +617,23 @@ test('derives pricing cards and FAQ separators from semantic source bounds', () 
   assert.match(css, /\.faq-separator-decoration \{[\s\S]*height: 1px;[\s\S]*background: #e5e7eb;/);
 });
 
+test('applies Layout Stack only to supported repeated sections with fallback findings', () => {
+  const project = generateNextJsProject({ designIr: designIrWithSemanticSectionDecorations, projectName: 'Responsive Landing Page' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.equal(project.layoutStackReport.capability, 'Layout Stack / Repeated Section Composition');
+  assert.equal(project.layoutStackReport.applied, true);
+  assert.deepEqual(project.layoutStackReport.appliedSections.map((section) => section.sectionId), ['pricing']);
+  assert.equal(project.layoutStackReport.unsupportedSections[0]?.sectionId, 'faq');
+  assert.equal(project.layoutStackReport.findings.at(-1)?.code, 'layout-stack-applied');
+  assert.match(page, /<section className="section section-pricing section-bounds section-page-positioned section-layout-stack" data-section-kind="pricing"/);
+  assert.match(page, /<div className="section-content section-content-bounds section-layout-stack-content" style=\{\{ maxWidth: 1440 \}\}>/);
+  assert.doesNotMatch(page, /section-faq section-bounds section-page-positioned section-layout-stack/);
+  assert.match(css, /\.section-layout-stack-content \{[\s\S]*align-items: stretch;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-layout-stack-content \{[\s\S]*display: grid;/);
+});
+
 test('renders Figma text linear gradients as clipped text fills', () => {
   const project = generateNextJsProject({ designIr: designIrWithGradientText, projectName: 'Cruip Simple Light' });
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';

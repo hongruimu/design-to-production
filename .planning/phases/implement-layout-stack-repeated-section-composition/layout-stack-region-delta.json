@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "project-generator.layout-stack-region-delta.v0",
+  "generatedAt": "2026-09-05T15:33:44.407Z",
+  "previous": {
+    "label": "responsive-constraints-impl-exp02c",
+    "totalMismatchPixels": 17534,
+    "visualReportPath": "examples/experiment-02-generalization-challenge/artifacts/candidates/responsive-constraints-impl-exp02c/artifacts/verification-report.json"
+  },
+  "current": {
+    "label": "layout-stack-impl-exp02c",
+    "totalMismatchPixels": 17534,
+    "visualReportPath": "examples/experiment-02-generalization-challenge/artifacts/candidates/layout-stack-impl-exp02c/artifacts/verification-report.json"
+  },
+  "totalDeltaPixels": 0,
+  "regions": [
+    {
+      "name": "Header",
+      "kind": null,
+      "previousMismatchPixels": null,
+      "currentMismatchPixels": null,
+      "deltaPixels": null,
+      "previousMismatchRatio": null,
+      "currentMismatchRatio": null,
+      "candidateHints": []
+    },
+    {
+      "name": "Hero",
+      "kind": "hero",
+      "previousMismatchPixels": 1076,
+      "currentMismatchPixels": 1076,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.005474155474155474,
+      "currentMismatchRatio": 0.005474155474155474,
+      "candidateHints": [
+        "Responsive Constraints"
+      ]
+    },
+    {
+      "name": "Features",
+      "kind": "feature-section",
+      "previousMismatchPixels": 3432,
+      "currentMismatchPixels": 3432,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.008065425831923293,
+      "currentMismatchRatio": 0.008065425831923293,
+      "candidateHints": [
+        "Layout Stack"
+      ]
+    },
+    {
+      "name": "Social proof",
+      "kind": "social-proof",
+      "previousMismatchPixels": 2829,
+      "currentMismatchPixels": 2829,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.01493979721166033,
+      "currentMismatchRatio": 0.01493979721166033,
+      "candidateHints": [
+        "Unclassified"
+      ]
+    },
+    {
+      "name": "Testimonials",
+      "kind": "testimonial",
+      "previousMismatchPixels": 2475,
+      "currentMismatchPixels": 2475,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.01606308411214953,
+      "currentMismatchRatio": 0.01606308411214953,
+      "candidateHints": [
+        "Layout Stack"
+      ]
+    },
+    {
+      "name": "Pricing",
+      "kind": "pricing",
+      "previousMismatchPixels": 3648,
+      "currentMismatchPixels": 3648,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.01099060014461316,
+      "currentMismatchRatio": 0.01099060014461316,
+      "candidateHints": [
+        "Layout Stack"
+      ]
+    },
+    {
+      "name": "FAQ",
+      "kind": "faq",
+      "previousMismatchPixels": 2174,
+      "currentMismatchPixels": 2174,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.009835323923271806,
+      "currentMismatchRatio": 0.009835323923271806,
+      "candidateHints": [
+        "Unclassified"
+      ]
+    },
+    {
+      "name": "Footer",
+      "kind": "footer",
+      "previousMismatchPixels": 1218,
+      "currentMismatchPixels": 1218,
+      "deltaPixels": 0,
+      "previousMismatchRatio": 0.006288723667905824,
+      "currentMismatchRatio": 0.006288723667905824,
+      "candidateHints": [
+        "Responsive Constraints"
+      ]
+    }
+  ],
+  "allowedClaims": [
+    "Layout Stack implementation has evidence-covered output for Experiment 02 and can be compared against the previous candidate within this run scope."
+  ],
+  "forbiddenClaims": [
+    "This does not prove stable mismatch reduction.",
+    "This does not promote Layout Stack.",
+    "This does not replace accepted baselines.",
+    "This does not prove global generator improvement."
+  ]
+}
