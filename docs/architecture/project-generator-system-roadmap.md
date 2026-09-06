@@ -18,9 +18,9 @@ Its job is to keep generator capability work deterministic, evidence-driven, and
 
 The experiments established that the delivery workflow can ingest Figma artifacts, generate runnable web output, capture browser screenshots, and record visual evidence. Experiment 02 also proved that tool stability and evidence handling can improve without necessarily improving `project-generator` fidelity.
 
-The first selected capability slice, `Font Metrics and Fallback`, has been implemented as a bounded seam and archived as `implementation-complete-not-promoted`. Covered Experiment 01/02 evidence proves visual safety, with Experiment 01 slightly improved and Experiment 02 neutral, but generated-source baseline synchronization and stable capability promotion remain deferred.
+`Font Metrics and Fallback`, `Responsive Constraints`, and `Layout Stack / Repeated Section Composition` have each been implemented as bounded seams and archived as implementation-complete but not promoted. Covered visual evidence proves safety for the relevant Experiment 01/02 runs; Font Metrics shows a small Experiment 01 improvement and neutral Experiment 02 result, while Responsive Constraints and Layout Stack remain neutral in the covered Experiment 02 evidence.
 
-The next system-level improvement must therefore reconcile residual mismatch attribution, generated-source drift normalization, and baseline-sync readiness before another output-affecting generator capability is implemented. `Layout Stack`, `Responsive Constraints`, `Asset and Vector Handling`, `Token and Theme Emission`, and Typography stabilization remain candidates, not defaults.
+The next system-level improvement must evaluate these implemented seams before adding more output-affecting generator behavior. Promotion readiness must separate implementation completion, visual safety, visual delta, capability effect, generated-source drift, baseline-sync readiness, holdout/cross-experiment evidence, and architecture drift. `Asset and Vector Handling`, `Token and Theme Emission`, and other generator capabilities remain future candidates, not defaults.
 
 When those gates block direct implementation but more evidence is needed to rank candidates, the project uses governed discovery probes. A discovery probe may generate isolated candidate output and visual/source evidence, but it cannot replace accepted baselines, promote a capability, or claim stable mismatch reduction.
 
@@ -51,15 +51,14 @@ Generated-source candidate evaluation separates strict replay, implementation, a
 
 ## Near-Term Work Queue
 
-1. **Font Metrics and Fallback**: implemented as a bounded seam; keep promotion and accepted generated-source baseline replacement deferred until separate evidence supports them.
-2. **Residual Mismatch Attribution and Baseline-Sync Readiness**: completed as an assessment pattern; current readiness is `split-investigation`, because residual visual evidence is only partially attributable and generated-source drift is mixed.
-3. **Generated-Source Drift Normalization Investigation**: completed as a classification pattern; current result remains `split-investigation`, because Experiment 01 contains semantic unrelated source drift and both experiments contain dependency lock drift.
-4. **Generated-Source Comparator and Dependency Determinism**: define or implement normalization for non-rendering metadata/path fields, dependency lock determinism policy, and owner routing for Experiment 01 semantic generated-source drift before accepted generated-source baseline replacement.
-5. **Governed Capability Discovery Probes**: when direct output capability selection remains blocked, run isolated probe batches with mandatory visual diff and source drift evidence to rank Typography, Layout Stack, Responsive Constraints, or other candidates without accepting baselines or promoting behavior.
-6. **Layout Stack**: evaluate only after residual evidence or discovery probes show recurring layout primitive or component-structure mismatch that is not better explained by typography, assets, tokens, source ingest, verification scaling, or unresolved generated-source drift.
-7. **Responsive Constraints**: formalize breakpoint and container behavior when evidence shows mismatch cannot be attributed to typography or component structure.
-8. **Asset and Vector Handling**: improve image/vector compilation after evidence separates asset fidelity issues from layout or typography issues.
-9. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
+1. **Font Metrics and Fallback**: implemented as a bounded seam; keep promotion and accepted generated-source baseline replacement deferred until promotion-readiness evaluation decides the next action.
+2. **Responsive Constraints**: implemented as a bounded seam; covered Experiment 02 visual/responsive evidence is safe but neutral, so promotion requires readiness review and likely holdout evidence.
+3. **Layout Stack / Repeated Section Composition**: implemented as a bounded seam; covered Experiment 02 visual evidence is safe but neutral, so promotion requires readiness review and stronger effect evidence.
+4. **Capability Promotion / Kill Readiness**: evaluate Font Metrics, Responsive Constraints, and Layout Stack against implementation, visual safety, delta, capability effect, generated-source drift, baseline sync, holdout/cross-experiment, and architecture drift gates before adding more output-affecting generator capability work.
+5. **Baseline Sync / Dependency Determinism Follow-Up**: if promotion readiness is blocked by package lock, generated-source, or accepted baseline drift, resolve those before any baseline replacement or stable promotion.
+6. **Holdout / Cross-Experiment Evidence**: if promotion readiness is blocked by generalization uncertainty, run a dedicated holdout evidence change rather than promoting from Experiment 01/02 alone.
+7. **Asset and Vector Handling**: improve image/vector compilation only after evidence separates asset fidelity issues from layout, typography, responsive behavior, source ingest, verification scaling, or unresolved baseline drift.
+8. **Token and Theme Emission**: promote repeated style facts into tokens only when cross-page reuse is visible in Design IR.
 
 This queue is intentionally provisional. New evidence may reorder it, but every reorder must explain the problem-space layer, evidence, and rejected alternatives.
 
@@ -94,15 +93,13 @@ A candidate should be killed or deferred when:
 
 ## Next OpenSpec Candidate
 
-After the governed discovery-probe workflow is in place, the next change should not immediately implement or promote a new output-affecting generator capability. It should run the first bounded discovery-probe batch so candidate ranking can be based on isolated visual/source evidence without bypassing generated-source drift, baseline replacement, promotion, or Visual Diff Hard Gate requirements.
-
-If the first probe batch cannot produce complete visual/source evidence without hand-edited generated output or implicit dependency setup, add a deterministic manifest-backed governed probe runner first, then return to the probe batch. The runner is an evidence seam only: it may prove `noop-control` mechanics and dependency readiness, but it must not select, implement, promote, or claim stable mismatch reduction for Typography, Layout Stack, Responsive Constraints, or any other output capability.
+The next change should evaluate promotion readiness for the implemented seams before adding more output-affecting generator capability work. The evaluation must not promote by assertion; it must decide whether each implemented capability should be `promote`, `defer`, `kill`, `needs-holdout`, or `needs-baseline-sync`.
 
 Minimum change scope:
 
-- Define two or three candidate hypotheses, likely Typography stabilization, Layout Stack, and Responsive Constraints unless newer evidence changes the candidate set.
-- Run each probe inside isolated candidate or phase-scoped artifact paths.
-- Require visual diff evidence and source drift classification for every output-affecting probe.
-- Keep probe artifacts separate from accepted evidence, baseline manifests, accepted screenshots, accepted generated source, and promoted specs.
-- Require probe exit decisions: `select-for-implementation`, `reject-candidates`, `split-upstream-downstream`, or `more-design-evidence-required`.
+- Read archived evidence for Font Metrics, Responsive Constraints, and Layout Stack.
+- Apply the same readiness matrix to all three capabilities.
+- Separate visual safety from visual delta, capability effect, generated-source drift, baseline sync, holdout/cross-experiment evidence, and architecture drift.
+- Keep accepted baselines, accepted screenshots, accepted generated source, and `packages/**` unchanged.
+- Produce one decision and next safe action per capability.
 - Preserve Visual Diff Hard Gate, generated-source drift, baseline replacement, promotion, and implementation requirements for any subsequent output-affecting generator work.
