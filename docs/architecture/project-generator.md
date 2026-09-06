@@ -142,6 +142,7 @@ Every generator-related mismatch or generation failure should be described with:
 ## Capability Evolution Rules
 
 - Select each generator capability only after evidence-backed attribution and candidate scoring; do not treat prior queue order as approval.
+- Declare one governed work mode for each generator capability change before execution: `implementation-iteration`, `promotion-readiness`, `baseline-sync`, or `discovery-probe`; use `docs/architecture/agent-workflow-generator-capability-work-mode-governance.md` for allowed actions, forbidden claims, and evidence gates.
 - When direct capability selection is blocked but evidence can be produced safely, use governed discovery probes before implementation rather than weakening acceptance gates.
 - Do not select `Layout Stack`, Typography, Asset Crop, Responsive Reflow, or any other candidate solely because it appears foundational.
 - Introduce each capability through a narrow migration seam with explicit legacy fallback.

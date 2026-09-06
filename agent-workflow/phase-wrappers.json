@@ -2,7 +2,8 @@
   "sourceLayers": {
     "facts": "openspec",
     "executionState": ".planning/phases",
-    "qualityGates": "agent-workflow/policies.json"
+    "qualityGates": "agent-workflow/policies.json",
+    "generatorCapabilityWorkModes": "docs/architecture/agent-workflow-generator-capability-work-mode-governance.md"
   },
   "wrappers": [
     {
@@ -25,7 +26,8 @@
         ".planning/phases/{phase-id}/PLAN.md",
         "docs/architecture/project-generator-system-roadmap.md",
         "docs/architecture/project-generator.md",
-        "agent-workflow/policies.json"
+        "agent-workflow/policies.json",
+        "docs/architecture/agent-workflow-generator-capability-work-mode-governance.md"
       ],
       "outputs": [
         "Probe hypothesis and scope",
@@ -41,12 +43,47 @@
       "role": "Execute planned work inside declared project boundaries.",
       "requiredReads": [
         "openspec/changes/{change-id}/tasks.md",
-        ".planning/phases/{phase-id}/PLAN.md"
+        ".planning/phases/{phase-id}/PLAN.md",
+        "docs/architecture/agent-workflow-generator-capability-work-mode-governance.md"
       ],
       "outputs": [
         "Code changes",
         "Verification evidence",
         "Phase summary"
+      ]
+    },
+    {
+      "id": "promotion-readiness",
+      "role": "Evaluate archived generator capability evidence for promote, defer, kill, holdout, baseline-sync, or more-evidence-required decisions without changing business code.",
+      "requiredReads": [
+        "openspec/changes/{change-id}/tasks.md",
+        ".planning/phases/{phase-id}/PLAN.md",
+        "docs/architecture/agent-workflow-generator-capability-work-mode-governance.md",
+        "docs/architecture/project-generator-system-roadmap.md",
+        "agent-workflow/policies.json"
+      ],
+      "outputs": [
+        "Readiness matrix",
+        "Gate-by-gate evidence status",
+        "Decision and next safe action",
+        "Allowed and forbidden claims"
+      ]
+    },
+    {
+      "id": "baseline-sync",
+      "role": "Update scoped accepted baselines only after explicit readiness or user-approved baseline-sync authority.",
+      "requiredReads": [
+        "openspec/changes/{change-id}/tasks.md",
+        ".planning/phases/{phase-id}/PLAN.md",
+        "docs/architecture/agent-workflow-generator-capability-work-mode-governance.md",
+        "agent-workflow/policies.json"
+      ],
+      "outputs": [
+        "Baseline-sync authority reference",
+        "Updated scoped baseline artifacts",
+        "Generated-source drift classification",
+        "Rollback or previous-baseline references",
+        "Allowed and forbidden claims"
       ]
     }
   ]

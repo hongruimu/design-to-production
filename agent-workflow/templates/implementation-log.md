@@ -15,6 +15,19 @@ Use this file when implementation diverges from an accepted spec, plan, or runti
 - Actual constraint or finding:
 - Decision made:
 
+## Generator Capability Work Mode
+
+Use this section when the deviation affects `project-generator` capability work. For unrelated work, record `N/A + reason`.
+
+- Mode: implementation-iteration | promotion-readiness | baseline-sync | discovery-probe | not-applicable
+- Why this mode:
+- Allowed actions:
+- Forbidden actions:
+- Required evidence gates:
+- Allowed claims:
+- Forbidden claims:
+- Stop/split conditions:
+
 ## Issue Analysis
 
 Use this section when the issue affects claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency. For trivial issues, record `N/A + reason`.

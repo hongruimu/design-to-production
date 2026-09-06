@@ -32,6 +32,22 @@ Required when this change modifies `packages/project-generator/**` or claims gen
 - Forbidden implementation claim:
 - Promotion evidence required:
 
+## Generator Capability Work Mode
+
+Required when this change modifies `packages/project-generator/**`, claims generator capability work, evaluates generator capability readiness, updates accepted generator baselines, or runs generator capability discovery probes. For unrelated changes, set `Mode` to `not-applicable` with a reason.
+
+- Mode: implementation-iteration | promotion-readiness | baseline-sync | discovery-probe | not-applicable
+- Why this mode:
+- Why other modes are excluded:
+- Allowed actions:
+- Forbidden actions:
+- Required evidence gates:
+- Allowed claims:
+- Forbidden claims:
+- Output-affecting: yes | no
+- Visual Diff Hard Gate: required | not-applicable
+- Stop/split conditions:
+
 ## Goals
 
 - <goal>

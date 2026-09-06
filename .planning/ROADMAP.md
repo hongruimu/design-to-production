@@ -45,3 +45,5 @@ Architecture source: `docs/architecture/project-generator-system-roadmap.md`.
 ## Workflow Governance
 
 - [x] Add issue analysis governance protocol — `add-issue-analysis-governance-protocol`, archived at `openspec/changes/archive/2026-09-04-add-issue-analysis-governance-protocol/`; project-local workflow governance only, with no `packages/**` business code or experiment evidence changes.
+
+- [x] Add generator capability work mode governance — `add-generator-capability-work-mode-governance`, archived at `openspec/changes/archive/2026-09-06-add-generator-capability-work-mode-governance/`; workflow-mode spec, templates, policies, runtime instructions, and architecture docs updated; no `packages/**` business code, generated output, baselines, screenshots, provider artifacts, or experiment evidence changed.

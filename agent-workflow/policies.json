@@ -7,7 +7,8 @@
     "Architecture drift must be checked before completion so docs, specs, code, agent instructions, and evidence remain synchronized.",
     "Governed capability discovery probes produce candidate-selection evidence only and must not bypass implementation, promotion, baseline replacement, or stable mismatch-improvement gates.",
     "Project-generator changes that affect generated page output require fresh visual diff evidence before handoff completion, ready-to-archive, or mismatch-improvement claims.",
-    "Non-trivial issues must be classified, mapped to affected gates, and bounded by explicit allowed/forbidden claims before fixes or completion claims."
+    "Non-trivial issues must be classified, mapped to affected gates, and bounded by explicit allowed/forbidden claims before fixes or completion claims.",
+    "Project-generator capability work must declare one governed work mode before execution: implementation-iteration, promotion-readiness, baseline-sync, or discovery-probe."
   ],
   "riskLevels": {
     "low": {
@@ -15,6 +16,7 @@
       "requiredGates": [
         "minimum_vertical_loop",
         "architecture_drift_check",
+        "generator_capability_work_mode_governance",
         "issue_analysis_governance",
         "verification_before_completion"
       ]
@@ -26,6 +28,7 @@
         "minimum_vertical_loop",
         "implementation_plan",
         "architecture_drift_check",
+        "generator_capability_work_mode_governance",
         "issue_analysis_governance",
         "verification_before_completion"
       ]
@@ -38,6 +41,7 @@
         "implementation_plan",
         "architecture_drift_check",
         "requesting_code_review",
+        "generator_capability_work_mode_governance",
         "issue_analysis_governance",
         "verification_before_completion"
       ]
@@ -150,6 +154,113 @@
       "blockingRules": [
         "Do not propose fixes for non-trivial issues before classifying the issue and identifying affected gates.",
         "Do not claim completion, promotion, mismatch improvement, or baseline acceptance beyond the evidence recorded."
+      ]
+    },
+    "generator_capability_work_mode_governance": {
+      "skill": "project-policy",
+      "appliesWhen": [
+        "When a change modifies packages/project-generator/**.",
+        "When a change claims generator capability work, visual-fidelity, mismatch improvement, promotion readiness, baseline synchronization, or discovery-probe evidence.",
+        "When a change updates templates, workflow policy, or architecture rules for generator capability lifecycle work."
+      ],
+      "evidence": [
+        "The change declares exactly one work mode: implementation-iteration, promotion-readiness, baseline-sync, or discovery-probe; unrelated changes record not-applicable with a reason.",
+        "The change records mode-specific allowed actions, forbidden actions, required evidence gates, allowed claims, forbidden claims, and stop/split conditions.",
+        "Implementation completion, promotion, accepted baseline replacement, and stable mismatch reduction are evaluated as separate claims."
+      ]
+    }
+  },
+  "generatorCapabilityWorkModes": {
+    "implementationIteration": {
+      "id": "implementation-iteration",
+      "purpose": "Implement or adjust bounded project-generator output behavior behind a seam and fallback.",
+      "allowedActions": [
+        "Modify packages/project-generator/** through a narrow authorized seam.",
+        "Add focused generator tests and generated-runtime checks.",
+        "Produce fresh generated artifacts, browser screenshots, visual diff evidence, and generated-source drift classification for covered fixtures."
+      ],
+      "forbiddenClaims": [
+        "Stable mismatch reduction.",
+        "Capability promotion.",
+        "Accepted baseline replacement.",
+        "Global project-generator improvement.",
+        "Holdout or cross-design success unless separately proven."
+      ],
+      "requiredEvidenceGates": [
+        "Selected capability and problem-space category.",
+        "Legacy fallback or degraded behavior contract.",
+        "Visual Diff Hard Gate for affected outputs.",
+        "Generated-source drift classification.",
+        "Architecture drift check and allowed/forbidden claims."
+      ]
+    },
+    "promotionReadiness": {
+      "id": "promotion-readiness",
+      "purpose": "Evaluate archived evidence for promote, defer, kill, holdout, baseline-sync, or more-evidence-required decisions.",
+      "allowedActions": [
+        "Read archived OpenSpec, GSD, visual evidence, and generated-source evidence.",
+        "Produce readiness matrices, decisions, missing-evidence records, and next safe actions.",
+        "Update planning, OpenSpec, and architecture documentation outcomes."
+      ],
+      "forbiddenClaims": [
+        "Business-code implementation.",
+        "Accepted baseline replacement.",
+        "New generator behavior.",
+        "Stable mismatch reduction unless all promotion gates explicitly pass."
+      ],
+      "requiredEvidenceGates": [
+        "Implementation evidence.",
+        "Visual safety and visual delta evidence.",
+        "Capability-effect evidence.",
+        "Generated-source drift status.",
+        "Baseline-sync readiness.",
+        "Holdout or cross-experiment evidence.",
+        "Architecture drift check."
+      ]
+    },
+    "baselineSync": {
+      "id": "baseline-sync",
+      "purpose": "Update accepted baselines only after explicit readiness or user-approved baseline-sync scope.",
+      "allowedActions": [
+        "Update scoped accepted baseline artifacts, manifests, mismatch reports, or baseline references.",
+        "Record dependency determinism, normalization, generated-source drift classification, and rollback references.",
+        "Update documentation that describes baseline status."
+      ],
+      "forbiddenClaims": [
+        "Generator behavior changed.",
+        "Probe-only evidence authorized accepted baseline replacement.",
+        "Capability promotion unless separately authorized.",
+        "Stable mismatch reduction from baseline mutation alone."
+      ],
+      "requiredEvidenceGates": [
+        "Prior readiness decision or explicit baseline-sync scope.",
+        "Dependency determinism or normalization evidence.",
+        "Generated-source drift classification.",
+        "Visual evidence against the intended accepted target.",
+        "Rollback or previous-baseline reference."
+      ]
+    },
+    "discoveryProbe": {
+      "id": "discovery-probe",
+      "purpose": "Run isolated candidate interventions for ranking evidence without changing default generator behavior, promoting capabilities, or replacing accepted baselines.",
+      "allowedActions": [
+        "Run deterministic governed probe interventions.",
+        "Produce isolated candidate output, visual diff reports, source drift classification, and ranking inputs.",
+        "Recommend candidate selection, rejection, split, or more-evidence-required decisions."
+      ],
+      "forbiddenClaims": [
+        "Default generator behavior changed.",
+        "Accepted baseline replacement.",
+        "Capability promotion.",
+        "Stable mismatch reduction.",
+        "Bypass of Visual Diff Hard Gate or source drift classification."
+      ],
+      "requiredEvidenceGates": [
+        "Probe hypothesis, intervention mode, and fixture scope.",
+        "Isolated output/report paths.",
+        "Visual diff evidence.",
+        "Generated-source drift classification.",
+        "Exit decision with allowed and forbidden claims."
       ]
     }
   }

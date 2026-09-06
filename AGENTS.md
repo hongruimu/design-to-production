@@ -14,6 +14,7 @@ Design To Production workspace generated from the design-to-production blueprint
 - OpenSpec Specs: `openspec/specs/`
 - GSD State: `.planning/`
 - Workflow Capabilities: `agent-workflow/capabilities.json`
+- Generator Capability Work Mode Governance: `docs/architecture/agent-workflow-generator-capability-work-mode-governance.md`
 - Issue Analysis Governance: `docs/architecture/agent-workflow-issue-analysis-governance.md`
 
 ## Runtime Rules
@@ -22,6 +23,7 @@ Design To Production workspace generated from the design-to-production blueprint
 - Keep changes inside the selected project write scope unless a cross-project task is explicitly split.
 - Do not edit protected scopes directly from another project task.
 - Record verification evidence before claiming completion.
+- For generator capability work, declare exactly one governed work mode before execution: implementation-iteration, promotion-readiness, baseline-sync, or discovery-probe; keep implementation completion, promotion, accepted baseline replacement, and stable mismatch reduction as separate claims.
 - Treat governed capability discovery probes as evidence-producing exploration only; they cannot replace implementation, promotion, baseline replacement, or stable mismatch-improvement gates.
 - For output-affecting project-generator changes, visual diff evidence is a hard completion gate and cannot be replaced by unit tests, generated-runtime checks, or follow-up notes.
 - For non-trivial issues that affect claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency, apply the issue-analysis governance protocol before proposing fixes or claiming resolution.
@@ -57,6 +59,19 @@ When the user asks to analyze a problem, including phrases like `问题分析`, 
 5. If the issue concerns execution-time evidence, route the record to GSD phase artifacts.
 6. If the issue reveals a stable structural workflow check, route deterministic enforcement to Agent Fabric.
 7. Do not implement fixes until classification and affected gates are stated.
+
+## Generator Capability Work Mode Trigger
+
+When the user initializes, advances, reviews, or archives generator capability work, including work that modifies `packages/project-generator/**`, evaluates promotion readiness, updates accepted baselines, runs discovery probes, or claims visual-fidelity/mismatch impact, classify the work into a governed work mode before execution.
+
+1. Read `docs/architecture/agent-workflow-generator-capability-work-mode-governance.md`, `docs/architecture/project-generator-system-roadmap.md`, `agent-workflow/policies.json`, `.planning/STATE.md`, and active OpenSpec change files before acting.
+2. Declare exactly one mode: `implementation-iteration`, `promotion-readiness`, `baseline-sync`, or `discovery-probe`; unrelated changes may record `not-applicable + reason`.
+3. Record why this mode is appropriate, why the other modes are excluded, allowed actions, forbidden actions, required evidence gates, allowed claims, forbidden claims, output-affecting status, Visual Diff Hard Gate status, and stop/split conditions.
+4. If the mode is ambiguous, mixed, or `unclassified-work-mode`, stop before execution and split or clarify the change.
+5. `implementation-iteration` may complete bounded implementation with visual safety evidence for covered fixtures, but must not claim promotion, accepted baseline replacement, stable mismatch reduction, or global generator improvement.
+6. `promotion-readiness` may evaluate archived evidence and decide promote/defer/kill/holdout/baseline-sync/more-evidence-required, but must not edit `packages/**`, generated output, or accepted baselines.
+7. `baseline-sync` may mutate scoped accepted baselines only under cited readiness or explicit user-approved authority, but must not claim generator behavior improved or promoted.
+8. `discovery-probe` may produce isolated ranking evidence, but must not change default generator behavior, promote capabilities, replace baselines, or bypass Visual Diff Hard Gate/source-drift classification.
 
 ## Capability Discovery Probe Workflow Trigger
 
@@ -189,6 +204,7 @@ When the user explicitly asks to archive a completed OpenSpec change using phras
   - `docs/architecture/design-ir.md`
   - `docs/architecture/project-generator-capability-system-adversarial-review.md`
   - `docs/architecture/project-generator-system-roadmap.md`
+  - `docs/architecture/agent-workflow-generator-capability-work-mode-governance.md`
   - `docs/architecture/design-understanding.md`
   - `docs/architecture/verification-loop.md`
 - Verification Commands:
@@ -199,6 +215,8 @@ When the user explicitly asks to archive a completed OpenSpec change using phras
   - Expose a stable stage entrypoint that delivery-runner can invoke to regenerate generated projects from Design IR without hand-written page edits.
   - Treat output-affecting changes to generated HTML, CSS, assets, layout, typography, components, or rendering as incomplete until fresh browser screenshot and visual diff evidence is recorded.
   - Do not claim mismatch reduction, capability completion, handoff completion, or ready-to-archive from unit tests, OpenSpec validation, Agent Fabric doctor, or generated-runtime drift checks alone.
+  - Classify generator capability work into exactly one governed mode before execution: implementation-iteration, promotion-readiness, baseline-sync, or discovery-probe.
+  - Keep implementation completion, promotion readiness, accepted baseline replacement, and stable mismatch reduction as separate claims with separate evidence gates.
 
 
 ### agent-environment

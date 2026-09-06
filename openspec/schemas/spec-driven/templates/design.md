@@ -39,6 +39,18 @@ Use `N/A + reason` for steps that do not apply. Do not leave a step blank.
 - Visual diff hard gate: required | not-applicable; if required, list generation, browser render, target screenshot, generated screenshot, visual diff/mismatch report, threshold, viewport, command, timestamp, and artifact paths. Skipped or follow-up visual diff evidence blocks completion.
 - Regression, holdout, or hard-guard expectations:
 
+## Generator Capability Work Mode
+
+For generator capability work, explain how the selected work mode shapes the design. For unrelated work, record `not-applicable + reason`.
+
+- Mode: implementation-iteration | promotion-readiness | baseline-sync | discovery-probe | not-applicable
+- Why this mode:
+- Why other modes are excluded:
+- Mode-specific design constraints:
+- Evidence gates this design must satisfy:
+- Claims this design intentionally does not make:
+- Stop/split conditions:
+
 ## Issue Analysis Governance
 
 Use for non-trivial issues affecting claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency. For trivial issues, record `N/A + reason`.

@@ -851,3 +851,11 @@ The second-order review finds no remaining architectural blocker after the corre
 Experiment 01 and Experiment 02 should remain regression benchmarks rather than business projects or sources of page-specific generator rules. Experiment 03 should test whether the capability system generalizes to Design System and multi-page requirements, not become another manually optimized page.
 
 The evidence foundation provides a sufficiently reliable measurement base for visual safety, but not automatically for capability promotion. After Font Metrics, future primary investment should first resolve residual mismatch attribution and baseline-sync readiness, then move into one capability slice that can prove a measurable, generalizable improvement in generated output quality. If that slice cannot pass the decision gates, the capability-system hypothesis must be revised rather than expanded.
+
+## Work Mode Governance Addendum
+
+The adversarial review also supports a workflow-level separation between four generator capability work modes: `implementation-iteration`, `promotion-readiness`, `baseline-sync`, and `discovery-probe`.
+
+This separation is necessary because the same artifact can be valid evidence for one decision and invalid evidence for another. A passing visual threshold can support bounded implementation safety, but it does not prove promotion or stable mismatch reduction. Probe output can support candidate ranking, but it cannot replace accepted baselines. Baseline-sync can update accepted references under explicit authority, but it does not prove the generator improved.
+
+The governing contract is `docs/architecture/agent-workflow-generator-capability-work-mode-governance.md`. Future adversarial reviews should test whether a change is trying to mix modes, transfer evidence across modes, or make a claim that belongs to a different mode.

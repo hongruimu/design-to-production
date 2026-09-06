@@ -41,6 +41,19 @@ Every generator capability change should follow the same loop:
 4. **Compile**: implement deterministic generator behavior behind the capability seam and preserve legacy fallback when required.
 5. **Prove**: run browser verification, visual diff, regression checks, and architecture drift checks before handoff completion, ready-to-archive, or promotion.
 
+### Governed Work Modes
+
+Every future generator capability change must declare one work mode before execution: `implementation-iteration`, `promotion-readiness`, `baseline-sync`, or `discovery-probe`. The full workflow contract lives in `docs/architecture/agent-workflow-generator-capability-work-mode-governance.md`.
+
+The work mode determines what the change may do and what it may claim:
+
+- `implementation-iteration` may change bounded generator behavior and prove visual safety for covered fixtures, but it cannot claim promotion, accepted baseline replacement, stable mismatch reduction, or global generator improvement.
+- `promotion-readiness` may evaluate archived evidence and decide promote/defer/kill/holdout/baseline-sync readiness, but it cannot edit `packages/**` or mutate baselines.
+- `baseline-sync` may update scoped accepted baselines only under cited readiness or explicit user-approved authority, but it cannot claim generator behavior improved.
+- `discovery-probe` may produce isolated ranking evidence, but it cannot change default generator behavior, promote a capability, replace baselines, or bypass Visual Diff Hard Gate.
+
+If a proposed generator capability change mixes modes, split it before execution or record the secondary mode only as a follow-up recommendation.
+
 ### Visual Diff Hard Gate
 
 For any capability implementation that can affect generated page output, visual diff evidence is non-substitutable. The phase cannot be completed by unit tests, OpenSpec validation, Agent Fabric doctor, generated-runtime checks, or follow-up notes alone.

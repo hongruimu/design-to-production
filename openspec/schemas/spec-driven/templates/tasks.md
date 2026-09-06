@@ -10,6 +10,14 @@
 - [ ] Visual diff hard gate is classified as required or not-applicable; if required, skipped or follow-up visual diff evidence blocks completion.
 - [ ] Issue analysis governance is applied when non-trivial issues affect claims, gates, architecture, baselines, promotion, workflow routing, or evidence sufficiency; otherwise record `N/A + reason`.
 
+## Generator Capability Work Mode
+
+- [ ] If this change modifies `packages/project-generator/**`, claims generator capability work, evaluates readiness, updates accepted baselines, or runs discovery probes, declare exactly one mode: `implementation-iteration`, `promotion-readiness`, `baseline-sync`, or `discovery-probe`; otherwise record `not-applicable + reason`.
+- [ ] Record why this mode is appropriate and why the other modes are excluded from this change.
+- [ ] Record mode-specific allowed actions, forbidden actions, required evidence gates, allowed claims, forbidden claims, output-affecting status, Visual Diff Hard Gate status, and stop/split conditions.
+- [ ] Verify implementation completion, promotion readiness, accepted baseline replacement, and stable mismatch reduction are not collapsed into one claim.
+- [ ] If the mode is ambiguous or mixed, stop before execution and split or clarify the change.
+
 ## Issue Analysis Governance
 
 - [ ] Classify non-trivial issues with one or more problem types, or record that no trigger occurred.
