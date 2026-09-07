@@ -22,6 +22,7 @@ import {
   createGeneratedSourceComparatorUnavailableReport,
   type GeneratedSourceComparatorEvidence,
 } from './generated-source-comparator.ts';
+import { applyGeneratedSourceBaselineSyncDriftDecision } from './generated-source-baseline-sync-drift-decision.ts';
 import type {
   ExperimentArtifactRecord,
   ExperimentEvidenceSourceIdentity,
@@ -40,6 +41,7 @@ export interface ExperimentCandidateReportPaths {
   environmentReportPath: string;
   evaluationReportPath: string;
   responsiveReportPath?: string;
+  baselineSyncDriftDecisionPath?: string;
 }
 
 export interface ExperimentCandidateComparisonReport extends ExperimentCandidateGateEvaluation {
@@ -107,13 +109,26 @@ export async function writeExperimentCandidateResult(
     ...(runtimeFingerprint ? { runtimeFingerprint } : {}),
     artifacts,
   });
-  const generatedSourceComparator = await maybeCompareGeneratedSourceTrees({
+  const baselineSyncDriftDecision = await readOptionalJson(
+    input.reports.baselineSyncDriftDecisionPath
+      ?? path.join(input.candidateRoot, 'reports', 'generated-source-baseline-sync-drift-decision.json')
+  );
+  const baseGeneratedSourceComparator = await maybeCompareGeneratedSourceTrees({
     workspaceRoot: input.workspaceRoot,
     acceptedGeneratedSource: manifest.artifacts.find((artifact) => artifact.role === 'generated-source'),
     candidateGeneratedSource: artifacts.find((artifact) => artifact.role === 'generated-source'),
     candidateGeneratedSourceRoot: input.generatedSourceRoot,
     generatedAt: input.generatedAt,
   });
+  const generatedSourceComparator = baseGeneratedSourceComparator && baselineSyncDriftDecision
+    ? applyGeneratedSourceBaselineSyncDriftDecision({
+        workspaceRoot: input.workspaceRoot,
+        comparator: baseGeneratedSourceComparator,
+        decision: baselineSyncDriftDecision,
+        runManifest,
+        generationProfile: readGenerationProfile(deliveryReport),
+      })
+    : baseGeneratedSourceComparator;
   const evaluation = evaluateExperimentCandidateGates({
     manifest,
     runManifest,
@@ -220,6 +235,21 @@ async function isDirectory(filePath: string): Promise<boolean> {
 
 async function readJson(filePath: string): Promise<unknown> {
   return JSON.parse(await readFile(filePath, 'utf8')) as unknown;
+}
+
+async function readOptionalJson(filePath: string): Promise<unknown | undefined> {
+  try {
+    return await readJson(filePath);
+  } catch (error) {
+    if (record(error)?.code === 'ENOENT') {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+function readGenerationProfile(deliveryReport: unknown): string | undefined {
+  return optionalString(nestedRecord(deliveryReport, 'generatedProject')?.generationProfile);
 }
 
 function readCandidateSourceIdentity(deliveryReport: unknown): ExperimentEvidenceSourceIdentity {

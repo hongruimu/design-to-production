@@ -25,6 +25,7 @@ export interface EvaluateGeneratedSourcePolicyInput {
   candidate?: ExperimentArtifactRecord;
   mode: ExperimentRunMode;
   drift?: GeneratedSourceDriftDecision;
+  baselineSyncAuthorized?: boolean;
 }
 
 export function evaluateGeneratedSourcePolicy(
@@ -70,7 +71,7 @@ export function evaluateGeneratedSourcePolicy(
 
   return {
     baselineComparisonStatus: 'failed',
-    baselineSyncStatus: 'deferred',
+    baselineSyncStatus: input.baselineSyncAuthorized ? 'current' : 'deferred',
     candidateGeneratedSourceStatus: 'passed',
     strictHashStatus: 'failed',
     drift,

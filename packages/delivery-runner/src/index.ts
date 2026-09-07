@@ -85,6 +85,7 @@ export * from './experiment-provider-refresh-result.ts';
 export * from './experiment-provider-refresh-workflow.ts';
 export * from './experiment-candidate-gates.ts';
 export * from './experiment-candidate-update-eligibility.ts';
+export * from './generated-source-baseline-sync-drift-decision.ts';
 export * from './experiment-01-baseline-command.ts';
 export * from './experiment-clean-checkout-snapshot.ts';
 export * from './experiment-clean-checkout-verification.ts';

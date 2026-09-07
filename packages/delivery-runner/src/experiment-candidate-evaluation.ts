@@ -9,6 +9,7 @@ import {
   type BaselineComparisonStatus,
   type BaselineSyncStatus,
 } from './generated-source-policy.ts';
+import { hasAppliedBaselineSyncDriftDecision } from './generated-source-baseline-sync-drift-decision.ts';
 
 export type ExperimentCandidateGatePhase =
   | 'source'
@@ -162,6 +163,7 @@ function generatedSourceCheck(
       input.verificationReport,
       input.responsiveReport
     ),
+    baselineSyncAuthorized: hasAppliedBaselineSyncDriftDecision(input.generatedSourceComparatorReport),
   });
 
   return {

@@ -15,6 +15,7 @@ import {
   classifyDependencyDrift,
   type DependencyDriftClassification,
 } from './generated-source-dependency-drift.ts';
+import type { GeneratedSourceBaselineSyncDriftDecisionSummary } from './generated-source-baseline-sync-drift-decision.ts';
 
 export const GENERATED_SOURCE_COMPARATOR_SCHEMA_VERSION =
   'delivery-runner.generated-source-comparator.v1' as const;
@@ -79,6 +80,7 @@ export interface GeneratedSourceComparatorReport {
     items: GeneratedSourceDiffItem[];
   };
   generatedSourceDrift: GeneratedSourceDriftDecision;
+  baselineSyncDriftDecision?: GeneratedSourceBaselineSyncDriftDecisionSummary;
 }
 
 export interface GeneratedSourceComparatorUnavailableReport {
