@@ -29,6 +29,9 @@ const providerRefresh = process.argv.includes('--provider-refresh');
 const prepareSourceOnly = process.argv.includes('--prepare-source-only');
 const runId = createWorkflowRunId(process.env.EXPERIMENT_01_RUN_ID);
 const accessToken = process.env.FIGMA_ACCESS_TOKEN?.trim() || '';
+const projectGenerationProfile = process.env.EXPERIMENT_01_PROJECT_GENERATION_PROFILE?.trim()
+  || process.env.EXPERIMENT_PROJECT_GENERATION_PROFILE?.trim()
+  || undefined;
 
 if (reuseSource && providerRefresh) {
   throw new Error('--reuse-source and --provider-refresh are mutually exclusive.');
@@ -146,6 +149,7 @@ const workflowInput = {
   project: {
     name: 'cruip-simple-light',
     outputDirectory: generatedProject,
+    generationProfile: projectGenerationProfile,
   },
   environment: {
     reportPath: path.join(artifacts, 'environment-report.json'),

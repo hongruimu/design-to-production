@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { DeliveryReport, LocalDeliveryWorkflowInput } from './index.ts';
+import type { ProjectGenerationProfileName } from '../../project-generator/src/index.ts';
 import { evaluateExperiment02EvidenceIdentityConsistency } from './experiment-02-evidence-identity.ts';
 import { ownerPackageForVisualRefinementPhase, recommendVisualRefinementNextStep } from './visual-refinement-ownership.ts';
 import type { WorkflowEvidenceIdentity } from './workflow-run-identity.ts';
@@ -268,6 +269,7 @@ export interface CreateExperiment02GeneralizationWorkflowInputOptions {
   generatedAt?: string;
   previewUrl?: string;
   maxMismatchRatio?: number;
+  projectGenerationProfile?: ProjectGenerationProfileName;
 }
 
 export interface WriteExperiment02PostRunEvaluationInput {
@@ -650,6 +652,7 @@ export async function createExperiment02GeneralizationWorkflowInput(
     project: {
       name: definition.experimentId,
       outputDirectory: generatedProjectRoot,
+      generationProfile: options.projectGenerationProfile,
     },
     environment: {
       reportPath: path.join(artifactRoot, 'environment-report.json'),

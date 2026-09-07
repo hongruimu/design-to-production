@@ -17,7 +17,11 @@ import {
   type DesignIrTokens,
   type DesignIrV0,
 } from '../../design-understanding/src/index.ts';
-import { runProjectGenerationStage, type ProjectGenerationStageResult } from '../../project-generator/src/index.ts';
+import {
+  runProjectGenerationStage,
+  type ProjectGenerationProfileName,
+  type ProjectGenerationStageResult,
+} from '../../project-generator/src/index.ts';
 import {
   collectRuntimeFingerprint,
   runEnvironmentPlanningStage,
@@ -117,6 +121,7 @@ export interface GeneratedProjectLink {
   path: string;
   framework: string;
   buildCommand: string;
+  generationProfile?: string;
   generatedSectionCount?: number;
   assetCount?: number;
   brokenAssetRequestCount?: number;
@@ -213,6 +218,7 @@ export interface LocalDeliveryWorkflowInput {
   project: {
     name: string;
     outputDirectory: string;
+    generationProfile?: ProjectGenerationProfileName;
   };
   environment: {
     reportPath: string;
@@ -461,6 +467,7 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
     outputDirectory: input.project.outputDirectory,
     projectName: input.project.name,
     generatedAt: input.generatedAt,
+    generationProfile: input.project.generationProfile,
   });
   const environmentPlanning = await runEnvironmentPlanningStage({
     projectPath: input.project.outputDirectory,
@@ -544,6 +551,7 @@ export async function runLocalDeliveryWorkflow(input: LocalDeliveryWorkflowInput
       path: input.project.outputDirectory,
       framework: projectGeneration.framework,
       buildCommand: environmentPlanning.stages.build.command ?? '',
+      generationProfile: projectGeneration.generationProfile.name,
       ...(await inspectGeneratedProjectQuality(input.project.outputDirectory, projectGeneration.generatedFiles)),
     },
     environmentReport: {

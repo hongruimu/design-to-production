@@ -640,6 +640,33 @@ test('applies Layout Stack only to supported repeated sections with fallback fin
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-layout-stack-content \{[\s\S]*display: grid;/);
 });
 
+test('supports Font Metrics-only baseline candidate replay without changing default capabilities', () => {
+  const defaultProject = generateNextJsProject({ designIr: designIrWithSemanticSectionDecorations, projectName: 'Responsive Landing Page' });
+  const candidateProject = generateNextJsProject({
+    designIr: designIrWithSemanticSectionDecorations,
+    projectName: 'Responsive Landing Page',
+    generationProfile: 'font-metrics-baseline-candidate',
+  });
+  const packageJson = JSON.parse(candidateProject.files.find((file) => file.path === 'package.json')?.contents ?? '{}');
+  const page = candidateProject.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = candidateProject.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.equal(defaultProject.generationProfile.name, 'default');
+  assert.equal(defaultProject.layoutStackReport.applied, true);
+  assert.equal(defaultProject.responsiveConstraintsReport.applied, true);
+  assert.equal(candidateProject.generationProfile.name, 'font-metrics-baseline-candidate');
+  assert.equal(candidateProject.layoutStackReport.applied, false);
+  assert.equal(candidateProject.layoutStackReport.findings[0]?.code, 'layout-stack-not-applied');
+  assert.equal(candidateProject.responsiveConstraintsReport.applied, false);
+  assert.equal(candidateProject.responsiveConstraintsReport.findings[0]?.code, 'responsive-not-applied');
+  assert.equal(packageJson.dependencies['@fontsource/inter'], '5.3.0');
+  assert.equal(packageJson.dependencies.next, '15.5.25');
+  assert.equal(packageJson.devDependencies.playwright, '1.63.0');
+  assert.doesNotMatch(page, /section-layout-stack/);
+  assert.doesNotMatch(css, /section-layout-stack-content/);
+  assert.doesNotMatch(css, /@media \(max-width: 900px\)/);
+});
+
 test('renders Figma text linear gradients as clipped text fills', () => {
   const project = generateNextJsProject({ designIr: designIrWithGradientText, projectName: 'Cruip Simple Light' });
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';

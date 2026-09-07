@@ -22,6 +22,17 @@ import {
 } from './typography-capability.ts';
 import { quoteStyleString, renderFontFaceCss, roundCssNumber } from './typography-css.ts';
 import { createGeneratedRuntimeDependencies } from './generated-runtime-dependencies.ts';
+import {
+  resolveProjectGenerationProfile,
+  type ProjectGenerationProfile,
+  type ProjectGenerationProfileName,
+} from './generation-profile.ts';
+
+export {
+  resolveProjectGenerationProfile,
+  type ProjectGenerationProfile,
+  type ProjectGenerationProfileName,
+} from './generation-profile.ts';
 
 export {
   compileLayoutStack,
@@ -228,6 +239,7 @@ export interface TypographyToken {
 export interface GenerateNextJsProjectInput {
   designIr: DesignIrV0Like;
   projectName: string;
+  generationProfile?: ProjectGenerationProfileName;
 }
 
 export interface GeneratedProjectFile {
@@ -244,6 +256,7 @@ export interface GeneratedProject {
   layoutStackReport: LayoutStackReport;
   typographyReport: TypographyReport;
   responsiveConstraintsReport: ResponsiveConstraintsReport;
+  generationProfile: ProjectGenerationProfile;
 }
 
 export interface ProjectGenerationStageInput {
@@ -251,6 +264,7 @@ export interface ProjectGenerationStageInput {
   outputDirectory: string;
   projectName: string;
   generatedAt?: string;
+  generationProfile?: ProjectGenerationProfileName;
 }
 
 export interface ProjectGenerationStageResult {
@@ -263,25 +277,31 @@ export interface ProjectGenerationStageResult {
   layoutStackReport: LayoutStackReport;
   typographyReport: TypographyReport;
   responsiveConstraintsReport: ResponsiveConstraintsReport;
+  generationProfile: ProjectGenerationProfile;
   generatedAt: string;
 }
 
 export function generateNextJsProject(input: GenerateNextJsProjectInput): GeneratedProject {
   const projectName = normalizePackageName(input.projectName);
+  const generationProfile = resolveProjectGenerationProfile(input.generationProfile);
   const assetFiles = renderProjectAssetFiles(input.designIr);
   const fontFiles = renderProjectFontFiles(input.designIr);
   const bundledInterWeights = collectBundledInterWeights(input.designIr);
   const fontAvailability = createFontAvailability(input.designIr, bundledInterWeights);
   const usePageCoordinates = shouldUsePageCoordinateLayout(input.designIr);
-  const responsiveConstraintsReport = compileResponsiveConstraints({
-    page: input.designIr.page,
-    sections: input.designIr.sections,
-    usePageCoordinates,
-  });
-  const layoutStackReport = compileLayoutStack({
-    sections: input.designIr.sections,
-    usePageCoordinates,
-  });
+  const responsiveConstraintsReport = generationProfile.responsiveConstraints
+    ? compileResponsiveConstraints({
+        page: input.designIr.page,
+        sections: input.designIr.sections,
+        usePageCoordinates,
+      })
+    : createDisabledResponsiveConstraintsReport(generationProfile);
+  const layoutStackReport = generationProfile.layoutStack
+    ? compileLayoutStack({
+        sections: input.designIr.sections,
+        usePageCoordinates,
+      })
+    : createDisabledLayoutStackReport(generationProfile);
   const typographyReport = collectTypographyReport(
     input.designIr.sections.flatMap((section) => section.text.map((text) => ({
       typography: text.typography,
@@ -293,6 +313,7 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
   return {
     framework: 'nextjs',
     projectName,
+    generationProfile,
     layoutStackReport,
     typographyReport,
     responsiveConstraintsReport,
@@ -355,7 +376,11 @@ export async function writeGeneratedProject(project: GeneratedProject, outputDir
 
 export async function runProjectGenerationStage(input: ProjectGenerationStageInput): Promise<ProjectGenerationStageResult> {
   const designIr = JSON.parse(await readFile(input.designIrPath, 'utf8')) as DesignIrV0Like;
-  const project = generateNextJsProject({ designIr, projectName: input.projectName });
+  const project = generateNextJsProject({
+    designIr,
+    projectName: input.projectName,
+    generationProfile: input.generationProfile,
+  });
 
   await writeGeneratedProject(project, input.outputDirectory);
 
@@ -369,7 +394,43 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
     layoutStackReport: project.layoutStackReport,
     typographyReport: project.typographyReport,
     responsiveConstraintsReport: project.responsiveConstraintsReport,
+    generationProfile: project.generationProfile,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
+  };
+}
+
+function createDisabledResponsiveConstraintsReport(
+  generationProfile: ProjectGenerationProfile
+): ResponsiveConstraintsReport {
+  return {
+    capability: 'Responsive Constraints',
+    applied: false,
+    breakpointPx: 900,
+    findings: [{
+      code: 'responsive-not-applied',
+      stage: 'project-generator',
+      category: 'Responsive behavior',
+      candidateCapability: 'Responsive Constraints',
+      severity: 'info',
+      message: `Responsive Constraints disabled by project generation profile '${generationProfile.name}'.`,
+    }],
+  };
+}
+
+function createDisabledLayoutStackReport(generationProfile: ProjectGenerationProfile): LayoutStackReport {
+  return {
+    capability: 'Layout Stack / Repeated Section Composition',
+    applied: false,
+    appliedSections: [],
+    unsupportedSections: [],
+    findings: [{
+      code: 'layout-stack-not-applied',
+      stage: 'project-generator',
+      category: 'Layout Stack / Repeated Section Composition',
+      candidateCapability: 'Layout Stack / Repeated Section Composition',
+      severity: 'info',
+      message: `Layout Stack disabled by project generation profile '${generationProfile.name}'.`,
+    }],
   };
 }
 

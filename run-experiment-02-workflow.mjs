@@ -39,6 +39,9 @@ const definitionPath = process.env.EXPERIMENT_02_DEFINITION_PATH || path.join(ex
 const generatedAt = new Date().toISOString();
 const runId = createWorkflowRunId(process.env.EXPERIMENT_02_RUN_ID);
 const accessToken = reuseSource ? '' : process.env.FIGMA_ACCESS_TOKEN?.trim() || '';
+const projectGenerationProfile = process.env.EXPERIMENT_02_PROJECT_GENERATION_PROFILE?.trim()
+  || process.env.EXPERIMENT_PROJECT_GENERATION_PROFILE?.trim()
+  || undefined;
 
 if (reuseSource && providerRefresh) {
   throw new Error('--reuse-source and --provider-refresh are mutually exclusive.');
@@ -109,6 +112,7 @@ if (preflight && preflight.status !== 'ready') {
     generatedProjectRoot: candidateRun?.generatedProjectRoot,
     generatedAt,
     previewUrl,
+    projectGenerationProfile,
   });
   const responsivePlan = await createExperiment02ResponsivePlan({
     definitionPath,
