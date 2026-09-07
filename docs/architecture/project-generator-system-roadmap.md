@@ -106,15 +106,15 @@ A candidate should be killed or deferred when:
 
 ## Next OpenSpec Candidate
 
-The next change should run a scoped Font Metrics baseline-sync using the archived explicit generated-source drift decision path from `add-font-metrics-baseline-sync-drift-decision-path`. Generated runtime dependency determinism has already been implemented, the deterministic `font-metrics-baseline-candidate` replay seam produced visually passing Experiment 01/02 candidates with exact dependency declarations, and the delivery-runner can now consume a fail-closed drift decision before treating generated-source drift as baseline-sync eligible.
+The next change should prepare cleaner Font Metrics-only baseline-sync candidates after `sync-font-metrics-baseline-with-explicit-drift-decision` selected `split-investigation`. The explicit drift decision seam works, but the existing deterministic replay candidates still contain non-Font-Metrics generated-source drift, especially layout/responsive/section-decoration CSS drift, so official baseline update commands correctly fail closed and accepted baselines remain unchanged.
 
-The next safe work is therefore not to copy accepted artifacts manually, not to weaken generated-source gates globally, and not to claim promotion or stable mismatch reduction. It is to create or cite explicit, scoped Font Metrics drift decision artifacts for replay candidates, run the official baseline-sync acceptance/update path, and replace accepted baselines only if every required gate passes.
+The next safe work is therefore not to copy accepted artifacts manually, not to weaken generated-source gates globally, not to relabel all semantic drift as Font Metrics expected drift, and not to claim promotion or stable mismatch reduction. It is to regenerate or prepare a cleaner Font Metrics-only candidate set whose generated-source diff can be explicitly attributed to Font Metrics, deterministic dependency drift, metadata/path drift, or proven format-only drift before another baseline-sync attempt.
 
 Minimum change scope:
 
-- Read `sync-font-metrics-baseline-from-replay-candidates`, `add-font-metrics-only-baseline-candidate-replay-seam`, and `add-font-metrics-baseline-sync-drift-decision-path` evidence.
-- Create or cite scoped decision artifacts for Font Metrics baseline-sync candidates, including allowed classifications, required evidence, owner, source-to-target scope, and forbidden claims.
-- Run the official baseline-sync candidate evaluation/update path through the decision seam; do not make `semantic-output-drift` globally non-blocking.
+- Read `sync-font-metrics-baseline-with-explicit-drift-decision` evidence, especially `BASELINE_SYNC_DECISION.md`, `ISSUE_ANALYSIS.md`, and generated-source drift classification artifacts.
+- Regenerate or prepare Font Metrics-only replay candidates against the current accepted baseline shape without reintroducing Responsive Constraints, Layout Stack, section-decoration, broad responsive CSS, or unrelated provenance churn.
+- Preserve the explicit drift decision seam and fail closed when any changed path remains unrelated semantic drift or high-impact `unclassified`.
 - Preserve Visual Diff Hard Gate, dependency determinism, exact accepted artifact manifest, and official baseline update checks.
 - Keep accepted baselines, accepted screenshots, accepted generated source, provider artifacts, and default generator behavior unchanged unless a later `baseline-sync` change explicitly accepts a scoped candidate.
-- Preserve claim boundaries: no promotion, stable mismatch reduction, holdout readiness, or global generator improvement from drift classification alone.
+- Preserve claim boundaries: no promotion, stable mismatch reduction, holdout readiness, or global generator improvement from candidate preparation alone.
