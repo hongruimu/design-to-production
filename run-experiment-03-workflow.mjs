@@ -4,19 +4,23 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { createDesignIrFromFigmaNodeTree } from './packages/design-understanding/src/index.ts';
+
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 const experimentRoot = path.join(repoRoot, 'examples/experiment-03-synkra');
 const definitionPath = process.env.EXPERIMENT_03_DEFINITION_PATH || path.join(experimentRoot, 'experiment.json');
 const providerRefresh = process.argv.includes('--provider-refresh');
 const reuseSource = process.argv.includes('--reuse-source');
 const prepareSourceOnly = process.argv.includes('--prepare-source-only');
+const consumeSource = process.argv.includes('--consume-source');
 const generatedAt = new Date().toISOString();
 const runId = process.env.EXPERIMENT_03_RUN_ID?.trim() || `experiment-03-${generatedAt.replace(/[:.]/g, '-')}`;
 const sourcePreparationChangeId = 'experiment-03-provider-source-preparation';
 const sourcePreparationReportPath = path.join(experimentRoot, 'artifacts', 'source-preparation-report.json');
+const designIrArtifactRoot = path.join(experimentRoot, 'artifacts', 'design-ir');
 
-if (providerRefresh && reuseSource) {
-  throw new Error('--provider-refresh and --reuse-source are mutually exclusive.');
+if ([providerRefresh, reuseSource, consumeSource].filter(Boolean).length > 1) {
+  throw new Error('--provider-refresh, --reuse-source, and --consume-source are mutually exclusive.');
 }
 
 const definition = JSON.parse(await readFile(definitionPath, 'utf8'));
@@ -33,6 +37,8 @@ if (contract.blockers.length > 0) {
   process.exitCode = 1;
 } else if (providerRefresh) {
   await runProviderRefresh(definition, contract);
+} else if (consumeSource) {
+  await runSourceConsumption(definition, contract);
 } else {
   await runReuseOrStatus(definition, contract, reuseSource ? 'reuse' : 'status');
 }
@@ -127,6 +133,173 @@ async function runReuseOrStatus(definition, contract, mode) {
         },
   });
   process.exitCode = report.status === 'source-prepared' ? 0 : 1;
+}
+
+async function runSourceConsumption(definition, contract) {
+  const validation = await validateExistingSourcePreparation(definition, contract);
+  const sourcePreparationReport = await readOptionalJson(sourcePreparationReportPath);
+
+  if (validation.blockers.length > 0 || !sourcePreparationReport) {
+    const report = createBlockedSourceConsumptionReport({ definition, contract, validation });
+    const reportPath = path.join(designIrArtifactRoot, 'source-consumption-report.json');
+    await writeJson(reportPath, report);
+    writeOutput({
+      schemaVersion: 'experiment-03.design-ir-source-consumption-output.v0',
+      status: report.status,
+      sourceExecution: 'consume-source',
+      missingFields: [],
+      blockers: report.blockers,
+      paths: report.paths,
+      reportPath: relativePath(reportPath),
+      readyForDesignIrConsumption: false,
+    });
+    process.exitCode = 1;
+    return;
+  }
+
+  const nodeTreePath = path.resolve(repoRoot, sourcePreparationReport.artifacts.nodeTreePath);
+  const metadataPath = path.resolve(repoRoot, sourcePreparationReport.artifacts.sourceMetadataPath);
+  const nodeTree = JSON.parse(await readFile(nodeTreePath, 'utf8'));
+  const sourceMetadata = JSON.parse(await readFile(metadataPath, 'utf8'));
+  const pageTargets = collectPageTargets(definition);
+  const pageReports = [];
+  const blockers = [];
+
+  for (const page of pageTargets) {
+    const viewportReports = [];
+    for (const target of page.viewportTargets) {
+      try {
+        const sourceArtifact = createCanonicalFigmaSourceArtifact({
+          definition,
+          sourceMetadata,
+          sourcePreparationReport,
+          nodeId: target.figmaNodeId,
+        });
+        const designIr = createDesignIrFromFigmaNodeTree({ sourceArtifact, nodeTree });
+        const outputPath = path.join(designIrArtifactRoot, 'pages', `${page.id}-${target.viewportId}.json`);
+        await writeJson(outputPath, {
+          schemaVersion: 'experiment-03.page-design-ir-artifact.v0',
+          generatedAt,
+          runId,
+          experimentId: definition.experimentId,
+          pageId: page.id,
+          route: page.route,
+          viewportId: target.viewportId,
+          figmaNodeId: target.figmaNodeId,
+          expectedSize: {
+            width: target.width,
+            height: target.height,
+          },
+          designIr,
+          allowedClaims: sourceConsumptionAllowedClaims(),
+          forbiddenClaims: sourceConsumptionForbiddenClaims(),
+        });
+        viewportReports.push({
+          viewportId: target.viewportId,
+          figmaNodeId: target.figmaNodeId,
+          route: page.route,
+          status: 'design-ir-written',
+          path: relativePath(outputPath),
+          page: designIr.page,
+          coverage: designIr.coverage,
+        });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        blockers.push(`Failed to create Design IR for ${page.id}/${target.viewportId}: ${reason}`);
+        viewportReports.push({
+          viewportId: target.viewportId,
+          figmaNodeId: target.figmaNodeId,
+          route: page.route,
+          status: 'design-ir-blocked',
+          reason,
+        });
+      }
+    }
+    pageReports.push({
+      pageId: page.id,
+      name: page.name,
+      route: page.route,
+      selectionStatus: page.selectionStatus,
+      status: viewportReports.every((target) => target.status === 'design-ir-written') ? 'covered' : 'blocked',
+      viewportTargets: viewportReports,
+    });
+  }
+
+  const designSystemEvidence = createDesignSystemEvidence({
+    definition,
+    sourcePreparationReport,
+    nodeTree,
+    pageReports,
+  });
+  await writeDesignSystemReports(definition, designSystemEvidence);
+
+  const expectedPageCount = definition.challengeFocus.expectedPages.length;
+  const expectedViewportTargetCount = definition.visualAcceptance.targets.reduce((sum, target) => sum + target.viewportTargets.length, 0);
+  const writtenViewportTargetCount = pageReports.reduce((sum, page) => sum + page.viewportTargets.filter((target) => target.status === 'design-ir-written').length, 0);
+  const designSystemReportPaths = Object.values(definition.designSystemEvidence.requiredReports);
+  const coverageBlockers = [
+    ...(pageReports.length === expectedPageCount ? [] : [`Expected ${expectedPageCount} pages, covered ${pageReports.length}.`]),
+    ...(writtenViewportTargetCount === expectedViewportTargetCount ? [] : [`Expected ${expectedViewportTargetCount} viewport Design IR artifacts, wrote ${writtenViewportTargetCount}.`]),
+    ...(designSystemEvidence.unclassifiedFindings.findings.length > 0 ? [] : ['Expected explicit unclassified findings, found none.']),
+  ];
+  const reportBlockers = [...blockers, ...coverageBlockers];
+  const reportPath = path.join(designIrArtifactRoot, 'source-consumption-report.json');
+  const report = {
+    schemaVersion: 'experiment-03.design-ir-source-consumption-report.v0',
+    generatedAt,
+    runId,
+    experimentId: definition.experimentId,
+    requirementId: definition.requirementId,
+    mode: 'consume-source',
+    status: reportBlockers.length === 0 ? 'design-ir-source-consumed' : 'design-ir-source-consumption-blocked',
+    paths: {
+      definitionPath: relativePath(definitionPath),
+      sourcePreparationReportPath: relativePath(sourcePreparationReportPath),
+      designIrArtifactRoot: relativePath(designIrArtifactRoot),
+      sourceConsumptionReportPath: relativePath(reportPath),
+      designSystemReports: designSystemReportPaths,
+    },
+    sourcePreparation: {
+      status: sourcePreparationReport.status,
+      reportPath: relativePath(sourcePreparationReportPath),
+      nodeTreePath: sourcePreparationReport.artifacts.nodeTreePath,
+      sourceMetadataPath: sourcePreparationReport.artifacts.sourceMetadataPath,
+      nodeAssetCount: sourcePreparationReport.artifacts.nodeAssets.length,
+    },
+    coverage: {
+      expectedPageCount,
+      coveredPageCount: pageReports.filter((page) => page.status === 'covered').length,
+      expectedViewportTargetCount,
+      writtenViewportTargetCount,
+      designSystemFrameCount: Object.keys(definition.designSystemEvidence.sourceFrames).length,
+      designSystemReportCount: designSystemReportPaths.length,
+      unclassifiedFindingCount: designSystemEvidence.unclassifiedFindings.findings.length,
+    },
+    pages: pageReports,
+    designSystemEvidence: {
+      status: 'partial-with-unclassified',
+      reports: designSystemReportPaths,
+      surfaceCount: definition.designSystemEvidence.surfaces.length,
+      sourceFrames: definition.designSystemEvidence.sourceFrames,
+    },
+    validation,
+    blockers: reportBlockers,
+    allowedClaims: sourceConsumptionAllowedClaims(),
+    forbiddenClaims: sourceConsumptionForbiddenClaims(),
+  };
+  await writeJson(reportPath, report);
+
+  writeOutput({
+    schemaVersion: 'experiment-03.design-ir-source-consumption-output.v0',
+    status: report.status,
+    sourceExecution: 'consume-source',
+    missingFields: [],
+    blockers: report.blockers,
+    paths: report.paths,
+    reportPath: relativePath(reportPath),
+    readyForDesignIrConsumption: report.status === 'design-ir-source-consumed',
+  });
+  process.exitCode = report.status === 'design-ir-source-consumed' ? 0 : 1;
 }
 
 async function prepareFigmaSourceArtifacts(definition, accessToken) {
@@ -482,6 +655,26 @@ function collectRequiredProviderNodeIds(definition) {
   return [...new Set(nodeIds)];
 }
 
+function collectPageTargets(definition) {
+  const visualTargetsByPageId = new Map(definition.visualAcceptance.targets.map((target) => [target.pageId, target]));
+  return definition.challengeFocus.expectedPages.map((page) => {
+    const visualTarget = visualTargetsByPageId.get(page.id);
+    return {
+      id: page.id,
+      name: page.name,
+      route: page.route,
+      selectionStatus: page.selectionStatus,
+      viewportTargets: (visualTarget?.viewportTargets ?? []).map((target) => ({
+        viewportId: target.viewportId,
+        figmaNodeId: target.figmaNodeId,
+        width: target.width,
+        height: target.height,
+        maxMismatchRatio: target.maxMismatchRatio,
+      })),
+    };
+  });
+}
+
 function collectPageMappings(definition) {
   return definition.challengeFocus.expectedPages.map((page) => ({
     id: page.id,
@@ -503,6 +696,419 @@ function collectPortableArtifacts(report) {
     report.artifacts?.baselineImagePath ? { locator: report.artifacts.baselineImagePath } : null,
     ...(report.artifacts?.nodeAssets ?? []),
   ].filter(Boolean);
+}
+
+function createCanonicalFigmaSourceArtifact({ definition, sourceMetadata, sourcePreparationReport, nodeId }) {
+  const normalizedNodeId = normalizeNodeId(nodeId);
+  const nodeAsset = sourcePreparationReport.artifacts.nodeAssets.find((asset) => normalizeNodeId(asset.nodeId) === normalizedNodeId);
+  if (!nodeAsset || nodeAsset.status !== 'exported') {
+    throw new Error(`Missing exported node asset for ${nodeId}.`);
+  }
+
+  return {
+    schemaVersion: 'source-adapters.figma-source.v0',
+    capturedAt: sourceMetadata.capturedAt ?? sourcePreparationReport.generatedAt,
+    sourceMode: sourceMetadata.sourceMode ?? 'figma-api',
+    source: {
+      id: `${definition.experimentId}:${normalizedNodeId}`,
+      type: 'figma-api',
+    },
+    figma: {
+      fileKey: definition.source.fileKey,
+      nodeId: normalizedNodeId,
+      sourceUrl: definition.source.figmaUrl,
+      version: sourceMetadata.figma?.version,
+    },
+    artifacts: {
+      nodeTree: {
+        path: sourcePreparationReport.artifacts.nodeTreePath,
+        sizeBytes: sourceMetadata.artifacts.nodeTree.sizeBytes,
+        sha256: sourceMetadata.artifacts.nodeTree.sha256,
+      },
+      pngBaseline: {
+        path: nodeAsset.path ?? nodeAsset.locator,
+        sizeBytes: nodeAsset.sizeBytes,
+        sha256: nodeAsset.sha256,
+      },
+      nodeAssets: [nodeAsset],
+    },
+    warnings: sourceMetadata.warnings ?? [],
+    metadataPath: sourcePreparationReport.artifacts.sourceMetadataPath,
+  };
+}
+
+function createDesignSystemEvidence({ definition, sourcePreparationReport, nodeTree, pageReports }) {
+  const allNodes = Object.values(nodeTree.nodes ?? {}).flatMap((entry) => flattenNode(entry.document).map((node) => ({
+    ...node,
+    rootId: entry.document?.id,
+  })));
+  const sourceFrameIds = new Set(Object.values(definition.designSystemEvidence.sourceFrames).map((frame) => normalizeNodeId(frame.nodeId)));
+  const designSystemNodes = allNodes.filter((node) => sourceFrameIds.has(normalizeNodeId(node.rootId ?? '')));
+  const pageNodes = allNodes.filter((node) => !sourceFrameIds.has(normalizeNodeId(node.rootId ?? '')));
+  const colorTokens = collectColorEvidence(allNodes);
+  const typographyTokens = collectTypographyEvidence(allNodes);
+  const spacingTokens = collectSpacingEvidence(allNodes);
+  const componentGroups = collectComponentEvidence(allNodes);
+  const pageTemplates = collectPageTemplateEvidence(definition, nodeTree);
+  const findings = createUnclassifiedFindings({
+    definition,
+    colorTokens,
+    typographyTokens,
+    spacingTokens,
+    componentGroups,
+    pageTemplates,
+  });
+
+  return {
+    tokens: {
+      schemaVersion: 'experiment-03.design-system-tokens-evidence.v0',
+      generatedAt,
+      runId,
+      experimentId: definition.experimentId,
+      status: 'partial-with-unclassified',
+      sourceFrames: definition.designSystemEvidence.sourceFrames,
+      coverage: {
+        sourceNodeCount: allNodes.length,
+        designSystemNodeCount: designSystemNodes.length,
+        pageNodeCount: pageNodes.length,
+        colorTokenCandidateCount: colorTokens.length,
+        typographyTokenCandidateCount: typographyTokens.length,
+        spacingTokenCandidateCount: spacingTokens.length,
+      },
+      colorTokenCandidates: colorTokens,
+      typographyTokenCandidates: typographyTokens,
+      spacingTokenCandidates: spacingTokens,
+      unclassifiedFindings: findings.filter((finding) => finding.evidenceReport === 'tokens'),
+      blockers: [],
+      allowedClaims: sourceConsumptionAllowedClaims(),
+      forbiddenClaims: sourceConsumptionForbiddenClaims(),
+    },
+    components: {
+      schemaVersion: 'experiment-03.design-system-components-evidence.v0',
+      generatedAt,
+      runId,
+      experimentId: definition.experimentId,
+      status: 'partial-with-unclassified',
+      sourceFrames: definition.designSystemEvidence.sourceFrames,
+      componentCandidates: componentGroups,
+      sharedAssets: sourcePreparationReport.artifacts.nodeAssets.map((asset) => ({
+        nodeId: asset.nodeId,
+        source: asset.source?.nodeId === definition.source.nodeId ? 'primary-root-render' : asset.source?.nodeId ? 'selected-node-render' : 'unknown',
+        status: asset.status,
+        path: asset.path ?? asset.locator ?? null,
+        renderedOutputPath: asset.path ?? asset.locator ?? null,
+        reuseCount: pageReports.filter((page) => page.viewportTargets.some((target) => normalizeNodeId(target.figmaNodeId) === normalizeNodeId(asset.nodeId))).length,
+      })),
+      navigationPatterns: componentGroups.filter((group) => /nav|header|footer/i.test(group.name)),
+      unclassifiedFindings: findings.filter((finding) => finding.evidenceReport === 'components'),
+      blockers: [],
+      allowedClaims: sourceConsumptionAllowedClaims(),
+      forbiddenClaims: sourceConsumptionForbiddenClaims(),
+    },
+    pageTemplates: {
+      schemaVersion: 'experiment-03.design-system-page-templates-evidence.v0',
+      generatedAt,
+      runId,
+      experimentId: definition.experimentId,
+      status: 'partial-with-unclassified',
+      pageTemplates,
+      unclassifiedFindings: findings.filter((finding) => finding.evidenceReport === 'pageTemplates'),
+      blockers: [],
+      allowedClaims: sourceConsumptionAllowedClaims(),
+      forbiddenClaims: sourceConsumptionForbiddenClaims(),
+    },
+    reuseAudit: {
+      schemaVersion: 'experiment-03.design-system-reuse-audit.v0',
+      generatedAt,
+      runId,
+      experimentId: definition.experimentId,
+      status: 'partial-with-unclassified',
+      routeCoverage: pageReports.map((page) => ({
+        pageId: page.pageId,
+        route: page.route,
+        status: page.status,
+        viewportCount: page.viewportTargets.length,
+        designIrPaths: page.viewportTargets.map((target) => target.path).filter(Boolean),
+      })),
+      repeatedComponentCandidates: componentGroups.filter((group) => group.reuseCount > 1),
+      repeatedSectionCandidates: pageTemplates.flatMap((template) => template.sectionStack.map((section) => section.normalizedName))
+        .reduce((groups, name) => {
+          const group = groups.find((candidate) => candidate.normalizedName === name);
+          if (group) {
+            group.reuseCount += 1;
+          } else {
+            groups.push({ normalizedName: name, reuseCount: 1 });
+          }
+          return groups;
+        }, [])
+        .filter((group) => group.reuseCount > 1),
+      unclassifiedFindings: findings.filter((finding) => finding.evidenceReport === 'reuseAudit'),
+      blockers: [],
+      allowedClaims: sourceConsumptionAllowedClaims(),
+      forbiddenClaims: sourceConsumptionForbiddenClaims(),
+    },
+    unclassifiedFindings: {
+      schemaVersion: 'experiment-03.design-system-unclassified-findings.v0',
+      generatedAt,
+      runId,
+      experimentId: definition.experimentId,
+      status: findings.length > 0 ? 'unclassified-findings-recorded' : 'blocked-no-unclassified-findings',
+      findings,
+      blockers: findings.length > 0 ? [] : ['Expected explicit unclassified findings for incomplete source-consumption inference.'],
+      allowedClaims: sourceConsumptionAllowedClaims(),
+      forbiddenClaims: sourceConsumptionForbiddenClaims(),
+    },
+  };
+}
+
+async function writeDesignSystemReports(definition, evidence) {
+  const reports = definition.designSystemEvidence.requiredReports;
+  await writeJson(path.resolve(repoRoot, reports.tokens), evidence.tokens);
+  await writeJson(path.resolve(repoRoot, reports.components), evidence.components);
+  await writeJson(path.resolve(repoRoot, reports.pageTemplates), evidence.pageTemplates);
+  await writeJson(path.resolve(repoRoot, reports.reuseAudit), evidence.reuseAudit);
+  await writeJson(path.resolve(repoRoot, reports.unclassifiedFindings), evidence.unclassifiedFindings);
+}
+
+function flattenNode(node) {
+  if (!node || typeof node !== 'object') {
+    return [];
+  }
+  return [node, ...(node.children ?? []).flatMap(flattenNode)];
+}
+
+function collectColorEvidence(nodes) {
+  const usage = new Map();
+  for (const node of nodes) {
+    for (const color of extractNodeColors(node)) {
+      const key = color.hex;
+      const existing = usage.get(key) ?? { value: color.hex, alpha: color.alpha, usageCount: 0, exampleNodeIds: [] };
+      existing.usageCount += 1;
+      if (existing.exampleNodeIds.length < 8 && node.id) existing.exampleNodeIds.push(node.id);
+      usage.set(key, existing);
+    }
+  }
+  return [...usage.values()].sort((a, b) => b.usageCount - a.usageCount).slice(0, 40);
+}
+
+function collectTypographyEvidence(nodes) {
+  const usage = new Map();
+  for (const node of nodes) {
+    if (node.type !== 'TEXT' || !node.style) continue;
+    const style = node.style;
+    const key = [style.fontFamily, style.fontSize, style.lineHeightPx ?? style.lineHeight, style.fontWeight].join('|');
+    const existing = usage.get(key) ?? {
+      fontFamily: style.fontFamily ?? 'unclassified',
+      fontSize: style.fontSize ?? null,
+      lineHeight: style.lineHeightPx ?? style.lineHeight ?? null,
+      fontWeight: style.fontWeight ?? null,
+      usageCount: 0,
+      exampleNodeIds: [],
+    };
+    existing.usageCount += 1;
+    if (existing.exampleNodeIds.length < 8 && node.id) existing.exampleNodeIds.push(node.id);
+    usage.set(key, existing);
+  }
+  return [...usage.values()].sort((a, b) => b.usageCount - a.usageCount).slice(0, 40);
+}
+
+function collectSpacingEvidence(nodes) {
+  const values = new Map();
+  for (const node of nodes) {
+    for (const field of ['itemSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom']) {
+      if (typeof node[field] !== 'number') continue;
+      const key = String(node[field]);
+      const existing = values.get(key) ?? { value: node[field], usageCount: 0, fields: {}, exampleNodeIds: [] };
+      existing.usageCount += 1;
+      existing.fields[field] = (existing.fields[field] ?? 0) + 1;
+      if (existing.exampleNodeIds.length < 8 && node.id) existing.exampleNodeIds.push(node.id);
+      values.set(key, existing);
+    }
+  }
+  return [...values.values()].sort((a, b) => a.value - b.value).slice(0, 40);
+}
+
+function collectComponentEvidence(nodes) {
+  const groups = new Map();
+  for (const node of nodes) {
+    if (!['INSTANCE', 'COMPONENT', 'COMPONENT_SET'].includes(node.type)) continue;
+    const key = node.componentId ?? normalizeComponentName(node.name ?? node.id ?? 'unknown-component');
+    const existing = groups.get(key) ?? {
+      id: key,
+      name: node.name ?? key,
+      type: node.type,
+      reuseCount: 0,
+      sourceNodeIds: [],
+      variantSignatures: [],
+    };
+    existing.reuseCount += 1;
+    if (node.id) existing.sourceNodeIds.push(node.id);
+    const variantSignature = stableStringify(node.componentProperties ?? {});
+    if (variantSignature !== '{}' && existing.variantSignatures.length < 8) {
+      existing.variantSignatures.push(variantSignature);
+    }
+    groups.set(key, existing);
+  }
+  return [...groups.values()].sort((a, b) => b.reuseCount - a.reuseCount).slice(0, 80);
+}
+
+function collectPageTemplateEvidence(definition, nodeTree) {
+  return definition.challengeFocus.expectedPages.map((page) => {
+    const documentNode = nodeTree.nodes?.[normalizeNodeId(page.figmaNodeId)]?.document;
+    const sectionStack = (documentNode?.children ?? []).map((child, index) => ({
+      index,
+      nodeId: child.id,
+      name: child.name ?? `section-${index + 1}`,
+      normalizedName: normalizeComponentName(child.name ?? `section-${index + 1}`),
+      type: child.type,
+      bounds: child.absoluteBoundingBox ?? null,
+    }));
+    return {
+      templateName: `${page.id}-source-stack`,
+      pageIds: [page.id],
+      route: page.route,
+      sourceNodeId: page.figmaNodeId,
+      status: sectionStack.length > 0 ? 'source-stack-detected' : 'unclassified-empty-stack',
+      sectionStack,
+      componentSlots: sectionStack.map((section) => ({
+        slot: section.normalizedName,
+        sourceNodeId: section.nodeId,
+        classification: 'unclassified-source-section',
+      })),
+    };
+  });
+}
+
+function createUnclassifiedFindings({ definition, colorTokens, typographyTokens, spacingTokens, componentGroups, pageTemplates }) {
+  const findings = [
+    {
+      id: 'semantic-token-naming-unclassified',
+      evidenceReport: 'tokens',
+      category: 'token-semantics',
+      severity: 'expected-limitation',
+      reason: 'Provider node data exposes raw color, typography, and spacing candidates, but this source-consumption slice does not prove semantic token names or alias hierarchy.',
+      evidence: {
+        colorTokenCandidateCount: colorTokens.length,
+        typographyTokenCandidateCount: typographyTokens.length,
+        spacingTokenCandidateCount: spacingTokens.length,
+      },
+    },
+    {
+      id: 'component-identity-unclassified',
+      evidenceReport: 'components',
+      category: 'component-identity',
+      severity: 'expected-limitation',
+      reason: 'Component and instance candidates are grouped from source metadata, but canonical reusable component boundaries are not proven without deeper Design System inference.',
+      evidence: {
+        componentCandidateCount: componentGroups.length,
+      },
+    },
+    {
+      id: 'page-template-semantics-unclassified',
+      evidenceReport: 'pageTemplates',
+      category: 'page-template-semantics',
+      severity: 'expected-limitation',
+      reason: 'Per-page source stacks are recorded from Figma frame children, but section roles and component slots remain candidate classifications only.',
+      evidence: {
+        pageTemplateCount: pageTemplates.length,
+        expectedPageCount: definition.challengeFocus.expectedPages.length,
+      },
+    },
+    {
+      id: 'cross-page-reuse-semantics-unclassified',
+      evidenceReport: 'reuseAudit',
+      category: 'reuse-semantics',
+      severity: 'expected-limitation',
+      reason: 'Repeated source names and component IDs can be counted, but this change does not prove implementation-level reuse or generated component architecture.',
+      evidence: {
+        repeatedComponentCandidateCount: componentGroups.filter((group) => group.reuseCount > 1).length,
+      },
+    },
+    {
+      id: 'responsive-intent-unclassified',
+      evidenceReport: 'reuseAudit',
+      category: 'responsive-intent',
+      severity: 'expected-limitation',
+      reason: 'Desktop and mobile frames are paired per route, but breakpoint transformation rules and tablet behavior remain unproven until generation and browser evidence exist.',
+      evidence: {
+        visualTargetCount: definition.visualAcceptance.targets.length,
+        viewportTargetCount: definition.visualAcceptance.targets.reduce((sum, target) => sum + target.viewportTargets.length, 0),
+      },
+    },
+  ];
+  return findings;
+}
+
+function extractNodeColors(node) {
+  return [...(node.fills ?? []), ...(node.strokes ?? [])]
+    .filter((paint) => paint && paint.type === 'SOLID' && paint.visible !== false && paint.color)
+    .map((paint) => ({
+      hex: rgbaToHex(paint.color),
+      alpha: paint.color.a ?? paint.opacity ?? 1,
+    }));
+}
+
+function rgbaToHex(color) {
+  const channel = (value) => Math.round(Math.max(0, Math.min(1, value ?? 0)) * 255).toString(16).padStart(2, '0');
+  return `#${channel(color.r)}${channel(color.g)}${channel(color.b)}`;
+}
+
+function normalizeComponentName(name) {
+  return String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'unclassified';
+}
+
+function stableStringify(value) {
+  if (!value || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+}
+
+function createBlockedSourceConsumptionReport({ definition, contract, validation }) {
+  return {
+    schemaVersion: 'experiment-03.design-ir-source-consumption-report.v0',
+    generatedAt,
+    runId,
+    experimentId: definition.experimentId,
+    requirementId: definition.requirementId,
+    mode: 'consume-source',
+    status: 'design-ir-source-consumption-blocked',
+    paths: {
+      definitionPath: relativePath(definitionPath),
+      sourcePreparationReportPath: relativePath(sourcePreparationReportPath),
+      designIrArtifactRoot: relativePath(designIrArtifactRoot),
+    },
+    contract: contract.summary,
+    validation,
+    blockers: validation.blockers,
+    allowedClaims: sourceConsumptionAllowedClaims(),
+    forbiddenClaims: sourceConsumptionForbiddenClaims(),
+  };
+}
+
+async function readOptionalJson(filePath) {
+  try {
+    return JSON.parse(await readFile(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function sourceConsumptionAllowedClaims() {
+  return [
+    'Experiment 03 source-consumption workflow exists.',
+    'Experiment 03 Design IR/source-consumption evidence exists only when the source-consumption report status is design-ir-source-consumed.',
+    'Design System evidence reports record provider-backed candidates and unclassified findings.',
+  ];
+}
+
+function sourceConsumptionForbiddenClaims() {
+  return [
+    'Experiment 03 generated pages exist or are visually accurate.',
+    'Experiment 03 visual diff passed.',
+    'Experiment 03 accepted baselines were created or replaced.',
+    'Design System extraction is complete.',
+    'Any generator capability improved, reached stable mismatch reduction, or was promoted.',
+  ];
 }
 
 function collectMissingFields(value, prefix = '') {
