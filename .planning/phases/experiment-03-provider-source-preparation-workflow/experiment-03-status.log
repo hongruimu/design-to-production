@@ -1,0 +1,32 @@
+
+> workflow:experiment-03
+> node --experimental-strip-types ./run-experiment-03-workflow.mjs
+
+{
+  "schemaVersion": "delivery-runner.experiment-03-source-preparation-output.v0",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "runId": "experiment-03-2026-09-08T02-09-43-417Z",
+  "generatedAt": "2026-09-08T02:09:43.417Z",
+  "readyForReview": false,
+  "definitionPath": "examples/experiment-03-synkra/experiment.json",
+  "status": "source-artifacts-required",
+  "sourceExecution": "status",
+  "missingFields": [],
+  "blockers": [
+    "Source preparation report is missing: examples/experiment-03-synkra/artifacts/source-preparation-report.json"
+  ],
+  "paths": {
+    "definitionPath": "examples/experiment-03-synkra/experiment.json",
+    "sourcePreparationReportPath": "examples/experiment-03-synkra/artifacts/source-preparation-report.json",
+    "artifactRoot": "examples/experiment-03-synkra/artifacts"
+  },
+  "readyForSourceConsumption": false,
+  "nextRequiredOperatorInput": {
+    "description": "Prepare Experiment 03 provider source artifacts before source consumption.",
+    "requiredFields": [
+      "Run npm run workflow:experiment-03:provider-refresh with FIGMA_ACCESS_TOKEN set",
+      "Or restore a previously valid examples/experiment-03-synkra/artifacts/source-preparation-report.json and referenced artifacts"
+    ]
+  }
+}

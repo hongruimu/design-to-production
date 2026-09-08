@@ -1,0 +1,623 @@
+{
+  "schemaVersion": "design-to-production.experiment-definition.v0",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "name": "Experiment 03: Synkra Design System And Multi-page Engineering Challenge",
+  "status": "source-selected",
+  "acceptanceIntent": "Verify Design System extraction, reusable component consistency, multi-page routing, responsive behavior, and cross-page visual evidence after the user supplies the Synkra Figma API source details.",
+  "source": {
+    "sourceId": "experiment-03-synkra-design-system-multipage",
+    "sourceKind": "figma-api",
+    "sourceName": "Synkra - Enterprise SaaS Website Template (UI Kit Available)",
+    "figmaUrl": "https://www.figma.com/design/lWYesJuHnpRld8N0z9d1jq/Synkra---Enterprise-SaaS-Website-Template--UI-Kit-Available---Community-?node-id=14791-1722",
+    "communityFileId": "1626855177447595897",
+    "fileKey": "lWYesJuHnpRld8N0z9d1jq",
+    "nodeId": "14791:1722",
+    "nodeIds": [
+      "14791:1722",
+      "14913:1566",
+      "14991:6177",
+      "14997:8422",
+      "15031:7168",
+      "15034:15684",
+      "15067:16770",
+      "15346:30068",
+      "15346:30341",
+      "15346:30489",
+      "15346:30649",
+      "15346:30801",
+      "15346:30999",
+      "15346:31140"
+    ],
+    "selectionStatus": "selected",
+    "finalAcceptanceBlockedUntilRealSource": false,
+    "referenceImplementationPolicy": "validation-only",
+    "figmaNodeContract": {
+      "rootNodeField": "source.nodeId",
+      "rootNodeMeaning": "Primary landing page frame retained for legacy single-node source workflows; multi-page acceptance uses expectedPages[].figmaNodeId and visualAcceptance.targets[].viewportTargets.",
+      "sourceNodeIdsField": "source.nodeIds",
+      "sourceNodeIdsMeaning": "Fetch batch node ids for selected desktop and mobile page frames used by Experiment 03 provider preparation.",
+      "pageNodeField": "challengeFocus.expectedPages[].figmaNodeId",
+      "pageNodeMeaning": "Authoritative per-route Figma frame id used for page generation, screenshots, and visual diff targets.",
+      "status": "confirmed"
+    }
+  },
+  "challengeFocus": {
+    "primary": [
+      "design-system",
+      "multi-page-routing",
+      "component-reuse",
+      "token-consistency",
+      "cross-page-visual-fidelity"
+    ],
+    "expectedDesignSystemSurfaces": [
+      "color-tokens",
+      "typography-tokens",
+      "spacing-tokens",
+      "shared-components",
+      "navigation-patterns",
+      "shared-assets",
+      "page-templates"
+    ],
+    "pageSelection": {
+      "status": "confirmed",
+      "selectionBasis": "Confirmed from Figma API frame candidates under the light desktop section and responsive mobile section.",
+      "authoritativeFigmaNodeField": "expectedPages[].figmaNodeId"
+    },
+    "expectedPages": [
+      {
+        "id": "landing",
+        "name": "Landing Page",
+        "route": "/",
+        "figmaNodeId": "14791:1722",
+        "role": "primary-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 14791:1722 (1280×5959).",
+        "desktopFrame": {
+          "nodeId": "14791:1722",
+          "width": 1280,
+          "height": 5959
+        },
+        "mobileFrame": {
+          "nodeId": "15346:30068",
+          "width": 402,
+          "height": 6623
+        }
+      },
+      {
+        "id": "features",
+        "name": "Features Page",
+        "route": "/features",
+        "figmaNodeId": "14913:1566",
+        "role": "secondary-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 14913:1566 (1280×4374).",
+        "desktopFrame": {
+          "nodeId": "14913:1566",
+          "width": 1280,
+          "height": 4374
+        },
+        "mobileFrame": {
+          "nodeId": "15346:30341",
+          "width": 402,
+          "height": 5911
+        }
+      },
+      {
+        "id": "about",
+        "name": "About Page",
+        "route": "/about",
+        "figmaNodeId": "14991:6177",
+        "role": "secondary-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 14991:6177 (1280×3920).",
+        "desktopFrame": {
+          "nodeId": "14991:6177",
+          "width": 1280,
+          "height": 3920
+        },
+        "mobileFrame": {
+          "nodeId": "15346:30489",
+          "width": 402,
+          "height": 5647
+        }
+      },
+      {
+        "id": "blog",
+        "name": "Blog Listing",
+        "route": "/blog",
+        "figmaNodeId": "14997:8422",
+        "role": "secondary-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 14997:8422 (1280×3000).",
+        "desktopFrame": {
+          "nodeId": "14997:8422",
+          "width": 1280,
+          "height": 3000
+        },
+        "mobileFrame": {
+          "nodeId": "15346:30649",
+          "width": 402,
+          "height": 4917
+        }
+      },
+      {
+        "id": "blog-detail",
+        "name": "Blog Detail",
+        "route": "/blog/[slug]",
+        "figmaNodeId": "15031:7168",
+        "role": "detail-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 15031:7168 (1280×3615).",
+        "desktopFrame": {
+          "nodeId": "15031:7168",
+          "width": 1280,
+          "height": 3615
+        },
+        "mobileFrame": {
+          "nodeId": "15346:30801",
+          "width": 402,
+          "height": 5057
+        }
+      },
+      {
+        "id": "changelog",
+        "name": "Changelog",
+        "route": "/changelog",
+        "figmaNodeId": "15034:15684",
+        "role": "secondary-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 15034:15684 (1280×2756).",
+        "desktopFrame": {
+          "nodeId": "15034:15684",
+          "width": 1280,
+          "height": 2756
+        },
+        "mobileFrame": {
+          "nodeId": "15346:30999",
+          "width": 402,
+          "height": 3708
+        }
+      },
+      {
+        "id": "pricing",
+        "name": "Pricing Page",
+        "route": "/pricing",
+        "figmaNodeId": "15067:16770",
+        "role": "secondary-page",
+        "selectionStatus": "confirmed",
+        "selectionBasis": "Confirmed Figma page frame 15067:16770 (1280×3031).",
+        "desktopFrame": {
+          "nodeId": "15067:16770",
+          "width": 1280,
+          "height": 3031
+        },
+        "mobileFrame": {
+          "nodeId": "15346:31140",
+          "width": 402,
+          "height": 4319
+        }
+      }
+    ],
+    "forbiddenGenerationInputs": [
+      "existing-synkra-implementation-source",
+      "hand-authored-generated-page-edits",
+      "full-page-screenshot-only-substitution"
+    ]
+  },
+  "paths": {
+    "experimentRoot": "examples/experiment-03-synkra",
+    "artifactRoot": "examples/experiment-03-synkra/artifacts",
+    "sourceRoot": "examples/experiment-03-synkra/source",
+    "generatedProjectRoot": "examples/experiment-03-synkra/generated/app"
+  },
+  "viewport": {
+    "id": "legacy-primary-desktop",
+    "width": 1280,
+    "height": 5959,
+    "status": "confirmed",
+    "usage": "Legacy single-primary viewport alias retained for existing workflow compatibility; official Experiment 03 acceptance uses visualAcceptance.targets[].viewportTargets."
+  },
+  "responsiveViewports": [
+    {
+      "id": "desktop",
+      "width": 1280,
+      "height": 900,
+      "role": "primary-visual-baseline",
+      "usage": "Desktop browser viewport width; full-page target dimensions are recorded per page in visualAcceptance.targets[].viewportTargets."
+    },
+    {
+      "id": "tablet",
+      "width": 768,
+      "height": 1024,
+      "role": "responsive-behavior",
+      "usage": "Tablet render and behavior evidence only until a tablet-specific Figma frame is selected."
+    },
+    {
+      "id": "mobile",
+      "width": 402,
+      "height": 844,
+      "role": "responsive-visual-baseline",
+      "usage": "Mobile browser viewport width; full-page target dimensions are recorded per page in visualAcceptance.targets[].viewportTargets."
+    }
+  ],
+  "visualAcceptance": {
+    "status": "configured",
+    "method": "per-page-per-viewport-visual-diff-hard-gate",
+    "viewportSource": "visualAcceptance.targets[].viewportTargets",
+    "thresholdUnit": "maxMismatchRatio",
+    "targets": [
+      {
+        "pageId": "landing",
+        "route": "/",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[0].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "14791:1722",
+            "width": 1280,
+            "height": 5959,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:30068",
+            "width": 402,
+            "height": 6623,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      },
+      {
+        "pageId": "features",
+        "route": "/features",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[1].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "14913:1566",
+            "width": 1280,
+            "height": 4374,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:30341",
+            "width": 402,
+            "height": 5911,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      },
+      {
+        "pageId": "about",
+        "route": "/about",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[2].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "14991:6177",
+            "width": 1280,
+            "height": 3920,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:30489",
+            "width": 402,
+            "height": 5647,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      },
+      {
+        "pageId": "blog",
+        "route": "/blog",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[3].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "14997:8422",
+            "width": 1280,
+            "height": 3000,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:30649",
+            "width": 402,
+            "height": 4917,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      },
+      {
+        "pageId": "blog-detail",
+        "route": "/blog/[slug]",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[4].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "15031:7168",
+            "width": 1280,
+            "height": 3615,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:30801",
+            "width": 402,
+            "height": 5057,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      },
+      {
+        "pageId": "changelog",
+        "route": "/changelog",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[5].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "15034:15684",
+            "width": 1280,
+            "height": 2756,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:30999",
+            "width": 402,
+            "height": 3708,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      },
+      {
+        "pageId": "pricing",
+        "route": "/pricing",
+        "figmaNodeIdRef": "challengeFocus.expectedPages[6].figmaNodeId",
+        "viewportTargets": [
+          {
+            "viewportId": "desktop",
+            "figmaNodeId": "15067:16770",
+            "width": 1280,
+            "height": 3031,
+            "maxMismatchRatio": 0.01
+          },
+          {
+            "viewportId": "mobile",
+            "figmaNodeId": "15346:31140",
+            "width": 402,
+            "height": 4319,
+            "maxMismatchRatio": 0.01
+          }
+        ],
+        "responsiveBehaviorTargets": [
+          {
+            "viewportId": "tablet",
+            "width": 768,
+            "height": 1024,
+            "evidenceRequired": [
+              "browser-render",
+              "horizontal-overflow-check",
+              "navigation-check"
+            ],
+            "reason": "No tablet-specific Figma frame was identified in the provided candidate list."
+          }
+        ]
+      }
+    ]
+  },
+  "designSystemEvidence": {
+    "status": "required-after-source-preparation",
+    "artifactRoot": "examples/experiment-03-synkra/artifacts/design-system",
+    "requiredReports": {
+      "tokens": "examples/experiment-03-synkra/artifacts/design-system/tokens.json",
+      "components": "examples/experiment-03-synkra/artifacts/design-system/components.json",
+      "pageTemplates": "examples/experiment-03-synkra/artifacts/design-system/page-templates.json",
+      "reuseAudit": "examples/experiment-03-synkra/artifacts/design-system/reuse-audit.json",
+      "unclassifiedFindings": "examples/experiment-03-synkra/artifacts/design-system/unclassified-findings.json"
+    },
+    "surfaces": [
+      {
+        "id": "color-tokens",
+        "evidenceReport": "tokens",
+        "requiredFacts": [
+          "semantic-colors",
+          "raw-color-values",
+          "usage-counts"
+        ]
+      },
+      {
+        "id": "typography-tokens",
+        "evidenceReport": "tokens",
+        "requiredFacts": [
+          "font-family",
+          "font-size",
+          "line-height",
+          "font-weight",
+          "usage-counts"
+        ]
+      },
+      {
+        "id": "spacing-tokens",
+        "evidenceReport": "tokens",
+        "requiredFacts": [
+          "spacing-scale",
+          "gap-values",
+          "section-padding-patterns"
+        ]
+      },
+      {
+        "id": "shared-components",
+        "evidenceReport": "components",
+        "requiredFacts": [
+          "component-name",
+          "source-node-ids",
+          "reuse-count",
+          "variant-signature"
+        ]
+      },
+      {
+        "id": "navigation-patterns",
+        "evidenceReport": "components",
+        "requiredFacts": [
+          "route-targets",
+          "shared-header",
+          "shared-footer",
+          "active-state-patterns"
+        ]
+      },
+      {
+        "id": "shared-assets",
+        "evidenceReport": "components",
+        "requiredFacts": [
+          "asset-id",
+          "source-node-id",
+          "reuse-count",
+          "rendered-output-path"
+        ]
+      },
+      {
+        "id": "page-templates",
+        "evidenceReport": "pageTemplates",
+        "requiredFacts": [
+          "template-name",
+          "page-ids",
+          "section-stack",
+          "component-slots"
+        ]
+      }
+    ],
+    "sourceFrames": {
+      "designSystemPreview": {
+        "nodeId": "14925:4372",
+        "width": 1280,
+        "height": 4021
+      },
+      "typography": {
+        "nodeId": "2082:3473",
+        "width": 1920,
+        "height": 2834
+      },
+      "spacing": {
+        "nodeId": "2101:575",
+        "width": 1920,
+        "height": 796
+      },
+      "colors": {
+        "nodeId": "2082:3763",
+        "width": 1080,
+        "height": 3571
+      },
+      "navigation": {
+        "nodeId": "10764:6311",
+        "width": 1904,
+        "height": 2720
+      }
+    }
+  },
+  "acceptanceGates": {
+    "requiresExperiment01BaselinePass": true,
+    "requiresExperiment02BaselinePass": true,
+    "requiresFigmaApiSourceForFinalAcceptance": true,
+    "forbidFullPageScreenshotSubstitution": true,
+    "forbidHandEditedGeneratedBusinessCode": true,
+    "forbidReferenceImplementationAsGenerationInput": true,
+    "requiresDesignSystemEvidence": true,
+    "requiresMultiPageRouteEvidence": true,
+    "requiresResponsiveEvidence": true,
+    "requiresVisualDiffPerPageViewport": true,
+    "requiresStructuredVisualAcceptanceTargets": true,
+    "requiresPageSelectionConfirmation": true,
+    "firstRunMayFailIfEvidenceIsActionable": true
+  },
+  "nextRequiredOperatorInput": {
+    "description": "Experiment 03 source contract has confirmed light desktop and responsive mobile Figma frames. Next steps are provider source preparation, artifact generation, and evidence production with the configured thresholds.",
+    "requiredFields": [
+      "provider source artifacts for selected desktop and mobile page frames",
+      "design-system evidence reports under examples/experiment-03-synkra/artifacts/design-system",
+      "browser screenshots and visual diff reports for every visualAcceptance.targets[].viewportTargets entry",
+      "tablet responsive behavior evidence because no tablet-specific Figma frame is selected"
+    ]
+  }
+}

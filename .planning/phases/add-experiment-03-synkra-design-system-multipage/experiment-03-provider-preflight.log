@@ -1,0 +1,27 @@
+
+> workflow:experiment-03:provider-refresh
+> node --experimental-strip-types ./run-experiment-03-workflow.mjs --provider-refresh
+
+{
+  "schemaVersion": "delivery-runner.experiment-03-preflight.v0",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "status": "workflow-not-implemented",
+  "readyForReview": false,
+  "sourceExecution": "provider-refresh",
+  "prepareSourceOnly": false,
+  "definitionPath": "examples/experiment-03-synkra/experiment.json",
+  "missingFields": [],
+  "blockers": [
+    "Experiment 03 source fields are present, but source ingest/generation is intentionally not implemented in this prework entrypoint."
+  ],
+  "nextRequiredOperatorInput": {
+    "description": "Experiment 03 source contract has confirmed light desktop and responsive mobile Figma frames. Next steps are provider source preparation, artifact generation, and evidence production with the configured thresholds.",
+    "requiredFields": [
+      "provider source artifacts for selected desktop and mobile page frames",
+      "design-system evidence reports under examples/experiment-03-synkra/artifacts/design-system",
+      "browser screenshots and visual diff reports for every visualAcceptance.targets[].viewportTargets entry",
+      "tablet responsive behavior evidence because no tablet-specific Figma frame is selected"
+    ]
+  }
+}

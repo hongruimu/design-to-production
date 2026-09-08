@@ -1,0 +1,19 @@
+
+> workflow:experiment-03:provider-refresh
+> node --experimental-strip-types ./run-experiment-03-workflow.mjs --provider-refresh
+
+{
+  "schemaVersion": "delivery-runner.experiment-03-source-preparation-output.v0",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "runId": "exp03-provider-source-user",
+  "generatedAt": "2026-09-08T02:16:56.098Z",
+  "readyForReview": false,
+  "definitionPath": "examples/experiment-03-synkra/experiment.json",
+  "status": "source-prepared",
+  "sourceExecution": "provider-refresh",
+  "missingFields": [],
+  "blockers": [],
+  "reportPath": "examples/experiment-03-synkra/artifacts/source-preparation-report.json",
+  "readyForSourceConsumption": true
+}

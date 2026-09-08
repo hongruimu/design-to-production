@@ -1,0 +1,26 @@
+
+> workflow:experiment-03:provider-refresh
+> node --experimental-strip-types ./run-experiment-03-workflow.mjs --provider-refresh
+
+{
+  "schemaVersion": "delivery-runner.experiment-03-source-preparation-output.v0",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "runId": "experiment-03-2026-09-08T02-09-45-644Z",
+  "generatedAt": "2026-09-08T02:09:45.644Z",
+  "readyForReview": false,
+  "definitionPath": "examples/experiment-03-synkra/experiment.json",
+  "status": "provider-credentials-required",
+  "sourceExecution": "provider-refresh",
+  "missingFields": [],
+  "blockers": [
+    "FIGMA_ACCESS_TOKEN is required for Experiment 03 provider source preparation."
+  ],
+  "operatorCommand": "EXPERIMENT_03_RUN_ID=exp03-provider-source-user npm run workflow:experiment-03:provider-refresh",
+  "nextRequiredOperatorInput": {
+    "description": "Run the provider-refresh command locally with FIGMA_ACCESS_TOKEN set, then share the log/output for inspection.",
+    "requiredFields": [
+      "FIGMA_ACCESS_TOKEN"
+    ]
+  }
+}

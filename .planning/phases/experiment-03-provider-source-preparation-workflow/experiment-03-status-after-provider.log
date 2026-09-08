@@ -1,0 +1,27 @@
+
+> workflow:experiment-03
+> node --experimental-strip-types ./run-experiment-03-workflow.mjs
+
+{
+  "schemaVersion": "delivery-runner.experiment-03-source-preparation-output.v0",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "runId": "experiment-03-2026-09-08T02-26-44-184Z",
+  "generatedAt": "2026-09-08T02:26:44.184Z",
+  "readyForReview": false,
+  "definitionPath": "examples/experiment-03-synkra/experiment.json",
+  "status": "source-prepared",
+  "sourceExecution": "status",
+  "missingFields": [],
+  "blockers": [],
+  "paths": {
+    "definitionPath": "examples/experiment-03-synkra/experiment.json",
+    "sourcePreparationReportPath": "examples/experiment-03-synkra/artifacts/source-preparation-report.json",
+    "artifactRoot": "examples/experiment-03-synkra/artifacts"
+  },
+  "readyForSourceConsumption": true,
+  "nextRequiredOperatorInput": {
+    "description": "Experiment 03 source artifacts are ready for the next source-consumption change.",
+    "requiredFields": []
+  }
+}
