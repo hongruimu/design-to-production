@@ -9,15 +9,17 @@
 
 ## Verification
 
-- Focused Design IR and generator tests pass: 69/69.
-- Experiment 03 source consumption passes.
-- Experiment 03 generated project install/build/browser visual workflow runs with elevated dependency/runtime permission.
-- Visual Diff Hard Gate fails: `0/14` configured targets pass threshold `0.01`.
+- Focused Design IR and generator tests passed for the original implementation slice: 69/69.
+- Experiment 03 source consumption passed and recorded nested-content coverage.
+- Original nested-content-only visual evidence remained blocked at `0/14`, so the slice did not prove standalone mismatch improvement.
+- Later integrated Experiment 03 evidence, including nested-content plus section visual-region fallback, passed the full 14/14 Visual Diff Hard Gate in run `experiment-03-2026-09-10T03:08:04.014Z`.
 
 ## Decision
 
-- Do not complete handoff.
-- Do not archive.
-- Next safe delivery point is `effect-evidence-required`.
-- Recommended next action is residual attribution on the refreshed visual evidence to decide whether the next slice is component recognition, section classification, asset rendering, or layout composition.
+- Archive as a completed bounded implementation slice with integrated visual coverage.
+- Do not claim nested-content alone lowered mismatch.
+- Do not claim stable mismatch reduction, accepted baseline replacement, generator promotion, global generator improvement, or final Experiment 03 acceptance.
 
+## Next Safe State
+
+- Ready to archive after Agent Fabric handoff completion sync.

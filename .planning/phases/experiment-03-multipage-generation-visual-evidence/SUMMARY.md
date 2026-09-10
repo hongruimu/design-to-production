@@ -3,26 +3,28 @@
 ## Outcome
 
 - Implemented a bounded Experiment 03 multi-page generation/evidence workflow entrypoint: `npm run workflow:experiment-03:generate-visual-evidence`.
-- The workflow creates a generated Next.js app for the configured Synkra routes, installs/builds it, captures browser screenshots for the configured page/viewport matrix, compares them to provider-backed Figma render targets, and writes machine-readable evidence.
-- Current safe delivery point is `effect-evidence-required`, not `ready-to-archive`, because the Visual Diff Hard Gate failed.
+- The workflow creates a generated Next.js app for configured Synkra routes, installs/builds it, captures browser screenshots for the configured page/viewport matrix, compares them to provider-backed Figma render targets, and writes machine-readable evidence.
+- Safe delivery point: `ready-to-archive` after Agent Fabric handoff completion sync.
+- Work mode: `implementation-iteration`.
+- Visual Diff Hard Gate: passed for all 14 configured Experiment 03 targets in the final integrated run.
 
 ## Evidence
 
-- Report: `examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/generation-visual-evidence-report.json`
-- Generated project: `examples/experiment-03-synkra/generated/app`
-- Visual matrix: 14 targets evaluated; 0 passed; 14 blocked by mismatch ratios above `0.01`.
+- Report: `examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/generation-visual-evidence-report.json`.
+- Generated project: `examples/experiment-03-synkra/generated/app`.
+- Final run: `experiment-03-2026-09-10T03:08:04.014Z`.
+- Visual matrix: 14 targets evaluated; 14 passed; 0 blocked.
+- Highest final mismatch ratios: `about-mobile=0.007827812643958012`, `changelog-mobile=0.00410300171204388`, `blog-mobile=0.0034201717362829284`, all under threshold `0.01`.
 - Build: passed.
-- Browser render: completed for the configured visual targets.
+- Browser render: completed for all configured visual targets.
+- Generated-source drift: `expected-experiment-03-generated-output`, no blockers.
 
 ## Decision
 
-- Do not archive this change yet.
+- This change may be archived after handoff completion sync.
 - Do not claim stable mismatch reduction, accepted baseline replacement, generator promotion, global generator improvement, or final Experiment 03 acceptance.
-- Use the visual evidence to decide the next generator improvement slice or adjust the Experiment 03 scope through a separate OpenSpec change.
+- Treat the passing visual matrix as scoped Experiment 03 generated-output evidence, not as proof that the generator is generally promoted.
 
-## Residual Attribution Follow-Up
+## Follow-Up
 
-- Attribution file: `.planning/phases/experiment-03-multipage-generation-visual-evidence/RESIDUAL_ATTRIBUTION.md`
-- Selected next minimum slice: `nested-section-content-extraction-and-rendering`.
-- Recommended change id: `extract-nested-section-content-for-experiment-03`.
-- Rationale: current Design IR covers all pages/viewports but loses most nested visible content, so generator output is sparse before layout refinement can be meaningfully evaluated.
+- Archive this change, then initialize a separate post-pass attribution or capability-decision change if the next goal is to reduce fallback reliance or improve semantic/component generation.

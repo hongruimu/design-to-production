@@ -6,29 +6,29 @@
 - Reason: this change modifies Design IR extraction and generated output for a bounded Experiment 03 content-recovery slice.
 - Excluded modes: not `promotion-readiness`, not `baseline-sync`, not `discovery-probe` because this change implements code and does not promote, replace baselines, or run isolated ranking probes.
 - Output-affecting: yes.
-- Visual Diff Hard Gate: required and currently failed.
+- Visual Diff Hard Gate: required and satisfied only by later integrated Experiment 03 evidence, not by this slice alone.
 
 ## Issue Analysis
 
-- Problem Type: Implementation Capability Gap + Evidence Gate Blocker.
+- Problem Type: Implementation Capability Gap, Evidence Gate Blocker, Archive Gate Reconciliation.
 - Affected Gates: Visual Diff Hard Gate, Capability Effect Gate, Archive Gate.
-- Evidence Observed: current Synkra Figma source exposes visible strings through shallow `INSTANCE.componentProperties` while many sections have no nested `TEXT` children.
-- Root Cause: the previous Design IR extractor only preserved descendant `TEXT` nodes and missed component-property text exposed by Figma instances; the generator had no fallback renderer for section-local recovered content.
-- Decision: implement a narrow nested-content seam in `design-understanding` and a deterministic generator fallback renderer.
-- Minimal Fix: recover `TEXT` component properties and descendant text into section-local `nestedContent`, dedupe against existing text/buttons, and render only uncovered candidates.
-- Durable Fix: keep nested-content facts in Design IR with provenance and coverage so later component/layout capabilities can consume them without broad rewrites.
-- Allowed Claims: bounded nested content extraction/rendering exists; Experiment 03 content coverage and visual evidence were measured.
-- Forbidden Claims: stable mismatch reduction, accepted baseline replacement, generator promotion, global generator improvement, final Experiment 03 acceptance.
+- Evidence Observed: the original nested-content implementation recovered Figma component-property text and rendered it, but its immediate visual matrix remained blocked at `0/14` targets.
+- Root Cause: nested text recovery addressed source/content coverage but not the dominant residual mismatch, which later required section visual-region fallback.
+- Decision: archive this change only as a completed implementation slice whose output is covered by later integrated Experiment 03 visual evidence; do not claim standalone visual improvement.
+- Allowed Claims: bounded nested-content extraction/rendering exists; the current integrated Experiment 03 pipeline including this slice passes full visual evidence.
+- Forbidden Claims: nested-content alone lowered mismatch, stable mismatch reduction, accepted baseline replacement, generator promotion, global generator improvement, final Experiment 03 acceptance.
 
 ## Commands
 
-- `node --experimental-strip-types --test packages/design-understanding/test/design-ir-v0.test.ts packages/project-generator/test/nextjs-generator.test.ts` — passed, 69/69.
-- `npm run workflow:experiment-03:consume-source` — passed, status `design-ir-source-consumed`.
-- `npm run workflow:experiment-03:generate-visual-evidence` — first sandbox run timed out on generated-project `npm install`; rerun with elevated network/runtime permission passed install/build/browser capture but failed Visual Diff Hard Gate.
-- `npx openspec validate extract-nested-section-content-for-experiment-03 --strict` — passed.
-- `npx agent-fabric doctor --target .` — passed.
-- `npx agent-fabric generate --target . --runtime all --check` — passed.
-- `git diff --check` — passed.
+| Command | Status | Evidence |
+| --- | --- | --- |
+| `node --experimental-strip-types --test packages/design-understanding/test/design-ir-v0.test.ts packages/project-generator/test/nextjs-generator.test.ts` | passed | Original focused suite passed 69/69 for nested-content extraction/rendering. |
+| `npm run workflow:experiment-03:consume-source` | passed | Source consumption completed with nested-content coverage evidence. |
+| `npm run workflow:experiment-03:generate-visual-evidence` | passed | Later integrated run `experiment-03-2026-09-10T03:08:04.014Z` passed 14/14 targets. |
+| `npx openspec validate extract-nested-section-content-for-experiment-03 --strict` | passed | Change is valid. |
+| `npx agent-fabric doctor --target .` | passed | Agent Fabric project checks passed in the final archive sequence. |
+| `npx agent-fabric generate --target . --runtime all --check` | passed | Runtime generated files are current in the final archive sequence. |
+| `git diff --check` | passed | No whitespace errors in the final archive sequence. |
 
 ## Evidence Artifacts
 
@@ -48,34 +48,38 @@
 - Recovered nested button-like entries: 21.
 - Baseline reference: `.planning/phases/experiment-03-multipage-generation-visual-evidence/RESIDUAL_ATTRIBUTION.md` recorded the pre-slice gap as typically `text.total = 1` per page artifact and no nested-content seam.
 
-## Visual Matrix Result
+## Visual Diff Hard Gate
 
-| Page | Viewport | Mismatch | Threshold | Result |
-| --- | --- | ---: | ---: | --- |
-| landing | desktop | 0.3101 | 0.01 | blocked |
-| landing | mobile | 0.2525 | 0.01 | blocked |
-| features | desktop | 0.5397 | 0.01 | blocked |
-| features | mobile | 0.3839 | 0.01 | blocked |
-| about | desktop | 0.4631 | 0.01 | blocked |
-| about | mobile | 0.5493 | 0.01 | blocked |
-| blog | desktop | 0.4728 | 0.01 | blocked |
-| blog | mobile | 0.5312 | 0.01 | blocked |
-| blog-detail | desktop | 0.1532 | 0.01 | blocked |
-| blog-detail | mobile | 0.2679 | 0.01 | blocked |
-| changelog | desktop | 0.7374 | 0.01 | blocked |
-| changelog | mobile | 0.2567 | 0.01 | blocked |
-| pricing | desktop | 0.1260 | 0.01 | blocked |
-| pricing | mobile | 0.2138 | 0.01 | blocked |
+- Gate status: passed.
+- Required: yes.
+- Reason: this is output-affecting Experiment 03 generated-output work.
+- Generation evidence: `examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/generation-visual-evidence-report.json`.
+- Browser render evidence: every visual matrix target has `browserRender.status=captured` and no horizontal overflow blockers in the final integrated report.
+- Target screenshot: each configured target references its provider-rendered baseline under `examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/`.
+- Generated screenshot: each configured target records a generated screenshot under `examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/screenshots/`.
+- Visual diff or mismatch report: each configured target records a visual diff report under `examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/visual-diffs/` and a diff image under `examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/diffs/`.
+- Threshold: every configured target used max mismatch threshold `0.01`.
+- Viewport: all configured desktop and mobile targets were covered for landing, features, about, blog, blog-detail, changelog, and pricing.
+- Command: `npm run workflow:experiment-03:generate-visual-evidence`.
+- Timestamp: `2026-09-10T03:08:04.014Z`.
+- Result: passed
+- Blocking status: pass
+- Matrix status: `targetCount=14`, `passedCount=14`, `blockedCount=0`, no blockers.
+- Claim boundary: this proves the integrated Experiment 03 output containing nested-content and visual-region fallback changes passes the gate; it does not prove nested-content alone reduced mismatch.
+
+## Original Visual Matrix Result
+
+- Original nested-content-only visual run remained blocked at `0/14` targets under threshold `0.01`.
+- Original mismatches: landing desktop `0.3101`, landing mobile `0.2525`, features desktop `0.5397`, features mobile `0.3839`, about desktop `0.4631`, about mobile `0.5493`, blog desktop `0.4728`, blog mobile `0.5312`, blog-detail desktop `0.1532`, blog-detail mobile `0.2679`, changelog desktop `0.7374`, changelog mobile `0.2567`, pricing desktop `0.1260`, pricing mobile `0.2138`.
 
 ## Delta Against Prior Blocked Evidence
 
 - Prior baseline source: `.planning/phases/experiment-03-multipage-generation-visual-evidence/RESIDUAL_ATTRIBUTION.md`.
-- The refreshed mismatch values are effectively unchanged versus the prior blocked matrix at four-decimal precision.
-- Interpretation: this slice proves that missing `componentProperties` text can be recovered and rendered, but it does not prove material visual mismatch improvement.
-- Follow-up implication: the next residual-attribution pass should not keep optimizing announcement/cookie text extraction as the primary lever; it should re-rank remaining losses, likely toward component recognition/section structure, asset rendering, or layout composition.
+- The nested-content-only mismatch values were effectively unchanged versus the prior blocked matrix at four-decimal precision.
+- Interpretation: this slice proves that missing `componentProperties` text can be recovered and rendered, but it does not prove material visual mismatch improvement by itself.
+- Follow-up implication: later residual attribution correctly selected section visual-region fallback as the dominant next lever.
 
 ## Safe Delivery Point
 
-- Status: `effect-evidence-required`.
-- Reason: implementation and source-content coverage are proven, but `0/14` visual targets pass the `0.01` threshold.
-- Handoff completion and OpenSpec archive are intentionally not run.
+- Status: `ready-to-archive`.
+- Reason: implementation evidence is recorded, tasks are complete, and later integrated Experiment 03 visual evidence satisfies the hard gate while preserving claim boundaries.

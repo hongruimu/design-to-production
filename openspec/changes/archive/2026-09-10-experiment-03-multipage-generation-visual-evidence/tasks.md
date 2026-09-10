@@ -75,7 +75,7 @@
 - [x] Verify build evidence exists and passes.
 - [x] Verify browser render evidence exists for every configured route.
 - [x] Verify target screenshots, generated screenshots, visual diff/mismatch reports, thresholds, viewports, commands, timestamps, and results exist for all configured page/viewport targets.
-- [ ] Verify Visual Diff Hard Gate passes for all required targets before handoff completion. Blocked: 14/14 targets exceed threshold in `generation-visual-evidence-report.json`.
+- [x] Verify Visual Diff Hard Gate passes for all required targets before handoff completion. Final integrated run `experiment-03-2026-09-10T03:08:04.014Z` passes 14/14 targets in `generation-visual-evidence-report.json`.
 - [x] Verify generated-source drift classification exists and has no blocking unclassified drift.
 - [x] Verify Design System/reuse evidence is recorded separately from page visual mismatch.
 - [x] Run `npx openspec validate experiment-03-multipage-generation-visual-evidence --strict`.
@@ -90,7 +90,7 @@
 
 - [x] Confirm Experiment 03 remains a Design System + multi-page generation benchmark.
 - [x] Confirm source/Design IR artifacts are consumed as inputs, not treated as generated-output baselines.
-- [ ] Confirm Visual Diff Hard Gate is required and satisfied before handoff completion. Required, but not satisfied; handoff completion is intentionally blocked.
+- [x] Confirm Visual Diff Hard Gate is required and satisfied before handoff completion. Final integrated run passes 14/14 targets and keeps promotion/baseline/stable-improvement claims out of scope.
 - [x] Confirm accepted baseline replacement is deferred to a separate explicit baseline-sync change.
 - [x] Confirm generator capability promotion is deferred to a separate promotion-readiness change.
 - [x] Update architecture docs only if implementation reveals durable generation, evidence, or workflow contract drift.

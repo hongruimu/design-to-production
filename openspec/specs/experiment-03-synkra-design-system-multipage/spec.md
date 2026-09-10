@@ -82,6 +82,23 @@ Experiment 03 SHALL evaluate Design System and multi-page production generation 
 - **THEN** the missing or ambiguous inference MUST be recorded as an `unclassified` finding with source node provenance, category, reason, suggested owner, and blocking impact
 - **AND** the workflow MUST fail closed or report a blocker when required downstream Design IR facts are missing
 
+#### Scenario: Generated multi-page output evidence is produced
+
+- **GIVEN** Experiment 03 source preparation and Design IR source-consumption evidence are valid
+- **WHEN** the Experiment 03 multi-page generation workflow runs
+- **THEN** it MUST generate a runnable project covering every configured route
+- **AND** it MUST record generated project artifacts, generated source manifest, dependency determinism evidence, build result, and route coverage
+- **AND** it MUST record Design System and shared component/reuse evidence separately from per-page visual mismatch
+- **AND** it MUST classify generated-source drift and unresolved output residuals as expected, blocker, or `unclassified`
+
+#### Scenario: Visual Diff Hard Gate covers every configured target
+
+- **GIVEN** Experiment 03 visual acceptance defines page × viewport targets
+- **WHEN** generated output is evaluated
+- **THEN** every configured page/viewport target MUST record target screenshot, generated screenshot, visual diff or mismatch report, threshold, viewport, command, timestamp, and result
+- **AND** skipped, missing, stale, blocked, unavailable, deferred, or above-threshold visual evidence MUST block handoff completion and ready-to-archive
+- **AND** OpenSpec validation, Agent Fabric checks, generated-runtime checks, source-consumption evidence, or follow-up notes MUST NOT substitute for visual diff evidence
+
 ### Requirement: Experiment 03 prework does not claim generated output quality
 
 Experiment 03 onboarding SHALL separate setup readiness from output quality, baseline acceptance, and generator capability improvement.
@@ -109,6 +126,12 @@ Experiment 03 onboarding SHALL separate setup readiness from output quality, bas
 - **WHEN** Experiment 03 Design IR/source-consumption evidence exists and passes its workflow gates
 - **THEN** the project MAY claim Experiment 03 Design IR source-consumption readiness
 - **AND** it MUST NOT claim generated page success, low visual mismatch, accepted baseline replacement, stable mismatch reduction, or generator improvement
+
+#### Scenario: Generated output evidence is complete
+
+- **WHEN** Experiment 03 generated multi-page output evidence exists and all Visual Diff Hard Gate checks pass
+- **THEN** the project MAY claim bounded Experiment 03 generated-output evidence completion for the covered targets
+- **AND** it MUST NOT claim stable mismatch reduction, accepted baseline replacement, generator promotion, global generator improvement, or final Experiment 03 acceptance
 
 ### Requirement: Post-nested-content residual attribution selects the next safe slice
 
@@ -146,3 +169,16 @@ Experiment 03 SHALL allow section-level visual-region fallback evidence only as 
 - **AND** the fallback MUST be scoped to section-level regions rather than full-page screenshot substitution
 - **AND** generated output MUST preserve traceability to the fallback evidence
 - **AND** accepted baselines, accepted screenshots, accepted generated source, generator promotion, and stable mismatch-reduction claims MUST remain unchanged unless separate gates explicitly authorize them
+
+### Requirement: Nested content extraction delta evidence
+The Experiment 03 workflow SHALL record content-coverage and visual-delta evidence when nested section content extraction/rendering changes affect generated output.
+
+#### Scenario: Evaluate nested content extraction delta
+- **WHEN** nested section content extraction/rendering is changed for Experiment 03
+- **THEN** the workflow records current and previous content coverage counts for every configured page/viewport, including visible text-like candidates, button-like candidates, sections with recovered nested children, and remaining ambiguous or unsupported content
+- **AND** the workflow records a visual delta against the current blocked visual evidence from `experiment-03-multipage-generation-visual-evidence`.
+
+#### Scenario: Preserve hard gate boundaries after nested content changes
+- **WHEN** fresh Experiment 03 visual evidence is generated after nested content extraction/rendering changes
+- **THEN** the workflow still requires target screenshots, generated screenshots, visual diff or mismatch reports, thresholds, viewports, commands, timestamps, and results for all 14 configured page/viewport targets
+- **AND** the workflow does not treat content-count improvement or partial visual delta as accepted baseline replacement, generator promotion, stable mismatch reduction, global generator improvement, or final Experiment 03 acceptance.
