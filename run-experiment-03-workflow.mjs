@@ -1,10 +1,17 @@
 import { createHash } from 'node:crypto';
-import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { execFile, spawn } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import { access, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 import { createDesignIrFromFigmaNodeTree } from './packages/design-understanding/src/index.ts';
+import { generateNextJsProject, writeGeneratedProject } from './packages/project-generator/src/index.ts';
+import { comparePngScreenshots } from './packages/verification-loop/src/index.ts';
+
+const execFileAsync = promisify(execFile);
 
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 const experimentRoot = path.join(repoRoot, 'examples/experiment-03-synkra');
@@ -13,14 +20,18 @@ const providerRefresh = process.argv.includes('--provider-refresh');
 const reuseSource = process.argv.includes('--reuse-source');
 const prepareSourceOnly = process.argv.includes('--prepare-source-only');
 const consumeSource = process.argv.includes('--consume-source');
+const generateVisualEvidence = process.argv.includes('--generate-visual-evidence');
 const generatedAt = new Date().toISOString();
 const runId = process.env.EXPERIMENT_03_RUN_ID?.trim() || `experiment-03-${generatedAt.replace(/[:.]/g, '-')}`;
 const sourcePreparationChangeId = 'experiment-03-provider-source-preparation';
 const sourcePreparationReportPath = path.join(experimentRoot, 'artifacts', 'source-preparation-report.json');
 const designIrArtifactRoot = path.join(experimentRoot, 'artifacts', 'design-ir');
+const generationEvidenceChangeId = 'experiment-03-multipage-generation-visual-evidence';
+const generationEvidenceRoot = path.join(experimentRoot, 'artifacts', generationEvidenceChangeId);
+const generatedProjectRoot = path.join(experimentRoot, 'generated', 'app');
 
-if ([providerRefresh, reuseSource, consumeSource].filter(Boolean).length > 1) {
-  throw new Error('--provider-refresh, --reuse-source, and --consume-source are mutually exclusive.');
+if ([providerRefresh, reuseSource, consumeSource, generateVisualEvidence].filter(Boolean).length > 1) {
+  throw new Error('--provider-refresh, --reuse-source, --consume-source, and --generate-visual-evidence are mutually exclusive.');
 }
 
 const definition = JSON.parse(await readFile(definitionPath, 'utf8'));
@@ -39,6 +50,8 @@ if (contract.blockers.length > 0) {
   await runProviderRefresh(definition, contract);
 } else if (consumeSource) {
   await runSourceConsumption(definition, contract);
+} else if (generateVisualEvidence) {
+  await runMultipageGenerationVisualEvidence(definition, contract);
 } else {
   await runReuseOrStatus(definition, contract, reuseSource ? 'reuse' : 'status');
 }
@@ -300,6 +313,869 @@ async function runSourceConsumption(definition, contract) {
     readyForDesignIrConsumption: report.status === 'design-ir-source-consumed',
   });
   process.exitCode = report.status === 'design-ir-source-consumed' ? 0 : 1;
+}
+
+async function runMultipageGenerationVisualEvidence(definition, contract) {
+  const sourceValidation = await validateExistingSourcePreparation(definition, contract);
+  const sourceConsumptionReportPath = path.join(designIrArtifactRoot, 'source-consumption-report.json');
+  const sourcePreparationReport = await readOptionalJson(sourcePreparationReportPath);
+  const sourceConsumptionReport = await readOptionalJson(sourceConsumptionReportPath);
+  const blockers = [
+    ...sourceValidation.blockers,
+    ...(!sourcePreparationReport ? [`Source preparation report is missing: ${relativePath(sourcePreparationReportPath)}`] : []),
+    ...(!sourceConsumptionReport ? [`Source-consumption report is missing: ${relativePath(sourceConsumptionReportPath)}`] : []),
+    ...(sourceConsumptionReport && sourceConsumptionReport.status !== 'design-ir-source-consumed'
+      ? [`Source-consumption report status is ${sourceConsumptionReport.status}, expected design-ir-source-consumed.`]
+      : []),
+  ];
+
+  const reportPath = path.join(generationEvidenceRoot, 'generation-visual-evidence-report.json');
+  if (blockers.length > 0 || !sourcePreparationReport || !sourceConsumptionReport) {
+    const report = createBlockedGenerationVisualEvidenceReport({ definition, blockers });
+    await writeJson(reportPath, report);
+    writeOutput({
+      schemaVersion: 'experiment-03.multipage-generation-visual-evidence-output.v0',
+      status: report.status,
+      sourceExecution: 'generate-visual-evidence',
+      missingFields: [],
+      blockers: report.blockers,
+      paths: report.paths,
+      reportPath: relativePath(reportPath),
+      readyForArchive: false,
+    });
+    process.exitCode = 1;
+    return;
+  }
+
+  const sourceMetadata = JSON.parse(await readFile(path.resolve(repoRoot, sourcePreparationReport.artifacts.sourceMetadataPath), 'utf8'));
+  const renderScale = sourceMetadata.figma?.renderScale ?? 1;
+  const generationProfile = process.env.EXPERIMENT_03_PROJECT_GENERATION_PROFILE?.trim()
+    || process.env.EXPERIMENT_PROJECT_GENERATION_PROFILE?.trim()
+    || undefined;
+  const visualTargets = collectVisualTargets(definition, sourcePreparationReport);
+  const generationResult = await generateMultipageProject({
+    definition,
+    generationProfile,
+  });
+  const installLogPath = path.join(generationEvidenceRoot, 'logs', 'npm-install.log');
+  const buildLogPath = path.join(generationEvidenceRoot, 'logs', 'npm-run-build.log');
+  const installResult = generationResult.blockers.length === 0
+    ? await runCommandToLog('npm', ['install'], { cwd: generatedProjectRoot, logPath: installLogPath })
+    : {
+        status: 'not-run',
+        command: 'npm install',
+        logPath: relativePath(installLogPath),
+        error: 'Install skipped because project generation reported blockers.',
+      };
+  const buildResult = installResult.status === 'passed'
+    ? await runCommandToLog('npm', ['run', 'build'], { cwd: generatedProjectRoot, logPath: buildLogPath })
+    : {
+        status: 'not-run',
+        command: 'npm run build',
+        logPath: relativePath(buildLogPath),
+        error: 'Build skipped because npm install failed.',
+      };
+  const evidenceMatrix = buildResult.status === 'passed'
+    ? await captureAndCompareVisualTargets({
+        definition,
+        visualTargets,
+        renderScale,
+      })
+    : visualTargets.map((target) => createBlockedVisualTargetEvidence(target, 'Build did not pass; browser render and visual diff were not run.'));
+
+  const visualBlockers = evidenceMatrix.flatMap((target) => target.blockers);
+  const generatedSourceManifestPath = path.join(generationEvidenceRoot, 'generated-source-manifest.json');
+  const generatedSourceManifest = await createGeneratedSourceManifest(generatedProjectRoot);
+  const contentCoverage = await createGeneratedContentCoverageSummary(definition);
+  await writeJson(generatedSourceManifestPath, generatedSourceManifest);
+
+  const reportBlockers = [
+    ...blockers,
+    ...generationResult.blockers,
+    ...(installResult.status === 'passed' ? [] : [`npm install failed. See ${installResult.logPath}.`]),
+    ...(buildResult.status === 'passed' ? [] : [`npm run build did not pass. See ${buildResult.logPath}.`]),
+    ...visualBlockers,
+  ];
+  const report = {
+    schemaVersion: 'experiment-03.multipage-generation-visual-evidence-report.v0',
+    generatedAt,
+    runId,
+    experimentId: definition.experimentId,
+    requirementId: definition.requirementId,
+    status: reportBlockers.length === 0 ? 'visual-evidence-passed' : 'visual-evidence-blocked',
+    mode: 'generate-visual-evidence',
+    generationProfile: generationResult.generationProfile,
+    paths: {
+      definitionPath: relativePath(definitionPath),
+      sourcePreparationReportPath: relativePath(sourcePreparationReportPath),
+      sourceConsumptionReportPath: relativePath(sourceConsumptionReportPath),
+      generatedProjectRoot: relativePath(generatedProjectRoot),
+      generatedSourceManifestPath: relativePath(generatedSourceManifestPath),
+      reportPath: relativePath(reportPath),
+    },
+    sourceInputs: {
+      sourcePreparationStatus: sourcePreparationReport.status,
+      sourceConsumptionStatus: sourceConsumptionReport.status,
+      sourceNodeAssetCount: sourcePreparationReport.artifacts.nodeAssets.length,
+      designIrPageArtifactCount: sourceConsumptionReport.coverage?.writtenViewportTargetCount ?? null,
+    },
+    generatedProject: generationResult,
+    runtime: {
+      install: installResult,
+      build: buildResult,
+    },
+    visualMatrix: {
+      targetCount: visualTargets.length,
+      passedCount: evidenceMatrix.filter((target) => target.visualDiff.status === 'passed').length,
+      blockedCount: evidenceMatrix.filter((target) => target.blockers.length > 0).length,
+      targets: evidenceMatrix,
+    },
+    contentCoverage,
+    generatedSourceDrift: {
+      status: 'candidate-output-recorded',
+      classification: 'expected-experiment-03-generated-output',
+      manifestPath: relativePath(generatedSourceManifestPath),
+      blockers: [],
+    },
+    designSystemReuseEvidence: {
+      status: 'source-consumption-evidence-reused',
+      reports: Object.values(definition.designSystemEvidence.requiredReports),
+      note: 'Design System/reuse evidence is recorded separately from page-level visual mismatch; this report does not prove complete Design System extraction.',
+    },
+    blockers: reportBlockers,
+    allowedClaims: generationVisualAllowedClaims(),
+    forbiddenClaims: generationVisualForbiddenClaims(),
+  };
+  await writeJson(reportPath, report);
+
+  writeOutput({
+    schemaVersion: 'experiment-03.multipage-generation-visual-evidence-output.v0',
+    status: report.status,
+    sourceExecution: 'generate-visual-evidence',
+    missingFields: [],
+    blockers: report.blockers,
+    paths: report.paths,
+    reportPath: relativePath(reportPath),
+    readyForArchive: report.status === 'visual-evidence-passed',
+  });
+  process.exitCode = report.status === 'visual-evidence-passed' ? 0 : 1;
+}
+
+function createBlockedGenerationVisualEvidenceReport({ definition, blockers }) {
+  return {
+    schemaVersion: 'experiment-03.multipage-generation-visual-evidence-report.v0',
+    generatedAt,
+    runId,
+    experimentId: definition.experimentId,
+    requirementId: definition.requirementId,
+    status: 'visual-evidence-blocked',
+    mode: 'generate-visual-evidence',
+    paths: {
+      definitionPath: relativePath(definitionPath),
+      sourcePreparationReportPath: relativePath(sourcePreparationReportPath),
+      sourceConsumptionReportPath: relativePath(path.join(designIrArtifactRoot, 'source-consumption-report.json')),
+      generatedProjectRoot: relativePath(generatedProjectRoot),
+      reportPath: relativePath(path.join(generationEvidenceRoot, 'generation-visual-evidence-report.json')),
+    },
+    sourceInputs: {
+      sourcePreparationStatus: 'blocked-or-missing',
+      sourceConsumptionStatus: 'blocked-or-missing',
+    },
+    generatedProject: null,
+    runtime: {
+      install: { status: 'not-run', command: 'npm install', logPath: null, error: 'Prerequisite evidence did not pass.' },
+      build: { status: 'not-run', command: 'npm run build', logPath: null, error: 'Prerequisite evidence did not pass.' },
+    },
+    visualMatrix: {
+      targetCount: 0,
+      passedCount: 0,
+      blockedCount: 0,
+      targets: [],
+    },
+    generatedSourceDrift: {
+      status: 'not-run',
+      classification: 'blocked-before-generation',
+      manifestPath: null,
+      blockers,
+    },
+    blockers,
+    allowedClaims: generationVisualAllowedClaims(),
+    forbiddenClaims: generationVisualForbiddenClaims(),
+  };
+}
+
+function collectVisualTargets(definition, sourcePreparationReport) {
+  const pagesById = new Map(definition.challengeFocus.expectedPages.map((page) => [page.id, page]));
+  const assetsByNodeId = new Map((sourcePreparationReport.artifacts?.nodeAssets ?? [])
+    .filter((asset) => asset.status === 'exported')
+    .map((asset) => [normalizeNodeId(asset.nodeId), asset]));
+
+  return definition.visualAcceptance.targets.flatMap((pageTarget) => {
+    const page = pagesById.get(pageTarget.pageId);
+    return (pageTarget.viewportTargets ?? []).map((viewportTarget) => {
+      const normalizedNodeId = normalizeNodeId(viewportTarget.figmaNodeId);
+      const targetAsset = assetsByNodeId.get(normalizedNodeId);
+      const targetScreenshotPath = targetAsset?.path ?? targetAsset?.locator ?? null;
+      const screenshotStem = `${pageTarget.pageId}-${viewportTarget.viewportId}`;
+      return {
+        pageId: pageTarget.pageId,
+        pageName: page?.name ?? pageTarget.pageId,
+        route: page?.route ?? pageTarget.route ?? '/',
+        browserRoute: browserRouteFor(page?.route ?? pageTarget.route ?? '/'),
+        viewportId: viewportTarget.viewportId,
+        figmaNodeId: normalizedNodeId,
+        width: viewportTarget.width,
+        height: viewportTarget.height,
+        maxMismatchRatio: viewportTarget.maxMismatchRatio,
+        targetScreenshotPath,
+        generatedScreenshotPath: path.join(generationEvidenceRoot, 'screenshots', `${screenshotStem}.png`),
+        diffPath: path.join(generationEvidenceRoot, 'diffs', `${screenshotStem}.png`),
+        visualReportPath: path.join(generationEvidenceRoot, 'visual-diffs', `${screenshotStem}.json`),
+      };
+    });
+  });
+}
+
+async function generateMultipageProject({ definition, generationProfile }) {
+  const blockers = [];
+  const routes = [];
+  const generatedFiles = [];
+  const sharedFiles = new Map();
+  const globalCssBlocks = [];
+  let mergedGenerationProfile = null;
+  let mergedLayoutStackReport = null;
+  let mergedTypographyReport = null;
+  let mergedResponsiveConstraintsReport = null;
+
+  const dependencyState = await preserveGeneratedDependencyState(generatedProjectRoot);
+  await rm(generatedProjectRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+
+  for (const page of definition.challengeFocus.expectedPages) {
+    const variants = [];
+    const variantArtifacts = [];
+    for (const viewportId of ['desktop', 'mobile']) {
+      const artifactPath = path.join(designIrArtifactRoot, 'pages', `${page.id}-${viewportId}.json`);
+      const artifact = await readOptionalJson(artifactPath);
+      if (!artifact) {
+        blockers.push(`Design IR artifact is missing for ${page.id}/${viewportId}: ${relativePath(artifactPath)}`);
+        continue;
+      }
+      variantArtifacts.push({ viewportId, artifactPath, artifact });
+    }
+
+    for (const { viewportId, artifactPath, artifact } of variantArtifacts) {
+      try {
+        const project = generateNextJsProject({
+          designIr: artifact.designIr,
+          projectName: 'experiment-03-synkra-generated',
+          generationProfile,
+        });
+        mergedGenerationProfile ??= project.generationProfile;
+        mergedLayoutStackReport ??= project.layoutStackReport;
+        mergedTypographyReport ??= project.typographyReport;
+        mergedResponsiveConstraintsReport ??= project.responsiveConstraintsReport;
+
+        for (const file of project.files) {
+          if (file.path === 'app/page.tsx') {
+            const componentName = `${pascalCase(page.id)}${pascalCase(viewportId)}Variant`;
+            variants.push({
+              viewportId,
+              artifactPath: relativePath(artifactPath),
+              componentName,
+              contents: renderVariantComponent(file.contents ?? '', componentName),
+            });
+          } else if (file.path === 'app/globals.css') {
+            globalCssBlocks.push(`/* ${page.id}/${viewportId} */\n${file.contents ?? ''}`);
+          } else if (!sharedFiles.has(file.path)) {
+            sharedFiles.set(file.path, file);
+          }
+        }
+      } catch (error) {
+        blockers.push(`Project generation failed for ${page.id}/${viewportId}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+
+    const routeFilePath = appRouteFilePath(page.route);
+    if (variants.length === 0) {
+      blockers.push(`No generated page variant exists for route ${page.route}.`);
+      continue;
+    }
+
+    sharedFiles.set(routeFilePath, {
+      path: routeFilePath,
+      contents: renderRoutePage({ page, variants }),
+    });
+    routes.push({
+      pageId: page.id,
+      route: page.route,
+      browserRoute: browserRouteFor(page.route),
+      routeFilePath,
+      variants: variants.map(({ viewportId, artifactPath, componentName }) => ({ viewportId, artifactPath, componentName })),
+    });
+  }
+
+  const globalsPath = 'app/globals.css';
+  if (globalCssBlocks.length > 0) {
+    sharedFiles.set(globalsPath, {
+      path: globalsPath,
+      contents: `${globalCssBlocks.join('\n\n')}\n\n${renderViewportVariantCss()}\n`,
+    });
+  }
+
+  const project = {
+    framework: 'nextjs',
+    projectName: 'experiment-03-synkra-generated',
+    files: [...sharedFiles.values()],
+    layoutStackReport: mergedLayoutStackReport ?? { status: 'not-run', appliedSections: [], unsupportedSections: [], findings: [] },
+    typographyReport: mergedTypographyReport ?? { status: 'not-run', fontFamilies: [], fontWeights: [], appliedTextCount: 0, unresolvedTextCount: 0, findings: [] },
+    responsiveConstraintsReport: mergedResponsiveConstraintsReport ?? { status: 'not-run', appliedRules: [], unsupportedSections: [], findings: [] },
+    generationProfile: mergedGenerationProfile ?? null,
+  };
+  await writeGeneratedProject(project, generatedProjectRoot);
+  await restoreGeneratedDependencyState(generatedProjectRoot, dependencyState);
+
+  for (const file of project.files) {
+    generatedFiles.push(relativePath(path.join(generatedProjectRoot, file.path)));
+  }
+
+  return {
+    status: blockers.length === 0 ? 'passed' : 'blocked',
+    generatedAt,
+    projectName: project.projectName,
+    generatedProjectRoot: relativePath(generatedProjectRoot),
+    generationProfile: project.generationProfile,
+    routes,
+    generatedFiles,
+    layoutStackReport: project.layoutStackReport,
+    typographyReport: project.typographyReport,
+    responsiveConstraintsReport: project.responsiveConstraintsReport,
+    blockers,
+  };
+}
+
+async function preserveGeneratedDependencyState(projectRoot) {
+  const cacheRoot = path.join(path.dirname(projectRoot), '.dependency-cache', `${Date.now()}-${process.pid}`);
+  const packageJsonPath = path.join(projectRoot, 'package.json');
+  const previousPackageJson = await readOptionalText(packageJsonPath);
+  const preserved = [];
+
+  for (const entry of ['node_modules', 'package-lock.json', 'npm-shrinkwrap.json']) {
+    const sourcePath = path.join(projectRoot, entry);
+    if (!(await pathExists(sourcePath))) {
+      continue;
+    }
+
+    await mkdir(cacheRoot, { recursive: true });
+    const cachePath = path.join(cacheRoot, entry);
+    await rm(cachePath, { recursive: true, force: true });
+    await rename(sourcePath, cachePath);
+    preserved.push({ entry, cachePath });
+  }
+
+  return { cacheRoot, previousPackageJson, preserved };
+}
+
+async function restoreGeneratedDependencyState(projectRoot, dependencyState) {
+  if (dependencyState.preserved.length === 0) {
+    return;
+  }
+
+  const nextPackageJson = await readOptionalText(path.join(projectRoot, 'package.json'));
+  if (dependencyState.previousPackageJson !== nextPackageJson) {
+    await rm(dependencyState.cacheRoot, { recursive: true, force: true });
+    return;
+  }
+
+  for (const { entry, cachePath } of dependencyState.preserved) {
+    const destinationPath = path.join(projectRoot, entry);
+    await rm(destinationPath, { recursive: true, force: true });
+    await rename(cachePath, destinationPath);
+  }
+
+  await rm(dependencyState.cacheRoot, { recursive: true, force: true });
+}
+
+async function readOptionalText(filePath) {
+  try {
+    return await readFile(filePath, 'utf8');
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  }
+}
+
+async function pathExists(filePath) {
+  try {
+    await access(filePath);
+    return true;
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+      return false;
+    }
+    throw error;
+  }
+}
+
+function renderVariantComponent(contents, componentName) {
+  const withoutSourceArtifact = contents.replace(/^const sourceArtifact = [\s\S]*?\n};\n\nexport default function Home\(\)/, `function ${componentName}()`);
+  if (withoutSourceArtifact === contents) {
+    throw new Error('Generated page format is unsupported; expected sourceArtifact followed by export default function Home().');
+  }
+  return withoutSourceArtifact;
+}
+
+function renderRoutePage({ page, variants }) {
+  const desktopVariant = variants.find((variant) => variant.viewportId === 'desktop') ?? variants[0];
+  const mobileVariant = variants.find((variant) => variant.viewportId === 'mobile') ?? desktopVariant;
+  return `${desktopVariant.contents}\n\n${mobileVariant === desktopVariant ? '' : `${mobileVariant.contents}\n\n`}export default function Page() {\n  return (\n    <>\n      <div className="viewport-variant viewport-variant-desktop" data-page-id="${page.id}" data-viewport-variant="desktop">\n        <${desktopVariant.componentName} />\n      </div>\n      <div className="viewport-variant viewport-variant-mobile" data-page-id="${page.id}" data-viewport-variant="mobile">\n        <${mobileVariant.componentName} />\n      </div>\n    </>\n  );\n}\n`;
+}
+
+function renderViewportVariantCss() {
+  return `.viewport-variant-mobile {\n  display: none;\n}\n\n@media (max-width: 767px) {\n  .viewport-variant-desktop {\n    display: none;\n  }\n\n  .viewport-variant-mobile {\n    display: block;\n  }\n}\n`;
+}
+
+function appRouteFilePath(route) {
+  if (!route || route === '/') {
+    return 'app/page.tsx';
+  }
+  const segments = route.split('/').filter(Boolean);
+  return path.posix.join('app', ...segments, 'page.tsx');
+}
+
+function browserRouteFor(route) {
+  if (!route || route === '/') {
+    return '/';
+  }
+  return route.replace(/\[([^\]]+)\]/g, (_, name) => sampleRouteSegment(name));
+}
+
+function sampleRouteSegment(name) {
+  if (name === 'slug') {
+    return 'synkra-sample-post';
+  }
+  return `sample-${name}`;
+}
+
+async function runCommandToLog(command, args, { cwd, logPath, timeoutMs = 180000 }) {
+  await mkdir(path.dirname(logPath), { recursive: true });
+  const logStream = createWriteStream(logPath, { flags: 'w' });
+  const startedAt = new Date().toISOString();
+  logStream.write(`$ ${command} ${args.join(' ')}\n`);
+  logStream.write(`cwd: ${cwd}\nstartedAt: ${startedAt}\n\n`);
+
+  const exitCode = await new Promise((resolve) => {
+    const child = spawn(command, args, { cwd, env: process.env });
+    let resolved = false;
+    const finish = (code) => {
+      if (resolved) {
+        return;
+      }
+      resolved = true;
+      clearTimeout(timeout);
+      resolve(code);
+    };
+    const timeout = setTimeout(() => {
+      logStream.write(`\n[timeout] ${command} ${args.join(' ')} exceeded ${timeoutMs}ms\n`);
+      child.kill('SIGTERM');
+      setTimeout(() => {
+        if (child.exitCode === null && child.signalCode === null) {
+          child.kill('SIGKILL');
+        }
+      }, 5000).unref();
+      finish(-1);
+    }, timeoutMs);
+    child.stdout.on('data', (chunk) => logStream.write(chunk));
+    child.stderr.on('data', (chunk) => logStream.write(chunk));
+    child.on('error', (error) => {
+      logStream.write(`\n[spawn error] ${error.message}\n`);
+      finish(-1);
+    });
+    child.on('close', finish);
+  });
+  const completedAt = new Date().toISOString();
+  logStream.write(`\ncompletedAt: ${completedAt}\nexitCode: ${exitCode}\n`);
+  await new Promise((resolve) => logStream.end(resolve));
+
+  return {
+    status: exitCode === 0 ? 'passed' : 'failed',
+    command: `${command} ${args.join(' ')}`,
+    cwd: relativePath(cwd),
+    logPath: relativePath(logPath),
+    startedAt,
+    completedAt,
+    exitCode,
+  };
+}
+
+async function captureAndCompareVisualTargets({ visualTargets, renderScale }) {
+  const port = Number(process.env.EXPERIMENT_03_PREVIEW_PORT || '4373');
+  const host = '127.0.0.1';
+  const baseUrl = `http://${host}:${port}`;
+  const serverLogPath = path.join(generationEvidenceRoot, 'logs', 'npm-run-start.log');
+  await mkdir(path.dirname(serverLogPath), { recursive: true });
+  const serverLog = createWriteStream(serverLogPath, { flags: 'w' });
+  const server = spawn('npm', ['run', 'start', '--', '-H', host, '-p', String(port)], {
+    cwd: generatedProjectRoot,
+    env: process.env,
+  });
+  server.stdout.on('data', (chunk) => serverLog.write(chunk));
+  server.stderr.on('data', (chunk) => serverLog.write(chunk));
+
+  try {
+    await waitFor(baseUrl, 90000);
+    const evidence = [];
+    for (const target of visualTargets) {
+      evidence.push(await captureAndCompareVisualTarget({ target, baseUrl, renderScale, serverLogPath }));
+    }
+    return evidence;
+  } catch (error) {
+    const reason = `Browser server failed before visual matrix completion: ${error instanceof Error ? error.message : String(error)}.`;
+    return visualTargets.map((target) => createBlockedVisualTargetEvidence(target, reason, { serverLogPath }));
+  } finally {
+    await terminate(server);
+    await new Promise((resolve) => serverLog.end(resolve));
+  }
+}
+
+async function captureAndCompareVisualTarget({ target, baseUrl, renderScale, serverLogPath }) {
+  if (!target.targetScreenshotPath) {
+    return createBlockedVisualTargetEvidence(target, `Provider-backed target screenshot is missing for ${target.pageId}/${target.viewportId}.`, { serverLogPath });
+  }
+
+  await mkdir(path.dirname(target.generatedScreenshotPath), { recursive: true });
+  await mkdir(path.dirname(target.visualReportPath), { recursive: true });
+  const targetUrl = new URL(target.browserRoute, baseUrl).toString();
+  const baselineDimensions = await readPngDimensions(path.resolve(repoRoot, target.targetScreenshotPath));
+  const effectiveViewport = {
+    width: Math.round(baselineDimensions.width / renderScale),
+    height: Math.round(baselineDimensions.height / renderScale),
+  };
+  const command = `${process.execPath} --input-type=module -e <playwright-capture>`;
+  const startedAt = new Date().toISOString();
+  let browserRender;
+  try {
+    browserRender = await captureBrowserScreenshot({
+      cwd: generatedProjectRoot,
+      url: targetUrl,
+      screenshotPath: target.generatedScreenshotPath,
+      viewport: effectiveViewport,
+      deviceScaleFactor: renderScale,
+    });
+  } catch (error) {
+    return createBlockedVisualTargetEvidence(target, `Browser screenshot failed: ${error instanceof Error ? error.message : String(error)}`, {
+      command,
+      url: targetUrl,
+      serverLogPath,
+      startedAt,
+    });
+  }
+
+  const visualDiff = await comparePngScreenshots({
+    baselinePath: path.resolve(repoRoot, target.targetScreenshotPath),
+    screenshotPath: target.generatedScreenshotPath,
+    diffPath: target.diffPath,
+    logicalViewport: effectiveViewport,
+    renderScale,
+    deviceScaleFactor: renderScale,
+    maxMismatchRatio: target.maxMismatchRatio,
+  });
+  const completedAt = new Date().toISOString();
+  const blockers = [
+    ...browserRender.blockers,
+    ...visualDiff.blockers,
+    ...(visualDiff.status === 'passed' ? [] : visualDiff.knownDifferences),
+  ];
+  const evidence = {
+    pageId: target.pageId,
+    pageName: target.pageName,
+    route: target.route,
+    browserRoute: target.browserRoute,
+    url: targetUrl,
+    viewportId: target.viewportId,
+    figmaNodeId: target.figmaNodeId,
+    configuredViewport: { width: target.width, height: target.height },
+    effectiveViewport,
+    renderScale,
+    deviceScaleFactor: renderScale,
+    command,
+    startedAt,
+    completedAt,
+    targetScreenshotPath: relativePath(path.resolve(repoRoot, target.targetScreenshotPath)),
+    generatedScreenshotPath: relativePath(target.generatedScreenshotPath),
+    diffPath: visualDiff.diffPath ? relativePath(visualDiff.diffPath) : null,
+    visualReportPath: relativePath(target.visualReportPath),
+    browserRender,
+    visualDiff: normalizeVisualDiffEvidence(visualDiff),
+    status: blockers.length === 0 ? 'passed' : 'blocked',
+    blockers,
+  };
+  await writeJson(target.visualReportPath, evidence);
+  return evidence;
+}
+
+async function captureBrowserScreenshot({ cwd, url, screenshotPath, viewport, deviceScaleFactor }) {
+  const code = `
+    import { chromium } from 'playwright';
+    const browser = await chromium.launch();
+    try {
+      const viewport = JSON.parse(process.env.PREVIEW_VIEWPORT);
+      const page = await browser.newPage({
+        viewport,
+        deviceScaleFactor: Number(process.env.DEVICE_SCALE_FACTOR || '1'),
+      });
+      const response = await page.goto(process.env.PREVIEW_URL, { waitUntil: 'networkidle' });
+      if (!response || !response.ok()) {
+        throw new Error('Preview returned HTTP ' + (response ? response.status() : 'no-response'));
+      }
+      const documentWidth = await page.evaluate(() => Math.max(
+        document.documentElement.scrollWidth,
+        document.body?.scrollWidth ?? 0
+      ));
+      const documentHeight = await page.evaluate(() => Math.max(
+        document.documentElement.scrollHeight,
+        document.body?.scrollHeight ?? 0
+      ));
+      await page.screenshot({ path: process.env.SCREENSHOT_PATH, fullPage: false });
+      console.log(JSON.stringify({
+        status: 'captured',
+        documentWidth,
+        documentHeight,
+        horizontalOverflow: documentWidth > viewport.width + 1,
+        blockers: documentWidth > viewport.width + 1 ? ['Rendered document has horizontal overflow.'] : [],
+      }));
+    } finally {
+      await browser.close();
+    }
+  `;
+  const { stdout } = await execFileAsync(process.execPath, ['--input-type=module', '-e', code], {
+    cwd,
+    env: {
+      ...process.env,
+      PREVIEW_URL: url,
+      SCREENSHOT_PATH: screenshotPath,
+      PREVIEW_VIEWPORT: JSON.stringify(viewport),
+      DEVICE_SCALE_FACTOR: String(deviceScaleFactor),
+    },
+  });
+  return JSON.parse(stdout.trim());
+}
+
+function createBlockedVisualTargetEvidence(target, reason, details = {}) {
+  return {
+    pageId: target.pageId,
+    pageName: target.pageName,
+    route: target.route,
+    browserRoute: target.browserRoute,
+    url: details.url ?? null,
+    viewportId: target.viewportId,
+    figmaNodeId: target.figmaNodeId,
+    configuredViewport: { width: target.width, height: target.height },
+    effectiveViewport: null,
+    renderScale: null,
+    deviceScaleFactor: null,
+    command: details.command ?? null,
+    startedAt: details.startedAt ?? generatedAt,
+    completedAt: new Date().toISOString(),
+    targetScreenshotPath: target.targetScreenshotPath ? relativePath(path.resolve(repoRoot, target.targetScreenshotPath)) : null,
+    generatedScreenshotPath: relativePath(target.generatedScreenshotPath),
+    diffPath: null,
+    visualReportPath: relativePath(target.visualReportPath),
+    serverLogPath: details.serverLogPath ? relativePath(details.serverLogPath) : null,
+    browserRender: {
+      status: 'not-run',
+      blockers: [reason],
+    },
+    visualDiff: {
+      status: 'not-run',
+      baselinePath: target.targetScreenshotPath ? relativePath(path.resolve(repoRoot, target.targetScreenshotPath)) : null,
+      screenshotPath: null,
+      diffPath: null,
+      mismatchRatio: null,
+      maxMismatchRatio: target.maxMismatchRatio,
+      blockers: [reason],
+      reviewGate: true,
+    },
+    status: 'blocked',
+    blockers: [reason],
+  };
+}
+
+async function readPngDimensions(filePath) {
+  const buffer = await readFile(filePath);
+  if (buffer.length < 24 || buffer.toString('ascii', 1, 4) !== 'PNG') {
+    throw new Error(`Target screenshot is not a PNG: ${relativePath(filePath)}`);
+  }
+  return {
+    width: buffer.readUInt32BE(16),
+    height: buffer.readUInt32BE(20),
+  };
+}
+
+async function createGeneratedContentCoverageSummary(definition) {
+  const targets = [];
+
+  for (const page of definition.challengeFocus.expectedPages) {
+    for (const viewportId of ['desktop', 'mobile']) {
+      const artifactPath = path.join(designIrArtifactRoot, 'pages', `${page.id}-${viewportId}.json`);
+      const artifact = await readOptionalJson(artifactPath);
+      const sections = artifact?.designIr?.sections ?? [];
+      const nestedContent = sections.flatMap((section) => section.nestedContent ?? []);
+      const visualRegionFallbacks = sections.flatMap((section) => section.visualRegionFallbacks ?? []);
+
+      targets.push({
+        pageId: page.id,
+        viewportId,
+        artifactPath: relativePath(artifactPath),
+        status: artifact ? 'measured' : 'missing-artifact',
+        sections: sections.length,
+        textNodes: sections.reduce((count, section) => count + (section.text?.length ?? 0), 0),
+        buttons: sections.reduce((count, section) => count + (section.buttons?.length ?? 0), 0),
+        nestedContent: nestedContent.length,
+        nestedText: nestedContent.filter((node) => node.kind === 'text').length,
+        nestedButtonLike: nestedContent.filter((node) => node.kind === 'button-like').length,
+        sectionsWithNestedContent: sections.filter((section) => (section.nestedContent ?? []).length > 0).length,
+        visualRegionFallbacks: visualRegionFallbacks.length,
+        sectionsWithVisualRegionFallbacks: sections.filter((section) => (section.visualRegionFallbacks ?? []).length > 0).length,
+      });
+    }
+  }
+
+  return {
+    schemaVersion: 'experiment-03.generated-content-coverage-summary.v0',
+    generatedAt,
+    baselineReference: '.planning/phases/experiment-03-multipage-generation-visual-evidence/RESIDUAL_ATTRIBUTION.md',
+    baselineSummary: {
+      textNodesPerPageArtifact: 'typically 1 before this slice',
+      nestedContentPerPageArtifact: 0,
+      note: 'Baseline values are the blocked residual-attribution evidence for selecting this follow-up slice, not accepted baselines.',
+    },
+    total: {
+      targets: targets.length,
+      sections: targets.reduce((count, target) => count + target.sections, 0),
+      textNodes: targets.reduce((count, target) => count + target.textNodes, 0),
+      buttons: targets.reduce((count, target) => count + target.buttons, 0),
+      nestedContent: targets.reduce((count, target) => count + target.nestedContent, 0),
+      nestedText: targets.reduce((count, target) => count + target.nestedText, 0),
+      nestedButtonLike: targets.reduce((count, target) => count + target.nestedButtonLike, 0),
+      visualRegionFallbacks: targets.reduce((count, target) => count + target.visualRegionFallbacks, 0),
+      sectionsWithVisualRegionFallbacks: targets.reduce((count, target) => count + target.sectionsWithVisualRegionFallbacks, 0),
+    },
+    targets,
+  };
+}
+
+function normalizeVisualDiffEvidence(visualDiff) {
+  return {
+    ...visualDiff,
+    baselinePath: visualDiff.baselinePath ? relativePath(visualDiff.baselinePath) : null,
+    screenshotPath: visualDiff.screenshotPath ? relativePath(visualDiff.screenshotPath) : null,
+    diffPath: visualDiff.diffPath ? relativePath(visualDiff.diffPath) : null,
+  };
+}
+
+async function createGeneratedSourceManifest(root) {
+  const entries = [];
+  await collectGeneratedSourceManifestEntries(root, root, entries);
+  entries.sort((left, right) => left.path.localeCompare(right.path));
+  const digest = createHash('sha256');
+  for (const entry of entries) {
+    digest.update(`${entry.path}\0${entry.sizeBytes}\0${entry.sha256}\n`);
+  }
+  return {
+    schemaVersion: 'experiment-03.generated-source-manifest.v0',
+    generatedAt,
+    runId,
+    root: relativePath(root),
+    ignoredDirectories: ['.next', 'node_modules'],
+    fileCount: entries.length,
+    sha256: digest.digest('hex'),
+    files: entries,
+  };
+}
+
+async function collectGeneratedSourceManifestEntries(root, currentDirectory, entries) {
+  let directoryEntries;
+  try {
+    directoryEntries = await readdir(currentDirectory, { withFileTypes: true });
+  } catch {
+    return;
+  }
+
+  for (const entry of directoryEntries) {
+    if (entry.name === '.next' || entry.name === 'node_modules') {
+      continue;
+    }
+    const entryPath = path.join(currentDirectory, entry.name);
+    if (entry.isDirectory()) {
+      await collectGeneratedSourceManifestEntries(root, entryPath, entries);
+    } else if (entry.isFile()) {
+      const fileStat = await stat(entryPath);
+      entries.push({
+        path: path.relative(root, entryPath).split(path.sep).join('/'),
+        sizeBytes: fileStat.size,
+        sha256: await sha256File(entryPath),
+      });
+    }
+  }
+}
+
+async function waitFor(url, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        return;
+      }
+    } catch {
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error(`Timed out waiting for ${url}`);
+}
+
+async function terminate(child) {
+  if (child.exitCode !== null || child.signalCode !== null) {
+    return;
+  }
+  const closed = new Promise((resolve) => child.once('close', resolve));
+  child.kill('SIGTERM');
+  const result = await Promise.race([
+    closed.then(() => 'closed'),
+    new Promise((resolve) => setTimeout(() => resolve('timeout'), 5000)),
+  ]);
+  if (result === 'timeout' && child.exitCode === null && child.signalCode === null) {
+    child.kill('SIGKILL');
+    await closed;
+  }
+}
+
+function generationVisualAllowedClaims() {
+  return [
+    'Experiment 03 multi-page generated-output workflow exists.',
+    'Experiment 03 generated project, build, browser render, screenshot, and visual diff evidence exist only when this report status is visual-evidence-passed.',
+    'Visual evidence is scoped to configured Experiment 03 pages and viewports.',
+  ];
+}
+
+function generationVisualForbiddenClaims() {
+  return [
+    'Experiment 03 final acceptance is complete.',
+    'Stable visual mismatch reduction has been proven.',
+    'Any generator capability was promoted.',
+    'Accepted baselines were created or replaced.',
+    'The generator is globally improved for arbitrary design files.',
+  ];
+}
+
+function pascalCase(value) {
+  return String(value)
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join('') || 'Generated';
 }
 
 async function prepareFigmaSourceArtifacts(definition, accessToken) {
@@ -718,6 +1594,7 @@ function createCanonicalFigmaSourceArtifact({ definition, sourceMetadata, source
       nodeId: normalizedNodeId,
       sourceUrl: definition.source.figmaUrl,
       version: sourceMetadata.figma?.version,
+      renderScale: sourceMetadata.figma?.renderScale,
     },
     artifacts: {
       nodeTree: {

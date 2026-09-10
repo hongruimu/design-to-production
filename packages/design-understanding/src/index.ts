@@ -1,3 +1,13 @@
+import {
+  collectNestedContentCandidates,
+  type DesignIrNestedContentNode,
+} from './nested-content.ts';
+import { readPngDimensions } from './png-dimensions.ts';
+import {
+  createVisualRegionFallbackForSection,
+  type DesignIrVisualRegionFallback,
+} from './visual-region-fallback.ts';
+
 export type DesignIrSchemaVersion = 'design-understanding.design-ir.v0';
 
 export type SourceMode = 'figma-api' | 'manual-fallback';
@@ -50,6 +60,7 @@ export interface FigmaSourceArtifactReference {
     nodeId: string;
     sourceUrl: string | null;
     version?: string;
+    renderScale?: number;
   };
   artifacts: {
     nodeTree: FigmaArtifactReference;
@@ -236,6 +247,16 @@ export interface DesignIrCoverage {
     unmapped: number;
     unmappedNodeIds: string[];
   };
+  nestedContent?: {
+    total: number;
+    mapped: number;
+    unmapped: number;
+    sourceBackedNodeIds: string[];
+  };
+  visualRegionFallbacks?: {
+    total: number;
+    sourceBackedNodeIds: string[];
+  };
   assets: {
     candidates: number;
     referenced: number;
@@ -274,6 +295,8 @@ export interface DesignIrSectionInput {
   text?: Array<Partial<DesignIrTextNode> & Pick<DesignIrTextNode, 'id' | 'text'>>;
   images?: Array<Partial<DesignIrImageNode> & Pick<DesignIrImageNode, 'id'>>;
   buttons?: Array<Partial<DesignIrButtonNode> & Pick<DesignIrButtonNode, 'id' | 'label'>>;
+  nestedContent?: DesignIrNestedContentNode[];
+  visualRegionFallbacks?: DesignIrVisualRegionFallback[];
   assets?: DesignIrAssetReference[];
   sourceNode?: DesignIrSourceNodeReference;
 }
@@ -300,6 +323,8 @@ export interface DesignIrSection {
   text: DesignIrTextNode[];
   images: DesignIrImageNode[];
   buttons: DesignIrButtonNode[];
+  nestedContent: DesignIrNestedContentNode[];
+  visualRegionFallbacks: DesignIrVisualRegionFallback[];
   assets: DesignIrAssetReference[];
   sourceNode?: DesignIrSourceNodeReference;
 }
@@ -323,6 +348,7 @@ export interface DesignIrV0 {
       nodeId: string;
       sourceUrl: string | null;
       version?: string;
+      renderScale?: number;
     };
     warnings?: string[];
     generation?: FigmaSourceArtifactReference['generation'];
@@ -394,6 +420,10 @@ interface FigmaNodeLike {
   }>;
   effects?: unknown[];
   cornerRadius?: number;
+  componentProperties?: Record<string, {
+    type?: string;
+    value?: unknown;
+  }>;
   children?: FigmaNodeLike[];
 }
 
@@ -432,12 +462,34 @@ export function createDesignIrV0(input: CreateDesignIrV0Input): DesignIrV0 {
 export function createDesignIrFromFigmaNodeTree(input: CreateDesignIrFromFigmaNodeTreeInput): DesignIrV0 {
   const rootNode = findFigmaRootNode(input.nodeTree, input.sourceArtifact.figma.nodeId);
   const pageBounds = rootNode.absoluteBoundingBox ?? {};
+  const fallbackCanvas = fallbackCanvasFromSource(input.sourceArtifact, pageBounds);
   const sectionNodes = sortLogicalSectionNodes(extractLogicalSectionNodes(rootNode), rootNode);
-  const sections = sectionNodes.map((node) => fixtureNodeToSection(
-    node,
-    nodeAssetsForSection(node, input.sourceArtifact, rootNode.id, rootNode, sectionNodes),
-    rootNode.absoluteBoundingBox
-  ));
+  const sections = sectionNodes.map((node) => {
+    const section = fixtureNodeToSection(
+      node,
+      nodeAssetsForSection(node, input.sourceArtifact, rootNode.id, rootNode, sectionNodes),
+      rootNode.absoluteBoundingBox
+    );
+
+    return {
+      ...section,
+      visualRegionFallbacks: createVisualRegionFallbackForSection({
+        section: {
+          id: section.id,
+          kind: section.kind,
+          sourceBounds: section.sourceNode?.bounds,
+          textCount: section.text?.length ?? 0,
+          imageCount: section.images?.length ?? 0,
+          buttonCount: section.buttons?.length ?? 0,
+          nestedContentCount: section.nestedContent?.length ?? 0,
+          assetCount: section.assets?.length ?? 0,
+        },
+        baselineImagePath: input.sourceArtifact.artifacts.pngBaseline.path,
+        baselineImageHash: input.sourceArtifact.artifacts.pngBaseline.sha256,
+        pageBounds: fallbackCanvas,
+      }),
+    };
+  });
 
   return createDesignIrV0({
     sourceArtifact: input.sourceArtifact,
@@ -451,6 +503,22 @@ export function createDesignIrFromFigmaNodeTree(input: CreateDesignIrFromFigmaNo
     tokens: extractTokenCandidates(rootNode),
     coverage: coverageFromFigma(rootNode, sections, input.sourceArtifact),
   });
+}
+
+function fallbackCanvasFromSource(
+  sourceArtifact: FigmaSourceArtifactReference,
+  pageBounds: FigmaNodeLike['absoluteBoundingBox']
+): { width?: number; height?: number } {
+  const imageDimensions = readPngDimensions(sourceArtifact.artifacts.pngBaseline.path);
+  const renderScale = sourceArtifact.figma.renderScale ?? 1;
+  if (!imageDimensions || !Number.isFinite(renderScale) || renderScale <= 0) {
+    return pageBounds;
+  }
+
+  return {
+    width: imageDimensions.width / renderScale,
+    height: imageDimensions.height / renderScale,
+  };
 }
 
 function normalizeSourceArtifact(sourceArtifact: SourceArtifactReference): DesignIrV0['sourceArtifact'] {
@@ -525,6 +593,8 @@ function normalizeSection(section: DesignIrSectionInput): DesignIrSection {
       ...(node.sourceBounds ? { sourceBounds: node.sourceBounds } : {}),
       ...(node.visualStyle ? { visualStyle: node.visualStyle } : {}),
     })),
+    nestedContent: section.nestedContent ?? [],
+    visualRegionFallbacks: section.visualRegionFallbacks ?? [],
     kind: section.kind,
     assets: section.assets ?? [],
     sourceNode: section.sourceNode,
@@ -534,6 +604,8 @@ function normalizeSection(section: DesignIrSectionInput): DesignIrSection {
 function coverageFromSections(sections: DesignIrSection[]): DesignIrCoverage {
   const ambiguousSections = sections.filter((section) => section.kind === 'ambiguous');
   const textCount = sections.reduce((count, section) => count + section.text.length, 0);
+  const nestedContent = sections.flatMap((section) => section.nestedContent ?? []);
+  const visualRegionFallbacks = sections.flatMap((section) => section.visualRegionFallbacks ?? []);
   const assetCount = sections.reduce((count, section) => count + section.assets.length, 0);
 
   return {
@@ -548,6 +620,22 @@ function coverageFromSections(sections: DesignIrSection[]): DesignIrCoverage {
       mapped: textCount,
       unmapped: 0,
       unmappedNodeIds: [],
+    },
+    nestedContent: {
+      total: nestedContent.length,
+      mapped: nestedContent.length,
+      unmapped: 0,
+      sourceBackedNodeIds: uniqueStrings(nestedContent
+        .map((node) => node.provenance.sourceNodeId ?? node.id)
+        .filter(isString)
+        .map(normalizeFigmaNodeId)),
+    },
+    visualRegionFallbacks: {
+      total: visualRegionFallbacks.length,
+      sourceBackedNodeIds: uniqueStrings(visualRegionFallbacks
+        .map((fallback) => fallback.sourceNodeId ?? fallback.id)
+        .filter(isString)
+        .map(normalizeFigmaNodeId)),
     },
     assets: {
       candidates: assetCount,
@@ -661,6 +749,14 @@ function fixtureNodeToSection(
   const coveredVisualNodeIds = coveredVisualRegionNodeIds(nodeAssets);
   const text = collectTextNodes(node, coveredVisualNodeIds, node.absoluteBoundingBox);
   const assets = [...collectAssets(node, coveredVisualNodeIds, node.absoluteBoundingBox), ...nodeAssets];
+  const buttons = collectButtonNodes(node, coveredVisualNodeIds, node.absoluteBoundingBox, text);
+  const nestedContent = collectNestedContentCandidates(node, {
+    sectionBounds: node.absoluteBoundingBox,
+    suppressedNodeIds: coveredVisualNodeIds,
+    existingTexts: text.map((textNode) => textNode.text),
+    existingButtonLabels: buttons.map((button) => button.label),
+    normalizeNodeId: normalizeFigmaNodeId,
+  });
 
   return {
     id: sectionId(node),
@@ -683,7 +779,8 @@ function fixtureNodeToSection(
       alt: asset.name,
       sourceRef: asset.sourceRef,
     })),
-    buttons: collectButtonNodes(node, coveredVisualNodeIds, node.absoluteBoundingBox, text),
+    buttons,
+    nestedContent,
     assets,
   };
 }

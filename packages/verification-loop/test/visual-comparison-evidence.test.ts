@@ -45,6 +45,33 @@ test('records visual artifact identities and comparison parameters', async () =>
   }
 });
 
+test('ignores fully transparent baseline pixels in visual mismatch ratio', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'verification-loop-transparent-baseline-'));
+
+  try {
+    const baselinePath = path.join(workspace, 'baseline.png');
+    const screenshotPath = path.join(workspace, 'screenshot.png');
+    const diffPath = path.join(workspace, 'diff.png');
+    await writePng(baselinePath, [transparent(), red(), green(), blue()]);
+    await writePng(screenshotPath, [white(), red(), green(), blue()]);
+
+    const visualDiff = await comparePngScreenshots({
+      baselinePath,
+      screenshotPath,
+      diffPath,
+      maxMismatchRatio: 0.01,
+    });
+
+    assert.equal(visualDiff.status, 'passed');
+    assert.equal(visualDiff.ignoredBaselineTransparentPixels, 1);
+    assert.equal(visualDiff.comparablePixels, 3);
+    assert.equal(visualDiff.mismatchPixels, 0);
+    assert.equal(visualDiff.mismatchRatio, 0);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
 test('preserves calibrated Experiment 02 visual evidence in verification reports', () => {
   const report = createVerificationReport({
     projectPath: '/workspace/generated/landwind',
@@ -128,4 +155,8 @@ function blue(): [number, number, number, number] {
 
 function white(): [number, number, number, number] {
   return [255, 255, 255, 255];
+}
+
+function transparent(): [number, number, number, number] {
+  return [0, 0, 0, 0];
 }

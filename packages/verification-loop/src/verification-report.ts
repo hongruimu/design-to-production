@@ -77,6 +77,9 @@ function normalizeVisualDiff(input: VerificationReportInput): VisualDiffEvidence
     knownDifferences: input.visualDiff.knownDifferences,
     mismatchPixels: input.visualDiff.mismatchPixels ?? null,
     mismatchRatio: input.visualDiff.mismatchRatio ?? null,
+    comparablePixels: input.visualDiff.comparablePixels ?? null,
+    ignoredBaselineTransparentPixels:
+      input.visualDiff.ignoredBaselineTransparentPixels ?? null,
     maxMismatchRatio:
       input.visualDiff.maxMismatchRatio ?? DEFAULT_MAX_MISMATCH_RATIO,
     blockers: input.visualDiff.blockers ?? [],

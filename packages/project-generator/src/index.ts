@@ -8,6 +8,15 @@ import {
 } from './layout-stack.ts';
 import { renderLayoutStackCss } from './layout-stack-css.ts';
 import {
+  renderNestedContentNodes,
+  type NestedContentNodeLike,
+} from './nested-content.ts';
+import {
+  renderVisualRegionFallbacks,
+  visualRegionFallbackAssets,
+  type VisualRegionFallbackLike,
+} from './visual-region-fallback.ts';
+import {
   compileResponsiveConstraints,
   type ResponsiveConstraintsReport,
 } from './responsive-constraints.ts';
@@ -148,6 +157,8 @@ export interface DesignIrSectionLike {
       borderRadius?: number;
     };
   }>;
+  nestedContent?: NestedContentNodeLike[];
+  visualRegionFallbacks?: VisualRegionFallbackLike[];
   sourceNode?: {
     id: string;
     name: string;
@@ -336,7 +347,7 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
       },
       {
         path: 'app/page.tsx',
-        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates, layoutStackReport),
+        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates, layoutStackReport, responsiveConstraintsReport),
       },
       {
         path: 'app/globals.css',
@@ -546,11 +557,14 @@ function renderPage(
   designIr: DesignIrV0Like,
   fontAvailability: FontAvailability,
   usePageCoordinates: boolean,
-  layoutStackReport: LayoutStackReport
+  layoutStackReport: LayoutStackReport,
+  responsiveConstraintsReport: ResponsiveConstraintsReport
 ): string {
-  const pageClassName = usePageCoordinates ? 'page-shell page-shell-bounds' : 'page-shell';
+  const responsiveClassName = responsiveConstraintsReport.applied ? ' page-responsive-constraints' : '';
+  const renderWidth = pageRenderWidth(designIr);
+  const pageClassName = usePageCoordinates ? `page-shell page-shell-bounds${responsiveClassName}` : `page-shell${responsiveClassName}`;
   const pageStyle = usePageCoordinates
-    ? ` style={{ width: ${roundCssNumber(designIr.page.width)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
+    ? ` style={{ width: ${roundCssNumber(renderWidth)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
     : '';
   const sections = sectionsForRendering(designIr.sections, usePageCoordinates)
     .map((section) => renderSection(section, designIr.page.id, usePageCoordinates, fontAvailability, layoutStackReport))
@@ -600,31 +614,42 @@ function renderSection(
 ): string {
   const tagName = section.kind === 'header' ? 'header' : section.kind === 'footer' ? 'footer' : 'section';
   const sectionKind = section.kind ? ` data-section-kind="${escapeAttribute(section.kind)}"` : '';
+  const hasVisualRegionFallback = shouldRenderVisualRegionFallback(section);
+  const renderFallbackOnly = shouldRenderOnlyVisualRegionFallback(section);
+  const renderBounds = sectionBoundsForRendering(section, renderFallbackOnly);
   const sourceVisualClass = section.sourceNode?.visualStyle ? ' section-source-visual' : '';
   const layoutStackClass = layoutStackAppliesToSection(layoutStackReport, section.id) ? ' section-layout-stack' : '';
-  const className = `section ${sectionClassName(section)}${section.sourceNode?.bounds ? ' section-bounds' : ''}${usePageCoordinates && section.sourceNode?.bounds ? ' section-page-positioned' : ''}${sourceVisualClass}${layoutStackClass}`;
-  const sectionStyle = sectionStyleFromBounds(section.sourceNode?.bounds, usePageCoordinates, section.sourceNode?.visualStyle);
-  const contentClassName = `${section.sourceNode?.bounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}${layoutStackClass ? ' section-layout-stack-content' : ''}`;
-  const contentStyle = section.sourceNode?.bounds?.width ? ` style={{ maxWidth: ${roundCssNumber(section.sourceNode.bounds.width)} }}` : '';
-  const backgrounds = renderSectionBackgroundLayers(section.sourceNode?.visualStyle).join('\n');
-  const decorations = renderSectionDecorations(section).join('\n');
+  const visualRegionFallbackClass = hasVisualRegionFallback ? ' section-visual-region-fallback' : '';
+  const className = `section ${sectionClassName(section)}${renderBounds ? ' section-bounds' : ''}${usePageCoordinates && renderBounds ? ' section-page-positioned' : ''}${sourceVisualClass}${layoutStackClass}${visualRegionFallbackClass}`;
+  const sectionStyle = sectionStyleFromBounds(renderBounds, usePageCoordinates, section.sourceNode?.visualStyle);
+  const contentClassName = `${renderBounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}${layoutStackClass ? ' section-layout-stack-content' : ''}`;
+  const contentStyle = renderBounds?.width ? ` style={{ maxWidth: ${roundCssNumber(renderBounds.width)} }}` : '';
+  const backgrounds = renderFallbackOnly ? '' : renderSectionBackgroundLayers(section.sourceNode?.visualStyle).join('\n');
+  const decorations = renderFallbackOnly ? '' : renderSectionDecorations(section).join('\n');
   const buttonLabels = new Set(section.buttons.map((button) => button.label));
   const coveredNodeIds = visualRegionCoveredNodeIds(section.assets ?? [], section);
-  const textNodes = section.text
+  const textNodes = renderFallbackOnly ? '' : section.text
     .filter((node) => !isCoveredTextNode(node, coveredNodeIds))
     .filter((node) => !(node.role === 'label' && buttonLabels.has(node.text)))
     .map((node, nodeIndex) => renderTextNode(node, section, nodeIndex, fontAvailability))
     .join('\n');
-  const images = renderableAssets(section, rootNodeId).map(renderImageNode).join('\n');
-  const buttons = section.buttons.map(renderButtonNode).join('\n');
-  const visibleAmbiguities = section.layout.ambiguities.filter(isVisibleLayoutAmbiguity);
+  const images = renderFallbackOnly ? '' : renderableAssets(section, rootNodeId).map(renderImageNode).join('\n');
+  const visualRegionFallbacks = hasVisualRegionFallback
+    ? renderVisualRegionFallbacks(section.visualRegionFallbacks, visualRegionFallbackPublicPath)
+    : '';
+  const buttons = renderFallbackOnly ? '' : section.buttons.map(renderButtonNode).join('\n');
+  const nestedContent = renderFallbackOnly ? '' : renderNestedContentNodes(section.nestedContent, {
+    text: section.text.map((node) => node.text),
+    buttonLabels: section.buttons.map((button) => button.label),
+  }, fontAvailability, renderTextContent);
+  const visibleAmbiguities = renderFallbackOnly ? [] : section.layout.ambiguities.filter(isVisibleLayoutAmbiguity);
   const ambiguity = visibleAmbiguities.length > 0
     ? `\n      <p className="layout-note">Layout needs review: ${escapeText(visibleAmbiguities.join(' '))}</p>`
     : '';
 
   return `<${tagName} className="${className}"${sectionKind}${sectionStyle}>
   <div className="${contentClassName}"${contentStyle}>
-${indent([backgrounds, decorations, textNodes, images, buttons].filter(Boolean).join('\n'), 4)}${ambiguity}
+${indent([backgrounds, decorations, visualRegionFallbacks, textNodes, images, buttons, nestedContent].filter(Boolean).join('\n'), 4)}${ambiguity}
   </div>
 </${tagName}>`;
 }
@@ -1031,6 +1056,24 @@ p {
   justify-content: center;
 }
 
+.nested-content {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.nested-content-positioned {
+  position: absolute;
+}
+
+.nested-content-button-like {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  justify-content: center;
+  padding: 12px 20px;
+}
+
 .asset-visual {
   width: min(100%, 720px);
   border: 1px solid #d1d5db;
@@ -1049,7 +1092,22 @@ p {
   border-radius: 0;
 }
 
-.section-content-bounds > :not(.section-source-background):not(.section-decoration):not(.asset-visual-positioned):not(.text-node-positioned):not(.button-positioned) {
+.section-visual-region-fallback .section-content {
+  align-items: stretch;
+  background: transparent;
+  border-radius: 0;
+  gap: 0;
+  max-width: none;
+  padding: 0;
+}
+
+.visual-region-fallback {
+  background-repeat: no-repeat;
+  flex: none;
+  max-width: 100%;
+}
+
+.section-content-bounds > :not(.section-source-background):not(.section-decoration):not(.asset-visual-positioned):not(.visual-region-fallback):not(.text-node-positioned):not(.button-positioned):not(.nested-content-positioned) {
   position: relative;
   z-index: 1;
 }
@@ -1092,6 +1150,10 @@ function renderProjectAssetFiles(designIr: DesignIrV0Like): GeneratedProjectFile
   const allowedSourceRoot = sourceArtifactRoot(designIr);
 
   for (const section of designIr.sections) {
+    for (const fallbackAsset of visualRegionFallbackAssets(section.visualRegionFallbacks)) {
+      assetsByPath.set(visualRegionFallbackAssetFilePath(fallbackAsset.id, fallbackAsset.format), fallbackAsset);
+    }
+
     for (const asset of renderableAssets(section, designIr.page.id)) {
       assetsByPath.set(assetFilePath(asset), asset);
     }
@@ -1100,6 +1162,61 @@ function renderProjectAssetFiles(designIr: DesignIrV0Like): GeneratedProjectFile
   return [...assetsByPath.entries()].map(([assetPath, asset]) => asset.sourcePath
     ? { path: assetPath, sourcePath: asset.sourcePath, ...(allowedSourceRoot ? { allowedSourceRoot } : {}) }
     : { path: assetPath, contents: renderAssetSvg(asset) });
+}
+
+function shouldRenderVisualRegionFallback(section: DesignIrSectionLike): boolean {
+  return (!hasSemanticSectionContent(section) || shouldRenderOnlyVisualRegionFallback(section))
+    && (section.visualRegionFallbacks?.length ?? 0) > 0;
+}
+
+function shouldRenderOnlyVisualRegionFallback(section: DesignIrSectionLike): boolean {
+  return (section.visualRegionFallbacks ?? []).some((fallback) => (
+    fallback.fallbackReason === 'source-semantics-missing'
+    || fallback.fallbackReason === 'sparse-section'
+    || (fallback.fallbackReason === 'empty-section' && !hasSemanticSectionContent(section))
+  ));
+}
+
+function pageRenderWidth(designIr: DesignIrV0Like): number {
+  return Math.max(
+    designIr.page.width,
+    ...designIr.sections.flatMap((section) => (
+      section.visualRegionFallbacks ?? []
+    ).map((fallback) => fallback.canvas?.width ?? fallback.bounds.width))
+  );
+}
+
+function sectionBoundsForRendering(
+  section: DesignIrSectionLike,
+  renderFallbackOnly: boolean
+): DesignIrSectionLike['sourceNode']['bounds'] | undefined {
+  const bounds = section.sourceNode?.bounds;
+  if (!bounds || !renderFallbackOnly) {
+    return bounds;
+  }
+
+  const fallbackCanvasWidth = Math.max(
+    bounds.width,
+    ...(section.visualRegionFallbacks ?? []).map((fallback) => fallback.canvas?.width ?? fallback.bounds.width)
+  );
+  return {
+    ...bounds,
+    x: 0,
+    width: fallbackCanvasWidth,
+  };
+}
+
+function visualRegionFallbackPublicPath(fallback: VisualRegionFallbackLike): string {
+  return `/assets/design-ir/${className(fallback.id)}.${fallbackAssetExtension(fallback.assetPath)}`;
+}
+
+function visualRegionFallbackAssetFilePath(fallbackId: string, format?: string): string {
+  return `public/assets/design-ir/${className(fallbackId)}.${format ?? 'png'}`;
+}
+
+function fallbackAssetExtension(assetPath: string): string {
+  const extension = path.extname(assetPath).replace(/^\./, '').toLowerCase();
+  return extension || 'png';
 }
 
 function renderableAssets(section: DesignIrSectionLike, rootNodeId?: string): RenderableAsset[] {

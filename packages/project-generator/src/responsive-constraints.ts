@@ -82,6 +82,19 @@ export function compileResponsiveConstraints(input: CompileResponsiveConstraints
     return createResponsiveConstraintsReport(false, findings);
   }
 
+  if (input.page.width <= responsiveBreakpointPx) {
+    findings.push({
+      code: 'responsive-not-applied',
+      stage: 'project-generator',
+      category: 'Responsive behavior',
+      candidateCapability: 'Responsive Constraints',
+      severity: 'info',
+      message: `Responsive Constraints did not apply because the source page width ${input.page.width}px is already at or below the ${responsiveBreakpointPx}px responsive breakpoint.`,
+    });
+
+    return createResponsiveConstraintsReport(false, findings);
+  }
+
   for (const section of boundedSections) {
     const visibleAmbiguities = section.layout.ambiguities.filter(isResponsiveRelevantAmbiguity);
     if (visibleAmbiguities.length > 0) {

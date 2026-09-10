@@ -56,6 +56,8 @@ export interface VisualDiffEvidence {
   knownDifferences: string[];
   mismatchPixels: number | null;
   mismatchRatio: number | null;
+  comparablePixels?: number | null;
+  ignoredBaselineTransparentPixels?: number | null;
   maxMismatchRatio: number;
   blockers: string[];
   reviewGate: boolean;
@@ -129,6 +131,8 @@ export interface VerificationReportInput {
     knownDifferences: string[];
     mismatchPixels?: number | null;
     mismatchRatio?: number | null;
+    comparablePixels?: number | null;
+    ignoredBaselineTransparentPixels?: number | null;
     maxMismatchRatio?: number;
     blockers?: string[];
     reviewGate?: boolean;

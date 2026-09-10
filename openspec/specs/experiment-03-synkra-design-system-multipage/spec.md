@@ -109,3 +109,40 @@ Experiment 03 onboarding SHALL separate setup readiness from output quality, bas
 - **WHEN** Experiment 03 Design IR/source-consumption evidence exists and passes its workflow gates
 - **THEN** the project MAY claim Experiment 03 Design IR source-consumption readiness
 - **AND** it MUST NOT claim generated page success, low visual mismatch, accepted baseline replacement, stable mismatch reduction, or generator improvement
+
+### Requirement: Post-nested-content residual attribution selects the next safe slice
+
+Experiment 03 SHALL require an explicit residual-attribution decision after nested content extraction/rendering evidence exists and before the next output-affecting project-generator or source-understanding capability implementation is selected.
+
+#### Scenario: Consume refreshed nested-content evidence
+- **WHEN** nested content extraction/rendering has produced fresh Experiment 03 visual evidence
+- **THEN** the attribution decision records each configured page/viewport target, mismatch ratio, threshold, result, target screenshot path, generated screenshot path, visual diff report path, generated source manifest path, and content coverage summary
+- **AND** it records whether recovered nested content materially changed the visual matrix or only improved source/content coverage.
+
+#### Scenario: Classify residual mismatch buckets
+- **WHEN** the attribution decision evaluates remaining Experiment 03 mismatch
+- **THEN** it classifies evidence into candidate buckets including remaining text extraction, component recognition/section structure, section classification, asset/vector rendering, layout composition, responsive behavior, source artifact completeness, and `unclassified`
+- **AND** high-impact `unclassified` findings MUST remain visible instead of being silently assigned to a preferred implementation.
+
+#### Scenario: Select exactly one next outcome
+- **WHEN** attribution is complete
+- **THEN** the decision produces exactly one outcome from `select-for-implementation`, `more-evidence-required`, `split-upstream-downstream`, `reject-candidates`, or `kill-candidate`
+- **AND** if a follow-up slice is selected, it records the first implementation seam, required Design IR facts, generator/source-understanding boundary, expected evidence, rejected alternatives, stop/split conditions, and forbidden claims.
+
+#### Scenario: Preserve claim boundaries
+- **WHEN** residual attribution selects or rejects a candidate
+- **THEN** the decision MUST NOT claim stable mismatch reduction, accepted baseline replacement, generator promotion, global generator improvement, final Experiment 03 acceptance, or completion of any future output-affecting implementation change.
+
+### Requirement: Experiment 03 section visual-region fallback evidence is bounded and traceable
+
+Experiment 03 SHALL allow section-level visual-region fallback evidence only as a bounded degraded fallback for high-residual empty or sparse sections.
+
+#### Scenario: High-residual empty sections use explicit visual-region fallback evidence
+
+- **GIVEN** Experiment 03 visual evidence identifies high-residual sections whose Design IR semantic content is empty or materially sparse
+- **WHEN** an implementation change renders those sections with source-backed visual-region fallback
+- **THEN** each fallback region MUST record source page or route, source node id when available, viewport or viewport mapping, bounds, artifact path, artifact hash when available, fallback reason, confidence, and degraded semantic status
+- **AND** unresolved internal semantics MUST remain visible as `unclassified` or equivalent unresolved evidence
+- **AND** the fallback MUST be scoped to section-level regions rather than full-page screenshot substitution
+- **AND** generated output MUST preserve traceability to the fallback evidence
+- **AND** accepted baselines, accepted screenshots, accepted generated source, generator promotion, and stable mismatch-reduction claims MUST remain unchanged unless separate gates explicitly authorize them

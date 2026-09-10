@@ -21,7 +21,8 @@
     "workflow:experiment-03": "node --experimental-strip-types ./run-experiment-03-workflow.mjs",
     "workflow:experiment-03:provider-refresh": "node --experimental-strip-types ./run-experiment-03-workflow.mjs --provider-refresh",
     "workflow:experiment-03:reuse-source": "node --experimental-strip-types ./run-experiment-03-workflow.mjs --reuse-source",
-    "workflow:experiment-03:consume-source": "node --experimental-strip-types ./run-experiment-03-workflow.mjs --consume-source"
+    "workflow:experiment-03:consume-source": "node --experimental-strip-types ./run-experiment-03-workflow.mjs --consume-source",
+    "workflow:experiment-03:generate-visual-evidence": "node --experimental-strip-types ./run-experiment-03-workflow.mjs --generate-visual-evidence"
   },
   "dependencies": {
     "@hongruimu/agent-fabric-requirements": "^0.2.1"

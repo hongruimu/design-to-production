@@ -358,6 +358,100 @@ test('renders full-section visual-region exports when the section has no semanti
   assert.ok(assetPaths.includes('public/assets/design-ir/product-preview-node-export.png'));
 });
 
+test('renders explicit degraded visual-region fallback records without semantic promotion', () => {
+  const project = generateNextJsProject({ designIr: designIrWithExplicitVisualRegionFallback, projectName: 'Cruip Simple Light' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path);
+
+  assert.match(page, /className="visual-region-fallback"/);
+  assert.match(page, /data-semantic-status="degraded-visual-fallback"/);
+  assert.match(page, /data-fallback-reason="empty-section"/);
+  assert.match(page, /backgroundImage: 'url\(\/assets\/design-ir\/feature-region-fallback\.png\)'/);
+  assert.match(page, /backgroundPosition: '-0px -100px'/);
+  assert.match(page, /backgroundSize: '720px 2042px'/);
+  assert.ok(assetPaths.includes('public/assets/design-ir/feature-region-fallback.png'));
+  assert.doesNotMatch(page, /Feature Grid content was recognized/);
+});
+
+test('renders source-semantics-missing visual fallback without diagnostic or semantic overlays', () => {
+  const project = generateNextJsProject({
+    designIr: {
+      ...multiSectionDesignIr,
+      page: { id: '1:1', name: 'Synkra Landing', width: 402, height: 6623 },
+      sections: [
+        {
+          ...section('stats-unknown', 'Stats Section: The Blueprint of Precision', 'ambiguous', ['Visible semantic copy'], [], []),
+          layout: {
+            intent: 'ambiguous',
+            ambiguities: ['Could not classify Figma node "Stats Section" as a supported landing page section.'],
+          },
+          sourceNode: {
+            id: 'stats-unknown',
+            name: 'Stats Section',
+            type: 'FRAME',
+            bounds: { x: 0, y: 821, width: 402, height: 616 },
+          },
+          visualRegionFallbacks: [
+            {
+              id: 'stats-unknown-fallback',
+              kind: 'visual-region-fallback',
+              sourceNodeId: 'stats-unknown',
+              viewportId: 'mobile',
+              bounds: { x: 0, y: 821, width: 402, height: 616 },
+              assetPath: '/workspace/artifacts/experiment-03/source/renders/landing-mobile.png',
+              assetHash: 'f'.repeat(64),
+              confidence: 'source-backed-page-crop',
+              fallbackReason: 'source-semantics-missing',
+              semanticStatus: 'degraded-visual-fallback',
+              unclassified: ['internal component semantics unavailable'],
+              canvas: { width: 564, height: 6624 },
+            },
+          ],
+        },
+        {
+          ...section('footer', 'Footer', 'footer', [], [], []),
+          sourceNode: {
+            id: 'footer',
+            name: 'Footer',
+            type: 'FRAME',
+            bounds: { x: 0, y: 1437, width: 402, height: 390 },
+          },
+          visualRegionFallbacks: [
+            {
+              id: 'footer-fallback',
+              kind: 'visual-region-fallback',
+              sourceNodeId: 'footer',
+              viewportId: 'mobile',
+              bounds: { x: 0, y: 1437, width: 402, height: 390 },
+              assetPath: '/workspace/artifacts/experiment-03/source/renders/landing-mobile.png',
+              assetHash: 'e'.repeat(64),
+              confidence: 'source-backed-page-crop',
+              fallbackReason: 'empty-section',
+              semanticStatus: 'degraded-visual-fallback',
+              unclassified: ['internal component semantics unavailable'],
+              canvas: { width: 564, height: 6624 },
+            },
+          ],
+        },
+      ],
+    },
+    projectName: 'Synkra',
+  });
+
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /data-fallback-reason="source-semantics-missing"/);
+  assert.match(page, /<main className="page-shell page-shell-bounds" style=\{\{ width: 564, minHeight: 6623 \}\}>/);
+  assert.match(page, /<section className="section section-ambiguous section-bounds section-page-positioned section-visual-region-fallback" data-section-kind="ambiguous" style=\{\{ left: 0, top: 821, width: 564, minHeight: 616 \}\}>/);
+  assert.match(page, /<footer className="section section-footer section-bounds section-page-positioned section-visual-region-fallback" data-section-kind="footer" style=\{\{ left: 0, top: 1437, width: 564, minHeight: 390 \}\}>/);
+  assert.match(page, /style=\{\{ width: 564, height: 616/);
+  assert.match(page, /style=\{\{ width: 564, height: 390/);
+  assert.match(page, /backgroundPosition: '-0px -821px'/);
+  assert.match(page, /backgroundSize: '564px 6624px'/);
+  assert.doesNotMatch(page, /Visible semantic copy/);
+  assert.doesNotMatch(page, /Layout needs review/);
+});
+
 test('skips semantic section exports and fallback assets covered by provider node exports', () => {
   const project = generateNextJsProject({ designIr: designIrWithHybridProviderAssets, projectName: 'Cruip Simple Light' });
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
@@ -430,7 +524,7 @@ test('renders positioned semantic text and buttons when source bounds are availa
   assert.doesNotMatch(page, /<span className="text-label">Start Free Trial<\/span>/);
   assert.match(css, /\.text-node-positioned/);
   assert.match(css, /\.button-positioned \{[\s\S]*padding: 0;[\s\S]*display: flex;[\s\S]*align-items: center;[\s\S]*justify-content: center;/);
-  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.section-decoration\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.section-decoration\):not\(\.asset-visual-positioned\):not\(\.visual-region-fallback\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
 });
 
 test('keeps centered text fallback offset when the requested font is unavailable', () => {
@@ -679,7 +773,7 @@ test('uses Figma source section bounds as page coordinates for multi-section pag
   const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
   const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
 
-  assert.match(page, /<main className="page-shell page-shell-bounds" style=\{\{ width: 1440, minHeight: 1600 \}\}>/);
+  assert.match(page, /<main className="page-shell page-shell-bounds page-responsive-constraints" style=\{\{ width: 1440, minHeight: 1600 \}\}>/);
   assert.match(css, /\.page-shell-bounds \{\n  position: relative;\n  width: 100%;\n  max-width: 100%;\n  margin: 0 auto;/);
   assert.match(page, /<header className="section section-header section-bounds section-page-positioned" data-section-kind="header" style=\{\{ left: 168, top: 20, width: 1104, minHeight: 56 \}\}>/);
   assert.match(page, /<section className="section section-hero section-bounds section-page-positioned" data-section-kind="hero" style=\{\{ left: 196, top: -136, width: 1313, minHeight: 1171 \}\}>/);
@@ -699,11 +793,11 @@ test('restores bounded desktop pages to document flow on narrow screens', () => 
   assert.equal(project.responsiveConstraintsReport.applied, true);
   assert.equal(project.responsiveConstraintsReport.breakpointPx, 900);
   assert.equal(project.responsiveConstraintsReport.findings.at(-1)?.code, 'responsive-applied');
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-shell-bounds \{[\s\S]*width: 100% !important;[\s\S]*min-height: 100vh !important;[\s\S]*overflow: visible;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-page-positioned \{[\s\S]*position: relative;[\s\S]*left: auto !important;[\s\S]*top: auto !important;[\s\S]*width: 100% !important;[\s\S]*min-height: 0 !important;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-content-bounds \{[\s\S]*padding: 48px 24px;[\s\S]*gap: 20px;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-header \.section-content-bounds \{[\s\S]*flex-direction: row;[\s\S]*flex-wrap: wrap;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.section-hero h1\.text-node-positioned \{[\s\S]*font-size: clamp\(2\.5rem, 12vw, 3\.75rem\) !important;[\s\S]*line-height: 1\.05 !important;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-responsive-constraints\.page-shell-bounds \{[\s\S]*width: 100% !important;[\s\S]*min-height: 100vh !important;[\s\S]*overflow: visible;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-responsive-constraints \.section-page-positioned \{[\s\S]*position: relative;[\s\S]*left: auto !important;[\s\S]*top: auto !important;[\s\S]*width: 100% !important;[\s\S]*min-height: 0 !important;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-responsive-constraints \.section-content-bounds \{[\s\S]*padding: 48px 24px;[\s\S]*gap: 20px;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-responsive-constraints \.section-header \.section-content-bounds \{[\s\S]*flex-direction: row;[\s\S]*flex-wrap: wrap;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.page-responsive-constraints \.section-hero h1\.text-node-positioned \{[\s\S]*font-size: clamp\(2\.5rem, 12vw, 3\.75rem\) !important;[\s\S]*line-height: 1\.05 !important;/);
 });
 
 test('does not apply Responsive Constraints when page-coordinate facts are absent', () => {
@@ -713,6 +807,37 @@ test('does not apply Responsive Constraints when page-coordinate facts are absen
   assert.equal(project.responsiveConstraintsReport.capability, 'Responsive Constraints');
   assert.equal(project.responsiveConstraintsReport.applied, false);
   assert.equal(project.responsiveConstraintsReport.findings[0]?.code, 'responsive-not-applied');
+  assert.doesNotMatch(css, /@media \(max-width: 900px\)/);
+});
+
+test('does not apply Responsive Constraints to already-mobile source frames', () => {
+  const mobileDesignIr = {
+    ...designIrWithPageCoordinateSections,
+    page: {
+      ...designIrWithPageCoordinateSections.page,
+      width: 402,
+      height: 1200,
+    },
+    sections: designIrWithPageCoordinateSections.sections.map((section) => ({
+      ...section,
+      sourceNode: section.sourceNode ? {
+        ...section.sourceNode,
+        bounds: {
+          ...section.sourceNode.bounds,
+          width: Math.min(section.sourceNode.bounds.width, 402),
+        },
+      } : section.sourceNode,
+    })),
+  } as const;
+  const project = generateNextJsProject({ designIr: mobileDesignIr, projectName: 'Synkra Mobile' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.equal(project.responsiveConstraintsReport.applied, false);
+  assert.equal(project.responsiveConstraintsReport.findings[0]?.code, 'responsive-not-applied');
+  assert.match(project.responsiveConstraintsReport.findings[0]?.message ?? '', /already at or below/);
+  assert.match(page, /<main className="page-shell page-shell-bounds" style=\{\{ width: 402, minHeight: 1200 \}\}>/);
+  assert.doesNotMatch(page, /page-responsive-constraints/);
   assert.doesNotMatch(css, /@media \(max-width: 900px\)/);
 });
 
@@ -770,7 +895,7 @@ test('renders bounded section background layers behind source-positioned content
   assert.match(page, /<div className="section-source-background" aria-hidden="true" style=\{\{ left: 0, top: 0, width: 1440, height: 1305, backgroundColor: '#111827' \}\}><\/div>/);
   assert.match(css, /\.section-source-background/);
   assert.match(css, /\.section-source-visual\.section-feature-section/);
-  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.section-decoration\):not\(\.asset-visual-positioned\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
+  assert.match(css, /\.section-content-bounds > :not\(\.section-source-background\):not\(\.section-decoration\):not\(\.asset-visual-positioned\):not\(\.visual-region-fallback\):not\(\.text-node-positioned\):not\(\.button-positioned\)/);
 });
 
 test('renders gradient and blurred section background layers behind content', () => {
@@ -865,6 +990,43 @@ const designIrWithEmptyFullSectionVisualRegionExport = {
       },
     ], []),
     ...multiSectionDesignIr.sections.slice(3),
+  ],
+} as const;
+
+const designIrWithExplicitVisualRegionFallback = {
+  ...multiSectionDesignIr,
+  page: {
+    ...multiSectionDesignIr.page,
+    width: 720,
+    height: 2042,
+  },
+  sections: [
+    {
+      ...section('feature-region', 'Feature Region', 'feature-section', [], [], []),
+      sourceNode: {
+        id: 'feature-region',
+        name: 'Feature Region',
+        type: 'FRAME',
+        bounds: { x: 0, y: 100, width: 720, height: 360 },
+      },
+      visualRegionFallbacks: [
+        {
+          id: 'feature-region-fallback',
+          kind: 'visual-region-fallback',
+          sourceNodeId: 'feature-region',
+          route: '/',
+          viewportId: 'desktop',
+          bounds: { x: 0, y: 100, width: 720, height: 360 },
+          assetPath: '/workspace/artifacts/experiment-03/source/renders/landing.png',
+          assetHash: 'e'.repeat(64),
+          confidence: 'source-backed',
+          fallbackReason: 'empty-section',
+          semanticStatus: 'degraded-visual-fallback',
+          unclassified: ['internal component semantics unavailable'],
+          canvas: { width: 720, height: 2042 },
+        },
+      ],
+    },
   ],
 } as const;
 
@@ -1587,3 +1749,69 @@ function positionedButton(id: string, label: string, x: number, y: number, width
     },
   };
 }
+
+test('renders section-local nested content candidates through fallback', () => {
+  const project = generateNextJsProject({
+    designIr: {
+      schemaVersion: 'design-understanding.design-ir.v0',
+      sourceArtifact: {
+        sourceId: 'synkra:1:1',
+        sourceKind: 'figma-api',
+        originalPath: 'https://www.figma.com/design/SynkraKey/Synkra?node-id=1-1',
+        rawPath: '/workspace/artifacts/synkra/source/figma-selected-nodes.json',
+        metadataPath: '/workspace/artifacts/synkra/source/metadata.json',
+        sha256: 'b'.repeat(64),
+        capturedAt: '2026-09-08T00:00:00.000Z',
+      },
+      page: {
+        id: '1:1',
+        name: 'Synkra Landing',
+        width: 1280,
+        height: 600,
+      },
+      sections: [
+        {
+          id: '1:2',
+          name: 'Announcement Bar',
+          kind: 'ambiguous',
+          layout: {
+            intent: 'ambiguous',
+            ambiguities: ['Could not classify Figma node "Announcement Bar" as a supported landing page section.'],
+          },
+          spacing: {
+            paddingTop: 0,
+            paddingRight: 0,
+            paddingBottom: 0,
+            paddingLeft: 0,
+          },
+          text: [],
+          images: [],
+          buttons: [],
+          nestedContent: [
+            {
+              id: '1:2:component-property:Description-1-9',
+              kind: 'text',
+              text: 'Synkra AI v6 is live',
+              role: 'body',
+              relativeBounds: { x: 0, y: 0, width: 1280, height: 68 },
+              sourceBounds: { x: 0, y: 0, width: 1280, height: 68 },
+              provenance: {
+                sourceNodeId: '1:2',
+                sourceNodeType: 'INSTANCE',
+                extractionStrategy: 'component-property-text',
+              },
+              confidence: 'medium',
+            },
+          ],
+        },
+      ],
+      tokens: { colors: {}, spacing: {}, typography: {} },
+    },
+    projectName: 'Synkra',
+  });
+
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  assert.match(page, /Synkra AI v6 is live/);
+  assert.match(page, /nested-content nested-content-text/);
+  assert.match(page, /data-source-node-id="1:2"/);
+});

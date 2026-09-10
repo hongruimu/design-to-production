@@ -93,6 +93,7 @@ export async function comparePngScreenshots(
       context.renderScale
     );
 
+    const transparentMask = maskBaselineTransparentPixels(baseline, screenshot);
     const diff = new PNG({ width: baseline.width, height: baseline.height });
     const mismatchPixels = pixelmatch(
       baseline.data,
@@ -102,7 +103,9 @@ export async function comparePngScreenshots(
       baseline.height,
       { threshold: context.pixelmatchThreshold }
     );
-    const mismatchRatio = mismatchPixels / (baseline.width * baseline.height);
+    const totalPixels = baseline.width * baseline.height;
+    const comparablePixels = totalPixels - transparentMask.ignoredBaselineTransparentPixels;
+    const mismatchRatio = comparablePixels > 0 ? mismatchPixels / comparablePixels : 0;
     const status: VisualDiffStatus = mismatchRatio <= context.maxMismatchRatio
       ? 'passed'
       : 'needs-review';
@@ -134,6 +137,8 @@ export async function comparePngScreenshots(
       knownDifferences,
       mismatchPixels,
       mismatchRatio,
+      comparablePixels,
+      ignoredBaselineTransparentPixels: transparentMask.ignoredBaselineTransparentPixels,
       maxMismatchRatio: context.maxMismatchRatio,
       blockers: [],
       reviewGate: status === 'needs-review',
@@ -170,10 +175,33 @@ function blockedVisualDiff(
     knownDifferences: [],
     mismatchPixels: null,
     mismatchRatio: null,
+    comparablePixels: null,
+    ignoredBaselineTransparentPixels: null,
     maxMismatchRatio: context.maxMismatchRatio,
     blockers: [blocker],
     reviewGate: true,
   };
+}
+
+function maskBaselineTransparentPixels(
+  baseline: InstanceType<typeof PNG>,
+  screenshot: InstanceType<typeof PNG>
+): { ignoredBaselineTransparentPixels: number } {
+  let ignoredBaselineTransparentPixels = 0;
+
+  for (let offset = 0; offset < baseline.data.length; offset += 4) {
+    if (baseline.data[offset + 3] !== 0) {
+      continue;
+    }
+
+    ignoredBaselineTransparentPixels += 1;
+    screenshot.data[offset] = baseline.data[offset];
+    screenshot.data[offset + 1] = baseline.data[offset + 1];
+    screenshot.data[offset + 2] = baseline.data[offset + 2];
+    screenshot.data[offset + 3] = baseline.data[offset + 3];
+  }
+
+  return { ignoredBaselineTransparentPixels };
 }
 
 function deriveLogicalViewport(

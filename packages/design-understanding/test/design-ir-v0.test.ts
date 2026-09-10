@@ -1697,6 +1697,82 @@ test('preserves explicit ambiguity notes for unsupported Figma regions', async (
   ]);
 });
 
+test('adds source-backed visual-region fallback facts for empty classified sections', () => {
+  const designIr = createDesignIrFromFigmaNodeTree({
+    sourceArtifact: figmaSourceArtifactWithGeneration(),
+    nodeTree: {
+      nodes: {
+        '201:2': {
+          document: {
+            id: '201:2',
+            name: 'Cruip Simple Light',
+            type: 'FRAME',
+            absoluteBoundingBox: { x: 10, y: 20, width: 720, height: 2042 },
+            children: [
+              {
+                id: 'feature-empty',
+                name: 'Section - Feature Grid (Editorial Style)',
+                type: 'FRAME',
+                absoluteBoundingBox: { x: 10, y: 420, width: 720, height: 360 },
+                children: [],
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  assert.deepEqual(designIr.sections[0].visualRegionFallbacks, [
+    {
+      id: 'feature-empty-visual-region-fallback',
+      kind: 'visual-region-fallback',
+      sourceNodeId: 'feature-empty',
+      bounds: { x: 0, y: 400, width: 720, height: 360 },
+      assetPath: '/workspace/artifacts/experiment-01-cruip-simple-light/source/figma-frame.png',
+      assetHash: 'c'.repeat(64),
+      confidence: 'source-backed-page-crop',
+      fallbackReason: 'empty-section',
+      semanticStatus: 'degraded-visual-fallback',
+      unclassified: ['internal component semantics unavailable'],
+      canvas: { width: 720, height: 2042 },
+    },
+  ]);
+  assert.equal(designIr.coverage.visualRegionFallbacks?.total, 1);
+});
+
+test('adds source-backed visual-region fallback facts for sparse ambiguous sections', () => {
+  const designIr = createDesignIrFromFigmaNodeTree({
+    sourceArtifact: figmaSourceArtifactWithGeneration(),
+    nodeTree: {
+      nodes: {
+        '201:2': {
+          document: {
+            id: '201:2',
+            name: 'Cruip Simple Light',
+            type: 'FRAME',
+            absoluteBoundingBox: { x: 0, y: 0, width: 720, height: 2042 },
+            children: [
+              {
+                id: 'stats-unknown',
+                name: 'Stats Section: The Blueprint of Precision',
+                type: 'FRAME',
+                absoluteBoundingBox: { x: 0, y: 820, width: 720, height: 360 },
+                children: [],
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  assert.equal(designIr.sections[0].kind, 'ambiguous');
+  assert.equal(designIr.sections[0].visualRegionFallbacks?.[0]?.fallbackReason, 'source-semantics-missing');
+  assert.deepEqual(designIr.sections[0].visualRegionFallbacks?.[0]?.unclassified, ['internal component semantics unavailable']);
+  assert.equal(designIr.coverage.visualRegionFallbacks?.total, 1);
+});
+
 function figmaSourceArtifactWithGeneration(input?: { nodeAssets?: unknown[] }) {
   return {
     schemaVersion: 'source-adapters.figma-source.v0',
@@ -1766,3 +1842,74 @@ function textNode(id: string, characters: string) {
     absoluteBoundingBox: { x: 110, y: 110, width: 200, height: 24 },
   };
 }
+
+test('preserves nested visible text from Figma component properties as section-local content', () => {
+  const figmaSourceArtifact = {
+    schemaVersion: 'source-adapters.figma-source.v0',
+    capturedAt: '2026-09-08T00:00:00.000Z',
+    sourceMode: 'figma-api',
+    source: {
+      id: 'synkra:1:1',
+      type: 'figma-api',
+    },
+    figma: {
+      fileKey: 'SynkraKey',
+      nodeId: '1:1',
+      sourceUrl: 'https://www.figma.com/design/SynkraKey/Synkra?node-id=1-1',
+    },
+    artifacts: {
+      nodeTree: {
+        path: '/workspace/artifacts/synkra/source/figma-selected-nodes.json',
+        sizeBytes: 1234,
+        sha256: 'b'.repeat(64),
+      },
+      pngBaseline: {
+        path: '/workspace/artifacts/synkra/source/renders/1-1.png',
+        sizeBytes: 4321,
+        sha256: 'c'.repeat(64),
+      },
+    },
+    warnings: [],
+  } as const;
+
+  const designIr = createDesignIrFromFigmaNodeTree({
+    sourceArtifact: figmaSourceArtifact,
+    nodeTree: {
+      nodes: {
+        '1:1': {
+          document: {
+            id: '1:1',
+            name: 'Synkra Landing',
+            type: 'FRAME',
+            absoluteBoundingBox: { x: 100, y: 200, width: 1280, height: 600 },
+            children: [
+              {
+                id: '1:2',
+                name: 'Announcement Bar',
+                type: 'INSTANCE',
+                absoluteBoundingBox: { x: 100, y: 200, width: 1280, height: 68 },
+                componentProperties: {
+                  'Description#1:9': {
+                    type: 'TEXT',
+                    value: 'Synkra AI v6 is live',
+                  },
+                },
+                children: [],
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  assert.equal(designIr.sections[0].nestedContent?.[0]?.text, 'Synkra AI v6 is live');
+  assert.equal(designIr.sections[0].nestedContent?.[0]?.kind, 'text');
+  assert.deepEqual(designIr.sections[0].nestedContent?.[0]?.relativeBounds, {
+    x: 0,
+    y: 0,
+    width: 1280,
+    height: 68,
+  });
+  assert.equal(designIr.coverage.nestedContent?.total, 1);
+});
