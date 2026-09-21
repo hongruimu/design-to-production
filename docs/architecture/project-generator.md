@@ -84,6 +84,26 @@ A candidate that remains under threshold but is neutral or not attributable to t
 
 For non-output generator changes, the OpenSpec proposal and GSD verification must explicitly mark the gate as `not-applicable` and state why generated page output cannot change.
 
+## Semantic Code Generation Acceptance
+
+Visual similarity is necessary but insufficient for design-to-production acceptance. A generated page can match the design visually while still being mostly raster-backed, uneditable, and semantically weak. True code-generation acceptance therefore combines three gates:
+
+1. **Visual Diff Gate**: the browser-rendered output stays within the configured visual threshold for the page and viewport.
+2. **Semantic Coverage Gate**: the output represents design structure as real DOM, CSS, component boundaries, text, actions, and layout semantics sourced from Design IR.
+3. **Raster Fallback Budget**: source-backed raster fallback is bounded, explicitly degraded, and excluded from semantic success unless the same region is also represented by real DOM/CSS/component structure.
+
+Required semantic evidence for any semantic code-generation quality, capability-effect, promotion, or final-acceptance claim:
+
+- **Section semantic coverage**: generated sections backed by explicit Design IR semantics divided by total evaluated sections.
+- **Text DOM coverage**: visible text represented as selectable/editable DOM text divided by visible text expected from source/Design IR evidence.
+- **Component recognition coverage**: regions mapped to known component roles or reusable component structures divided by expected component-like regions.
+- **Asset-vs-raster classification**: images classified as design assets, icons/vector exports, content images, visual-region fallback, full-page raster fallback, or `unclassified`.
+- **Visual-region fallback ratio and budget**: raster fallback usage with numerator, denominator, configured budget, degraded reason, source artifact, and unresolved semantic facts.
+
+Raster fallback remains allowed as a degraded scaffold, reference evidence, or temporary visual safety mechanism. It must not be the main success path. Fallback-backed regions do not count toward semantic coverage, text DOM coverage, or component recognition coverage unless independently represented by real generated code.
+
+When exact numeric fallback budgets are not calibrated, evidence must record `budget-not-established`; fallback-heavy output may still claim bounded visual evidence, but it must not claim semantic code-generation acceptance, promotion, accepted baseline replacement, stable mismatch reduction, final broad experiment acceptance, or global generator improvement.
+
 ## Governed Discovery Probes
 
 A governed discovery probe is an evidence-producing experiment for ranking generator capability candidates. It is not an implementation, promotion, accepted baseline update, or stable mismatch-improvement claim.

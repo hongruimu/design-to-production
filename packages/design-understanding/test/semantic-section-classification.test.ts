@@ -108,6 +108,83 @@ test('preserves fallback-backed sections as degraded and unclassified', () => {
   assert.equal(facts.components.length, 0);
 });
 
+test('extracts source-backed text and action semantics from fallback-backed sections', () => {
+  const facts = classifySemanticSection({
+    id: 'announcement-section',
+    name: 'Announcement Bar',
+    kind: 'cta',
+    layout: { intent: 'centered-stack' },
+    text: [],
+    images: [],
+    buttons: [],
+    nestedContent: [
+      {
+        id: 'announcement-copy',
+        kind: 'text',
+        text: 'Synkra AI v6 is live — event-based triggers, 3× faster execution, full run logs.',
+        role: 'body',
+        provenance: {
+          sourceNodeId: 'announcement-copy',
+          sourceNodeType: 'TEXT',
+          extractionStrategy: 'component-property-text',
+        },
+        confidence: 'medium',
+      },
+      {
+        id: 'announcement-action',
+        kind: 'button-like',
+        text: 'Learn more',
+        role: 'label',
+        provenance: {
+          sourceNodeId: 'announcement-action',
+          sourceNodeType: 'INSTANCE',
+          extractionStrategy: 'component-property-text',
+        },
+        confidence: 'medium',
+      },
+    ],
+    visualRegionFallbacks: [{
+      id: 'announcement-section-visual-region-fallback',
+      kind: 'visual-region-fallback',
+      sourceNodeId: 'announcement-section',
+      bounds: { x: 0, y: 0, width: 600, height: 80 },
+      assetPath: 'artifacts/source/renders/page.png',
+      confidence: 'source-backed-page-crop',
+      fallbackReason: 'source-semantics-missing',
+      semanticStatus: 'degraded-visual-fallback',
+      unclassified: ['internal component semantics unavailable'],
+      canvas: { width: 1440, height: 2400 },
+    }],
+    assets: [],
+    sourceNode: { id: 'announcement-section', name: 'Announcement Bar', type: 'INSTANCE' },
+  });
+
+  assert.equal(facts.status, 'degraded-visual-fallback');
+  assert.equal(facts.sectionRole, 'cta');
+  assert.deepEqual(facts.textHierarchy.map((fact) => [fact.nodeId, fact.text, fact.role]), [
+    ['announcement-copy', 'Synkra AI v6 is live — event-based triggers, 3× faster execution, full run logs.', 'body'],
+    ['announcement-action', 'Learn more', 'label'],
+  ]);
+  assert.deepEqual(facts.textHierarchy[0]?.provenance, {
+    sourceNodeId: 'announcement-copy',
+    sourceNodeType: 'TEXT',
+    extraction: 'fallback-section-text-dom-semantics',
+  });
+  assert.equal(facts.textHierarchy[0]?.confidence, 'medium');
+  assert.deepEqual(facts.actionLabels, ['Learn more']);
+  assert.ok(facts.components.some((component) => component.id === 'announcement-action' && component.kind === 'secondary-action'));
+  assert.deepEqual(facts.components.find((component) => component.id === 'announcement-action')?.provenance, {
+    sourceNodeId: 'announcement-action',
+    sourceNodeType: 'INSTANCE',
+    extraction: 'fallback-section-text-dom-semantics',
+  });
+  assert.deepEqual(facts.unclassified, [{
+    nodeId: 'announcement-section',
+    reason: 'source-semantics-missing: internal component semantics unavailable',
+    severity: 'degraded-evidence',
+  }]);
+});
+
 test('classifies assets separately from raster fallback evidence', () => {
   assert.deepEqual(classifySemanticAsset({
     id: 'icon',

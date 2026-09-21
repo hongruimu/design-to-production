@@ -59,7 +59,7 @@ The system MUST score candidate generator capabilities against the architecture-
 
 ### Requirement: Selection output produces a follow-up-ready decision
 
-The system MUST produce either one selected capability slice or an explicit `no-selection` decision. For selections after a previously implemented generator capability, the output MUST also consume the prior capability's implementation status, visual safety, visual delta, capability-effect evidence, baseline-sync status, promotion boundary, allowed/forbidden claims, and region-level residual attribution evidence when available before selecting another output-affecting capability.
+The system MUST produce either one selected capability slice or an explicit `no-selection` decision. For selections after a previously implemented generator capability, the output MUST also consume the prior capability's implementation status, visual safety, visual delta, capability-effect evidence, baseline-sync status, promotion boundary, allowed/forbidden claims, and region-level residual attribution evidence when available before selecting another output-affecting capability. After a Text/Action Semantics compile slice, the output MUST additionally assess actual DOM/CSS semantic coverage, visual-region fallback reliance, Semantic Coverage Gate status, Raster Fallback Budget status, Visual Diff evidence, generated-source drift, and remaining `unclassified` findings before selecting the next semantic-generation or project-generator slice.
 
 #### Scenario: Capability is selected
 - **WHEN** evidence is sufficient and high-impact `unclassified` findings do not block selection
@@ -80,6 +80,19 @@ The system MUST produce either one selected capability slice or an explicit `no-
 #### Scenario: Selection remains separate from promotion
 - **WHEN** the decision selects a capability for implementation
 - **THEN** it records that the selected capability is not promoted, stable mismatch reduction is not proven, accepted baselines are not replaced, and a future output-affecting implementation change must satisfy Visual Diff Hard Gate evidence before completion
+
+#### Scenario: Post Text/Action Semantics compile assessment gates next slice selection
+- **WHEN** Text/Action Semantics compile evidence exists for Experiment 03 fallback-backed sections
+- **THEN** the next-slice selection MUST record the count and interpretation of real DOM/CSS semantic facts emitted, visual-region fallback reliance remaining, Semantic Coverage Gate status, Raster Fallback Budget status, Visual Diff evidence status, generated-source drift classification, and remaining `unclassified` findings
+- **AND** it MUST classify whether the next smallest safe slice is downstream generator implementation, upstream source-understanding, governed discovery probe, promotion-readiness, baseline-sync, no-selection, or more-evidence-required
+- **AND** it MUST NOT treat a visual pass or source-backed text/action overlay as proof of promotion, stable mismatch reduction, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.
+
+#### Scenario: Post raster fallback retirement assessment gates next slice selection
+- **WHEN** controlled fallback-retirement evidence exists for Experiment 03 Text/Action sections
+- **THEN** the next-slice selection MUST record retired fallback count, preserved fallback count, remaining `visual-region-fallback` count, fallback ratio movement, mobile/small-width visual-risk findings, Semantic Coverage Gate status, Raster Fallback Budget status, Visual Diff evidence status, generated-source drift classification, and remaining `unclassified` findings
+- **AND** it MUST classify remaining blockers such as mobile announcement fallback retirement, internal component semantics, unsupported layout/style semantics, or source-understanding gaps as downstream generator implementation, upstream Design IR/source understanding, governed discovery probe, baseline-sync, no-selection, or more-evidence-required
+- **AND** it MUST select exactly one next safe slice or return `no-selection` / `more-evidence-required`
+- **AND** it MUST NOT treat fallback retirement, fallback-ratio movement, or a visual pass as proof of promotion, stable mismatch reduction, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.
 
 ### Requirement: Selection planning does not authorize generator behavior changes
 
@@ -143,3 +156,49 @@ The system MUST keep capability promotion-readiness evaluation separate from imp
 #### Scenario: Promotion or baseline replacement is desired
 - **WHEN** a readiness decision recommends promotion or baseline synchronization
 - **THEN** the system MUST create a separate explicit change for that action instead of performing it inside the readiness evaluation change
+
+### Requirement: Capability selection accounts for semantic coverage and raster fallback reduction
+
+Generator capability selection SHALL rank and select candidates using semantic coverage and raster fallback reduction evidence in addition to visual residual evidence.
+
+#### Scenario: Candidate selection consumes fallback-heavy evidence
+- **WHEN** candidate selection uses evidence from a fallback-assisted visual pass
+- **THEN** the decision MUST classify the fallback dependency, semantic coverage gap, and affected problem-space categories
+- **AND** it MUST NOT rank the fallback-heavy result as semantic success or promotion-ready solely because visual mismatch is low.
+
+#### Scenario: Next capability is selected after fallback-heavy evidence
+- **WHEN** raster fallback dominates the visual pass and semantic coverage is low
+- **THEN** the selected next capability SHOULD target the earliest owner of missing semantic facts before downstream generator compilation
+- **AND** rejected alternatives MUST explain why visual-only polishing, baseline replacement, promotion, or broad generator rewrites are unsafe or premature.
+
+### Requirement: Selection decisions define semantic gate impact for follow-up changes
+
+Generator capability selection SHALL state how the selected follow-up is expected to affect Semantic Coverage Gate, Raster Fallback Budget, and Visual Diff Gate.
+
+#### Scenario: Follow-up implementation is recommended
+- **WHEN** a selection decision recommends a source-understanding or generator implementation change
+- **THEN** it MUST record expected metric movement for section semantic coverage, text DOM coverage, component recognition coverage, asset-vs-raster classification, visual-region fallback ratio, and visual mismatch safety
+- **AND** it MUST state that the follow-up cannot claim stable mismatch reduction, promotion, accepted baseline replacement, or final acceptance unless later gates explicitly pass.
+
+#### Scenario: Evidence remains insufficient
+- **WHEN** semantic/raster attribution is insufficient to rank candidates
+- **THEN** the selection MUST return `more-evidence-required`, `split-upstream-downstream`, or `unclassified-blocked` instead of forcing a candidate.
+
+### Requirement: Post-semantic-classification slice selection is evidence-ranked
+
+Generator capability selection SHALL choose the next semantic-generation slice from archived Experiment 03 semantic classification evidence before implementation work begins.
+
+#### Scenario: Select from semantic classification evidence
+- **WHEN** the archived classification evidence records section semantic coverage, text DOM readiness, component recognition, and fallback reliance metrics
+- **THEN** the selection MUST cite those metrics as the baseline for candidate scoring
+- **AND** it MUST compare upstream semantic extraction, downstream semantic rendering for source-backed sections, asset-vs-raster reduction, and bounded layout/component recognition unless the evidence explicitly eliminates one.
+
+#### Scenario: Record candidate scoring and decision
+- **WHEN** the next semantic-generation slice is selected
+- **THEN** the decision evidence MUST record candidate id, problem-space category, expected metric movement, implementation boundary, verification gates, Visual Diff risk, fallback-budget impact, rejected alternatives, allowed claims, and forbidden claims
+- **AND** the decision MUST exit with one of `select-for-implementation`, `more-evidence-required`, `unclassified-blocked`, or `split-required`.
+
+#### Scenario: Preserve implementation and promotion boundaries
+- **WHEN** a slice is selected from semantic classification evidence
+- **THEN** the selection MUST NOT modify `packages/**`, generated output, accepted baselines, provider artifacts, visual thresholds, or generated app code
+- **AND** it MUST NOT claim implementation completion, promotion, stable mismatch reduction, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.

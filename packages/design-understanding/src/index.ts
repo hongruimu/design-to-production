@@ -4,9 +4,40 @@ import {
 } from './nested-content.ts';
 import { readPngDimensions } from './png-dimensions.ts';
 import {
+  summarizeSemanticCoverage,
+  type SemanticCoverageSummary,
+} from './semantic-section-evidence.ts';
+import {
+  classifySemanticSection,
+  type SemanticSectionFacts,
+} from './semantic-section-classification.ts';
+import {
   createVisualRegionFallbackForSection,
   type DesignIrVisualRegionFallback,
 } from './visual-region-fallback.ts';
+
+export {
+  extractInternalComponentSemantics,
+  type InternalComponentSemantics,
+} from './internal-component-semantics.ts';
+export {
+  classifySemanticAsset,
+  classifySemanticSection,
+  type SemanticAssetClassification,
+  type SemanticAssetKind,
+  type SemanticComponentFact,
+  type SemanticComponentKind,
+  type SemanticRepeatGroupFact,
+  type SemanticSectionFacts,
+  type SemanticSectionRole,
+  type SemanticSectionStatus,
+  type SemanticTextHierarchyFact,
+  type SemanticUnclassifiedFinding,
+} from './semantic-section-classification.ts';
+export {
+  summarizeSemanticCoverage,
+  type SemanticCoverageSummary,
+} from './semantic-section-evidence.ts';
 
 export type DesignIrSchemaVersion = 'design-understanding.design-ir.v0';
 
@@ -194,6 +225,25 @@ export interface DesignIrSourceNodeReference {
   id: string;
   name: string;
   type: string;
+  characters?: string;
+  style?: {
+    fontFamily?: string;
+    fontSize?: number;
+    lineHeightPx?: number;
+    lineHeight?: number;
+    fontWeight?: number;
+    letterSpacing?: number;
+    textAlignHorizontal?: string;
+  };
+  componentProperties?: Record<string, {
+    type?: string;
+    value?: unknown;
+  }>;
+  fills?: Array<{
+    type?: string;
+    visible?: boolean;
+    imageRef?: string;
+  }>;
   bounds?: {
     x: number;
     y: number;
@@ -232,6 +282,7 @@ export interface DesignIrSourceNodeReference {
       spreadRadius: number;
     }>;
   };
+  children?: DesignIrSourceNodeReference[];
 }
 
 export interface DesignIrCoverage {
@@ -257,6 +308,7 @@ export interface DesignIrCoverage {
     total: number;
     sourceBackedNodeIds: string[];
   };
+  semantic?: SemanticCoverageSummary;
   assets: {
     candidates: number;
     referenced: number;
@@ -299,6 +351,7 @@ export interface DesignIrSectionInput {
   visualRegionFallbacks?: DesignIrVisualRegionFallback[];
   assets?: DesignIrAssetReference[];
   sourceNode?: DesignIrSourceNodeReference;
+  semantic?: SemanticSectionFacts;
 }
 
 export interface DesignIrTokens {
@@ -327,6 +380,7 @@ export interface DesignIrSection {
   visualRegionFallbacks: DesignIrVisualRegionFallback[];
   assets: DesignIrAssetReference[];
   sourceNode?: DesignIrSourceNodeReference;
+  semantic?: SemanticSectionFacts;
 }
 
 export interface DesignIrV0 {
@@ -471,7 +525,7 @@ export function createDesignIrFromFigmaNodeTree(input: CreateDesignIrFromFigmaNo
       rootNode.absoluteBoundingBox
     );
 
-    return {
+    const sectionWithFallbacks = {
       ...section,
       visualRegionFallbacks: createVisualRegionFallbackForSection({
         section: {
@@ -488,6 +542,11 @@ export function createDesignIrFromFigmaNodeTree(input: CreateDesignIrFromFigmaNo
         baselineImageHash: input.sourceArtifact.artifacts.pngBaseline.sha256,
         pageBounds: fallbackCanvas,
       }),
+    };
+
+    return {
+      ...sectionWithFallbacks,
+      semantic: classifySemanticSection(sectionWithFallbacks),
     };
   });
 
@@ -598,6 +657,7 @@ function normalizeSection(section: DesignIrSectionInput): DesignIrSection {
     kind: section.kind,
     assets: section.assets ?? [],
     sourceNode: section.sourceNode,
+    ...(section.semantic ? { semantic: section.semantic } : {}),
   };
 }
 
@@ -637,6 +697,7 @@ function coverageFromSections(sections: DesignIrSection[]): DesignIrCoverage {
         .filter(isString)
         .map(normalizeFigmaNodeId)),
     },
+    semantic: summarizeSemanticCoverage(sections),
     assets: {
       candidates: assetCount,
       referenced: assetCount,
@@ -928,14 +989,80 @@ function sourceNodeReference(
   rootBounds?: FigmaNodeLike['absoluteBoundingBox']
 ): DesignIrSourceNodeReference {
   const visualStyle = sourceNodeVisualStyle(node);
+  const children = sourceNodeChildReferences(node, node.absoluteBoundingBox);
 
   return {
     id: node.id ?? sectionId(node),
     name: node.name ?? node.id ?? 'Unnamed section',
     type: node.type ?? 'UNKNOWN',
+    ...(node.characters ? { characters: node.characters } : {}),
+    ...(node.style ? { style: sourceNodeTextStyle(node) } : {}),
+    ...(node.componentProperties ? { componentProperties: sourceNodeComponentProperties(node) } : {}),
+    ...(node.fills ? { fills: sourceNodeFills(node) } : {}),
     ...(node.absoluteBoundingBox ? { bounds: normalizedBounds(node.absoluteBoundingBox, rootBounds) } : {}),
     ...(visualStyle ? { visualStyle } : {}),
+    ...(children.length > 0 ? { children } : {}),
   };
+}
+
+function sourceNodeChildReferences(
+  node: FigmaNodeLike,
+  sectionBounds?: FigmaNodeLike['absoluteBoundingBox']
+): DesignIrSourceNodeReference[] {
+  return (node.children ?? []).map((child) => sourceNodeEvidenceReference(child, sectionBounds));
+}
+
+function sourceNodeEvidenceReference(
+  node: FigmaNodeLike,
+  sectionBounds?: FigmaNodeLike['absoluteBoundingBox']
+): DesignIrSourceNodeReference {
+  const children = sourceNodeChildReferences(node, sectionBounds);
+
+  return {
+    id: node.id ?? node.name ?? 'unknown-node',
+    name: node.name ?? node.id ?? 'Unnamed node',
+    type: node.type ?? 'UNKNOWN',
+    ...(node.characters ? { characters: node.characters } : {}),
+    ...(node.style ? { style: sourceNodeTextStyle(node) } : {}),
+    ...(node.componentProperties ? { componentProperties: sourceNodeComponentProperties(node) } : {}),
+    ...(node.fills ? { fills: sourceNodeFills(node) } : {}),
+    ...(node.absoluteBoundingBox ? { bounds: normalizedBounds(node.absoluteBoundingBox, sectionBounds) } : {}),
+    ...(children.length > 0 ? { children } : {}),
+  };
+}
+
+function sourceNodeTextStyle(node: FigmaNodeLike): NonNullable<DesignIrSourceNodeReference['style']> {
+  return {
+    ...(node.style?.fontFamily ? { fontFamily: node.style.fontFamily } : {}),
+    ...(typeof node.style?.fontSize === 'number' ? { fontSize: node.style.fontSize } : {}),
+    ...(typeof node.style?.lineHeightPx === 'number' ? { lineHeightPx: node.style.lineHeightPx } : {}),
+    ...(typeof node.style?.lineHeight === 'number' ? { lineHeight: node.style.lineHeight } : {}),
+    ...(typeof node.style?.fontWeight === 'number' ? { fontWeight: node.style.fontWeight } : {}),
+    ...(typeof node.style?.letterSpacing === 'number' ? { letterSpacing: node.style.letterSpacing } : {}),
+    ...(node.style?.textAlignHorizontal ? { textAlignHorizontal: node.style.textAlignHorizontal } : {}),
+  };
+}
+
+function sourceNodeComponentProperties(
+  node: FigmaNodeLike
+): NonNullable<DesignIrSourceNodeReference['componentProperties']> {
+  return Object.fromEntries(Object.entries(node.componentProperties ?? {}).map(([name, property]) => [
+    name,
+    {
+      ...(property.type ? { type: property.type } : {}),
+      ...(typeof property.value === 'string' || typeof property.value === 'number' || typeof property.value === 'boolean'
+        ? { value: property.value }
+        : {}),
+    },
+  ]));
+}
+
+function sourceNodeFills(node: FigmaNodeLike): NonNullable<DesignIrSourceNodeReference['fills']> {
+  return (node.fills ?? []).map((fill) => ({
+    ...(fill.type ? { type: fill.type } : {}),
+    ...(typeof fill.visible === 'boolean' ? { visible: fill.visible } : {}),
+    ...(fill.imageRef ? { imageRef: fill.imageRef } : {}),
+  }));
 }
 
 function normalizedBounds(

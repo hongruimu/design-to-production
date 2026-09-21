@@ -373,6 +373,154 @@ test('renders explicit degraded visual-region fallback records without semantic 
   assert.doesNotMatch(page, /Feature Grid content was recognized/);
 });
 
+test('compiles announcement fallback text and actions into source-backed DOM', () => {
+  const project = generateNextJsProject({
+    designIr: designIrWithAnnouncementTextActionSemantics,
+    projectName: 'Generic Product',
+  });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const css = project.files.find((file) => file.path === 'app/globals.css')?.contents ?? '';
+
+  assert.doesNotMatch(page, /className="visual-region-fallback"/);
+  assert.match(page, /className="text-action-semantic text-action-semantic-body text-action-semantic-positioned"/);
+  assert.match(page, /data-text-action-semantic-id="generic-announcement-copy"/);
+  assert.match(page, /Generic AI v6 is live/);
+  assert.match(page, /<button type="button" className="text-action-semantic text-action-semantic-action text-action-semantic-positioned"/);
+  assert.match(page, /data-text-action-semantic-id="generic-announcement-action"/);
+  assert.match(page, /Read release notes/);
+  assert.match(css, /\.text-action-semantic-positioned \{/);
+  assert.equal(project.textActionSemanticsReport.capability, 'Text/Action Semantics');
+  assert.equal(project.textActionSemanticsReport.applied, true);
+  assert.deepEqual(project.textActionSemanticsReport.appliedSections.map((section) => section.sectionId), ['generic-announcement']);
+  assert.equal(project.textActionSemanticsReport.appliedSections[0]?.retainedRasterFallbacks, 0);
+  assert.equal(project.textActionSemanticsReport.findings.at(-1)?.code, 'text-action-semantics-applied');
+  assert.equal(project.textActionSemanticsReport.fallbackRetirement?.applied, true);
+});
+
+test('retires announcement visual-region fallback when text/action facts are sufficient', () => {
+  const project = generateNextJsProject({
+    designIr: designIrWithAnnouncementTextActionSemantics,
+    projectName: 'Generic Product',
+  });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+  const assetPaths = project.files.map((file) => file.path);
+
+  assert.doesNotMatch(page, /className="visual-region-fallback"/);
+  assert.doesNotMatch(page, /generic-announcement-fallback\.png/);
+  assert.equal(assetPaths.some((filePath) => filePath.includes('generic-announcement-fallback')), false);
+  assert.match(page, /className="text-action-semantic text-action-semantic-body text-action-semantic-positioned"/);
+  assert.match(page, /className="text-action-semantic text-action-semantic-action text-action-semantic-positioned"/);
+  assert.equal(project.textActionSemanticsReport.appliedSections[0]?.retainedRasterFallbacks, 0);
+  assert.equal(project.textActionSemanticsReport.fallbackRetirement.applied, true);
+  assert.equal(project.textActionSemanticsReport.fallbackRetirement.retiredSections[0]?.sectionId, 'generic-announcement');
+  assert.equal(project.textActionSemanticsReport.fallbackRetirement.preservedSections.length, 0);
+});
+
+test('preserves mobile announcement fallback when retirement would be visually unsafe', () => {
+  const mobileAnnouncementDesignIr = {
+    ...designIrWithAnnouncementTextActionSemantics,
+    page: {
+      ...designIrWithAnnouncementTextActionSemantics.page,
+      width: 402,
+      height: 106,
+    },
+    sections: [
+      {
+        ...designIrWithAnnouncementTextActionSemantics.sections[0],
+        sourceNode: {
+          ...designIrWithAnnouncementTextActionSemantics.sections[0].sourceNode,
+          bounds: { x: 0, y: 0, width: 402, height: 106 },
+        },
+        visualRegionFallbacks: [
+          {
+            ...designIrWithAnnouncementTextActionSemantics.sections[0].visualRegionFallbacks[0],
+            bounds: { x: 0, y: 0, width: 402, height: 106 },
+            canvas: { width: 402, height: 106 },
+          },
+        ],
+      },
+    ],
+  } as const;
+  const project = generateNextJsProject({ designIr: mobileAnnouncementDesignIr, projectName: 'Generic Product' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /className="visual-region-fallback"/);
+  assert.equal(project.textActionSemanticsReport.fallbackRetirement?.applied, false);
+  assert.equal(project.textActionSemanticsReport.fallbackRetirement?.preservedSections[0]?.reason, 'small-viewport-visual-risk');
+});
+
+test('preserves unsupported fallback sections without text/action semantic compilation', () => {
+  const unsupportedDesignIr = {
+    ...designIrWithAnnouncementTextActionSemantics,
+    sections: [
+      {
+        ...designIrWithAnnouncementTextActionSemantics.sections[0],
+        id: 'generic-feature-card',
+        name: 'Feature Card',
+        sourceNode: {
+          ...designIrWithAnnouncementTextActionSemantics.sections[0].sourceNode,
+          id: 'generic-feature-card',
+          name: 'Feature Card',
+        },
+      },
+    ],
+  } as const;
+  const project = generateNextJsProject({ designIr: unsupportedDesignIr, projectName: 'Generic Product' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /className="visual-region-fallback"/);
+  assert.doesNotMatch(page, /text-action-semantic/);
+  assert.equal(project.textActionSemanticsReport.applied, false);
+  assert.equal(project.textActionSemanticsReport.unsupportedSections[0]?.sectionId, 'generic-feature-card');
+  assert.equal(project.textActionSemanticsReport.unsupportedSections[0]?.reason, 'unsupported-section-role');
+});
+
+test('applies text/action semantics from Design IR facts without benchmark-specific keys', () => {
+  const genericCookieBannerDesignIr = {
+    ...designIrWithAnnouncementTextActionSemantics,
+    sourceArtifact: {
+      ...designIrWithAnnouncementTextActionSemantics.sourceArtifact,
+      sourceId: 'unrelated-local-fixture',
+      originalPath: '/tmp/unrelated-design-source.json',
+      rawPath: '/tmp/unrelated-raw.json',
+      metadataPath: '/tmp/unrelated-metadata.json',
+    },
+    page: {
+      id: 'unrelated-page-id',
+      name: 'Unrelated Fixture',
+      width: 1280,
+      height: 96,
+    },
+    sections: [
+      {
+        ...designIrWithAnnouncementTextActionSemantics.sections[0],
+        id: 'unrelated-cookie-banner',
+        name: 'Cookie Banner',
+        kind: 'ambiguous',
+        sourceNode: {
+          ...designIrWithAnnouncementTextActionSemantics.sections[0].sourceNode,
+          id: 'unrelated-node-id',
+          name: 'Cookie Banner',
+        },
+        semantic: {
+          ...designIrWithAnnouncementTextActionSemantics.sections[0].semantic,
+          provenance: {
+            sourceNodeId: 'unrelated-node-id',
+            sourceNodeName: 'Cookie Banner',
+            sourceNodeType: 'INSTANCE',
+            extraction: 'section-classification',
+          },
+        },
+      },
+    ],
+  } as const;
+  const project = generateNextJsProject({ designIr: genericCookieBannerDesignIr, projectName: 'Unrelated Fixture' });
+  const page = project.files.find((file) => file.path === 'app/page.tsx')?.contents ?? '';
+
+  assert.match(page, /data-text-action-semantic-section-id="unrelated-cookie-banner"/);
+  assert.equal(project.textActionSemanticsReport.appliedSections[0]?.sectionId, 'unrelated-cookie-banner');
+});
+
 test('renders source-semantics-missing visual fallback without diagnostic or semantic overlays', () => {
   const project = generateNextJsProject({
     designIr: {
@@ -1024,6 +1172,155 @@ const designIrWithExplicitVisualRegionFallback = {
           semanticStatus: 'degraded-visual-fallback',
           unclassified: ['internal component semantics unavailable'],
           canvas: { width: 720, height: 2042 },
+        },
+      ],
+    },
+  ],
+} as const;
+
+const designIrWithAnnouncementTextActionSemantics = {
+  ...multiSectionDesignIr,
+  sourceArtifact: {
+    sourceId: 'generic-product-announcement',
+    sourceKind: 'figma-api',
+    originalPath: '/workspace/generic-product/source.json',
+    rawPath: '/workspace/generic-product/raw.json',
+    metadataPath: '/workspace/generic-product/metadata.json',
+    sha256: 'f'.repeat(64),
+    capturedAt: '2026-09-10T00:00:00.000Z',
+  },
+  page: {
+    id: 'generic-page',
+    name: 'Generic Product Landing',
+    width: 1280,
+    height: 96,
+  },
+  sections: [
+    {
+      ...section('generic-announcement', 'Announcement Bar', 'ambiguous', [], [], []),
+      layout: {
+        intent: 'ambiguous',
+        direction: 'vertical',
+        alignment: 'center',
+        ambiguities: ['Could not classify source node as a supported landing page section.'],
+      },
+      spacing: {
+        paddingTop: 0,
+        paddingRight: 0,
+        paddingBottom: 0,
+        paddingLeft: 0,
+      },
+      sourceNode: {
+        id: 'generic-announcement',
+        name: 'Announcement Bar',
+        type: 'INSTANCE',
+        bounds: { x: 0, y: 0, width: 1280, height: 68 },
+        visualStyle: { backgroundColor: '#131210' },
+      },
+      nestedContent: [
+        {
+          id: 'generic-announcement-copy',
+          kind: 'text',
+          text: 'Generic AI v6 is live — event-based triggers, faster execution, full run logs.',
+          role: 'body',
+          sourceBounds: { x: 80, y: 22, width: 820, height: 24 },
+          relativeBounds: { x: 80, y: 22, width: 820, height: 24 },
+          typography: { fontSize: 16, lineHeight: 24, fontWeight: 500 },
+          visualStyle: { color: '#ffffff' },
+          provenance: {
+            sourceNodeId: 'generic-announcement-copy-node',
+            sourceNodeType: 'TEXT',
+            extractionStrategy: 'component-property-text',
+          },
+          confidence: 'medium',
+        },
+        {
+          id: 'generic-announcement-action',
+          kind: 'button-like',
+          text: 'Read release notes',
+          role: 'label',
+          sourceBounds: { x: 1024, y: 14, width: 176, height: 40 },
+          relativeBounds: { x: 1024, y: 14, width: 176, height: 40 },
+          typography: { fontSize: 14, lineHeight: 20, fontWeight: 700 },
+          visualStyle: { color: '#ffffff' },
+          provenance: {
+            sourceNodeId: 'generic-announcement-action-node',
+            sourceNodeType: 'INSTANCE',
+            extractionStrategy: 'component-property-text',
+          },
+          confidence: 'medium',
+        },
+      ],
+      semantic: {
+        status: 'degraded-visual-fallback',
+        sectionRole: 'unclassified',
+        components: [
+          {
+            id: 'generic-announcement-copy',
+            kind: 'nested-content',
+            label: 'Generic AI v6 is live — event-based triggers, faster execution, full run logs.',
+            sourceNodeId: 'generic-announcement-copy-node',
+            confidence: 'medium',
+            ambiguities: [],
+          },
+          {
+            id: 'generic-announcement-action',
+            kind: 'navigation-action',
+            label: 'Read release notes',
+            sourceNodeId: 'generic-announcement-action-node',
+            confidence: 'medium',
+            ambiguities: [],
+          },
+        ],
+        textHierarchy: [
+          {
+            nodeId: 'generic-announcement-copy-node',
+            text: 'Generic AI v6 is live — event-based triggers, faster execution, full run logs.',
+            role: 'body',
+            confidence: 'medium',
+            ambiguities: [],
+          },
+          {
+            nodeId: 'generic-announcement-action-node',
+            text: 'Read release notes',
+            role: 'label',
+            confidence: 'medium',
+            ambiguities: [],
+          },
+        ],
+        actionLabels: ['Read release notes'],
+        assetClassifications: [],
+        repeatGroups: [],
+        layoutIntent: 'ambiguous',
+        provenance: {
+          sourceNodeId: 'generic-announcement',
+          sourceNodeName: 'Announcement Bar',
+          sourceNodeType: 'INSTANCE',
+          extraction: 'section-classification',
+        },
+        confidence: 'medium',
+        ambiguities: [],
+        unclassified: [{
+          nodeId: 'generic-announcement',
+          reason: 'source-semantics-missing: internal component semantics unavailable',
+          severity: 'degraded-evidence',
+        }],
+      },
+      visualRegionFallbacks: [
+        {
+          id: 'generic-announcement-fallback',
+          kind: 'visual-region-fallback',
+          sourceNodeId: 'generic-announcement',
+          route: '/',
+          viewportId: 'desktop',
+          bounds: { x: 0, y: 0, width: 1280, height: 68 },
+          assetPath: '/workspace/artifacts/generic/source/renders/announcement.png',
+          assetHash: 'c'.repeat(64),
+          confidence: 'source-backed-page-crop',
+          fallbackReason: 'source-semantics-missing',
+          semanticStatus: 'degraded-visual-fallback',
+          unclassified: ['internal component semantics unavailable'],
+          canvas: { width: 1280, height: 96 },
         },
       ],
     },

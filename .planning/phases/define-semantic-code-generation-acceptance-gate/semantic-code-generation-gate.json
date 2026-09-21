@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "semantic-code-generation-acceptance-gate.v0",
+  "generatedAt": "2026-09-14T00:00:00+08:00",
+  "phase": "define-semantic-code-generation-acceptance-gate",
+  "outputAffecting": false,
+  "gateModel": {
+    "visualDiffGate": {
+      "requiredForOutputAffectingChanges": true,
+      "sufficientForSemanticAcceptance": false
+    },
+    "semanticCoverageGate": {
+      "requiredForSemanticCodeGenerationClaims": true,
+      "metrics": [
+        "sectionSemanticCoverage",
+        "textDomCoverage",
+        "componentRecognitionCoverage",
+        "assetVsRasterClassification",
+        "unclassifiedSemanticFindings"
+      ]
+    },
+    "rasterFallbackBudget": {
+      "requiredForSemanticCodeGenerationClaims": true,
+      "initialBudgetStatus": "budget-not-established",
+      "fallbackHeavyOutputCanClaimSemanticSuccess": false
+    }
+  },
+  "experiment03TriggerEvidence": {
+    "visualTargetsPassed": 14,
+    "visualTargetCount": 14,
+    "sections": 110,
+    "fallbackSections": 103,
+    "fallbackRelianceRatio": 0.9363636363636364,
+    "classification": "fallback-assisted-visual-pass"
+  },
+  "allowedClaims": [
+    "Semantic code generation acceptance gate is defined.",
+    "Future output-affecting changes must separate visual safety from semantic acceptance.",
+    "Raster fallback is degraded/scaffold/reference evidence and must be budgeted."
+  ],
+  "forbiddenClaims": [
+    "Any package implementation changed.",
+    "Any generated output changed.",
+    "Any generator capability was promoted.",
+    "Stable mismatch reduction was proven.",
+    "Accepted baselines were replaced.",
+    "Experiment 03 is semantically accepted."
+  ],
+  "nextCandidate": {
+    "id": "classify-experiment-03-semantic-section-components",
+    "firstBoundary": "packages/design-understanding/**",
+    "downstreamBoundary": "packages/project-generator/** only after explicit Design IR facts exist",
+    "expectedMetrics": [
+      "sectionSemanticCoverage",
+      "textDomCoverage",
+      "componentRecognitionCoverage",
+      "assetVsRasterClassification",
+      "visualRegionFallbackRatio",
+      "visualMismatchSafety"
+    ]
+  }
+}

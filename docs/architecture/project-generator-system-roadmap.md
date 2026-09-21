@@ -31,6 +31,18 @@ When those gates block direct implementation but more evidence is needed to rank
 3. **Deterministic generator compile seam**: capabilities are selected and executed through narrow seams with explicit fallback behavior.
 4. **Visual evidence and regression acceptance**: output-affecting capability changes require fresh browser evidence, visual diff checks, and holdout/regression reporting before handoff completion, ready-to-archive, promotion, or mismatch-improvement claims.
 
+## Semantic Code Generation Acceptance Gate
+
+Visual similarity is no longer sufficient evidence for high-quality code generation. Future output-affecting generator or source-understanding work that claims semantic code-generation quality must pass a composite acceptance model:
+
+- **Visual Diff Gate** proves the generated browser output is visually safe for the configured target.
+- **Semantic Coverage Gate** proves sections, text, components, actions, assets, and layout intent are represented as real DOM/CSS/component code sourced from Design IR.
+- **Raster Fallback Budget** proves screenshot-like fallback remains bounded and degraded instead of becoming the primary implementation strategy.
+
+Experiment 03 demonstrated why this gate is required: the configured visual matrix passed, but 103 of 110 measured sections used visual-region fallback. That evidence is valid as a fallback-assisted visual pass, but it is not semantic generation success and cannot support promotion, stable mismatch reduction, accepted baseline replacement, or final broad acceptance.
+
+Future evidence must distinguish legitimate assets from rasterized UI regions. Images that represent section, component, layout, or full-page UI must count against the raster fallback budget and must not count as semantic component generation.
+
 ## Capability Lifecycle
 
 Every generator capability change should follow the same loop:
@@ -84,6 +96,7 @@ A capability can be promoted from candidate to stable generator behavior only wh
 - The implementation is deterministic and does not depend on experiment names, file keys, node IDs, or fixture-specific selectors.
 - Verification includes at least one regression case and one holdout or cross-experiment rationale.
 - Output-affecting implementation has passed the Visual Diff Hard Gate; skipped or deferred visual diff evidence blocks completion and promotion.
+- Semantic code-generation claims pass Semantic Coverage Gate and Raster Fallback Budget; fallback-heavy visual passes remain degraded evidence only.
 - Architecture drift is checked across docs, OpenSpec specs, agent workflow reads, evidence policy, and generated runtime instructions.
 
 ## Kill Or Defer Criteria
@@ -104,17 +117,31 @@ A candidate should be killed or deferred when:
 - **GSD phase files** hold execution context, plan, evidence, summary, and optional UAT notes.
 - **Agent Fabric** generates workflow instructions, validates handoff state, and reports drift; it must not become the source of truth for generator strategy or GSD task decomposition.
 
+## Current Semantic Generation Status
+
+After `extract-exp03-fallback-section-text-dom-semantics`, Experiment 03 Design IR exposed source-backed fallback section text/action facts: section semantic coverage stayed `7/110`, text DOM readiness moved from `0/14` to `42/49`, component recognition moved from `7/49` to `49/49`, and fallback reliance remained `103/110`.
+
+After `compile-exp03-announcement-text-action-semantics`, the project-generator consumed the first downstream family of those facts. Archived evidence records 28 announcement/cookie/banner-like sections with real `text-action-semantic` DOM/CSS overlays, 28 emitted text facts, and 14 emitted action facts. The configured Experiment 03 visual matrix passed 14/14 targets with max mismatch `0.007827812643958012` under threshold `0.01`.
+
+This is meaningful semantic-generation progress, but it is not final semantic code-generation acceptance: section semantic coverage is not promoted beyond `7/110`, visual-region fallback reliance remains `103/110`, and unresolved `internal component semantics unavailable` findings remain attached to fallback-backed regions. Therefore visual pass plus DOM overlay must not be interpreted as promotion, stable mismatch reduction, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.
+
+After `retire-exp03-announcement-cookie-banner-raster-fallback`, the project-generator retired `visual-region-fallback` raster UI regions for 7 desktop-width announcement/cookie/banner-like Text/Action sections while preserving fallback for mobile/small-width and unsupported sections. Fresh Experiment 03 visual evidence passed 14/14 configured targets with max mismatch `0.007827812643958012` under threshold `0.01`. Current generated output still contains 96 `visual-region-fallback` nodes, so this is bounded raster fallback retirement evidence, not final semantic acceptance, stable mismatch reduction, baseline replacement, promotion, or global generator improvement.
+
+After `extract-exp03-internal-component-semantics-for-fallback-sections`, Design IR source-consumption evidence records bounded upstream semantic movement for Experiment 03 fallback-backed sections without changing generated output. The refreshed source-consumption run covered 14 page/viewport Design IR artifacts and 110 sections: 7 source-backed sections, 103 degraded/fallback-backed sections, 28 internal-component semantic components, 14 internal-component text facts, 14 action labels, 0 internal asset classifications, and 75 remaining `internal component semantics unavailable` findings. Aggregate component recognition is bounded at `77/77`, and text DOM readiness is `56/63`.
+
+This is upstream source-understanding progress only. It does not reduce the 103/110 fallback-backed section count, does not update generated page output, does not prove visual mismatch improvement, and does not support promotion, baseline replacement, final broad Experiment 03 acceptance, or global generator-improvement claims.
+
 ## Next OpenSpec Candidate
 
-The next change should prepare cleaner Font Metrics-only baseline-sync candidates after `sync-font-metrics-baseline-with-explicit-drift-decision` selected `split-investigation`. The explicit drift decision seam works, but the existing deterministic replay candidates still contain non-Font-Metrics generated-source drift, especially layout/responsive/section-decoration CSS drift, so official baseline update commands correctly fail closed and accepted baselines remain unchanged.
+The next safe candidate is `assess-exp03-internal-component-semantics-impact-and-next-slice`.
 
-The next safe work is therefore not to copy accepted artifacts manually, not to weaken generated-source gates globally, not to relabel all semantic drift as Font Metrics expected drift, and not to claim promotion or stable mismatch reduction. It is to regenerate or prepare a cleaner Font Metrics-only candidate set whose generated-source diff can be explicitly attributed to Font Metrics, deterministic dependency drift, metadata/path drift, or proven format-only drift before another baseline-sync attempt.
+This should be a `promotion-readiness` / assessment-only change. Its goal is to consume the archived internal-component semantics evidence and decide whether the next implementation should compile the newly extracted text/action/internal group facts downstream, broaden upstream source understanding, or hold because the extracted coverage is too narrow.
 
 Minimum change scope:
 
-- Read `sync-font-metrics-baseline-with-explicit-drift-decision` evidence, especially `BASELINE_SYNC_DECISION.md`, `ISSUE_ANALYSIS.md`, and generated-source drift classification artifacts.
-- Regenerate or prepare Font Metrics-only replay candidates against the current accepted baseline shape without reintroducing Responsive Constraints, Layout Stack, section-decoration, broad responsive CSS, or unrelated provenance churn.
-- Preserve the explicit drift decision seam and fail closed when any changed path remains unrelated semantic drift or high-impact `unclassified`.
-- Preserve Visual Diff Hard Gate, dependency determinism, exact accepted artifact manifest, and official baseline update checks.
-- Keep accepted baselines, accepted screenshots, accepted generated source, provider artifacts, and default generator behavior unchanged unless a later `baseline-sync` change explicitly accepts a scoped candidate.
-- Preserve claim boundaries: no promotion, stable mismatch reduction, holdout readiness, or global generator improvement from candidate preparation alone.
+- Consume `.planning/phases/extract-exp03-internal-component-semantics-for-fallback-sections/INTERNAL_COMPONENT_SEMANTICS.md`, `VERIFICATION.md`, `SUMMARY.md`, and refreshed Experiment 03 Design IR/source-consumption artifacts after this change is archived.
+- Compare internal-component extraction movement against remaining fallback reliance and remaining `unclassified` findings.
+- Decide one next smallest slice: downstream compile of covered internal component facts, another upstream extraction slice, or no-selection/more evidence required.
+- Keep assessment-only scope: do not edit `packages/**`, generate pages, update accepted baselines, mutate screenshots/source, relax thresholds, or claim promotion/stable mismatch reduction/final broad Experiment 03 acceptance/global generator improvement.
+
+Stop or split if the work requires generator output changes, baseline replacement, visual threshold changes, provider refresh/token access, broad layout compiler rewrite, or implementation before the assessment decision is recorded.

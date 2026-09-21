@@ -2,6 +2,6 @@
 
 - **Project:** design-to-production
 - **OpenSpec Change:** none
-- **Last Archived Change:** archive/2026-09-10-experiment-03-multipage-generation-visual-evidence
-- **Status:** archived experiment-03-multipage-generation-visual-evidence
-- **GSD Phase:** experiment-03-multipage-generation-visual-evidence
+- **Last Archived Change:** archive/2026-09-21-extract-exp03-internal-component-semantics-for-fallback-sections
+- **Status:** archived extract-exp03-internal-component-semantics-for-fallback-sections
+- **GSD Phase:** extract-exp03-internal-component-semantics-for-fallback-sections

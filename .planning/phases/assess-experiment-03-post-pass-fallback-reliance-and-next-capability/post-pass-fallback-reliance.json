@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "experiment-03.post-pass-fallback-reliance-assessment.v0",
+  "generatedAt": "2026-09-10T11:04:17.412Z",
+  "phase": "assess-experiment-03-post-pass-fallback-reliance-and-next-capability",
+  "workMode": "promotion-readiness",
+  "outputAffecting": false,
+  "finalEvidence": {
+    "reportPath": "examples/experiment-03-synkra/artifacts/experiment-03-multipage-generation-visual-evidence/generation-visual-evidence-report.json",
+    "runId": "experiment-03-2026-09-10T03-08-04-014Z",
+    "status": "visual-evidence-passed",
+    "targetCount": 14,
+    "passedCount": 14,
+    "blockedCount": 0,
+    "maxMismatchRatio": 0.01,
+    "highestMismatchRatio": 0.007827812643958012
+  },
+  "fallbackReliance": {
+    "sections": 110,
+    "sectionsWithVisualRegionFallbacks": 103,
+    "visualRegionFallbacks": 103,
+    "fallbackRelianceRatio": 0.9363636363636364,
+    "semanticSectionRatio": 0.06363636363636363,
+    "classification": "fallback-assisted-visual-pass"
+  },
+  "semanticCoverage": {
+    "textNodes": 14,
+    "buttons": 0,
+    "nestedContent": 35,
+    "nestedText": 14,
+    "nestedButtonLike": 21,
+    "nestedContentPerSection": 0.3181818181818182
+  },
+  "topMismatchTargets": [
+    {
+      "pageId": "about",
+      "viewportId": "mobile",
+      "mismatchRatio": 0.007827812643958012,
+      "maxMismatchRatio": 0.01,
+      "sections": 9,
+      "sectionsWithVisualRegionFallbacks": 8
+    },
+    {
+      "pageId": "changelog",
+      "viewportId": "mobile",
+      "mismatchRatio": 0.00410300171204388,
+      "maxMismatchRatio": 0.01,
+      "sections": 6,
+      "sectionsWithVisualRegionFallbacks": 5
+    },
+    {
+      "pageId": "blog",
+      "viewportId": "mobile",
+      "mismatchRatio": 0.0034201717362829284,
+      "maxMismatchRatio": 0.01,
+      "sections": 7,
+      "sectionsWithVisualRegionFallbacks": 6
+    },
+    {
+      "pageId": "pricing",
+      "viewportId": "mobile",
+      "mismatchRatio": 0.0034134881149806523,
+      "maxMismatchRatio": 0.01,
+      "sections": 7,
+      "sectionsWithVisualRegionFallbacks": 6
+    },
+    {
+      "pageId": "blog-detail",
+      "viewportId": "mobile",
+      "mismatchRatio": 0.002915434688951447,
+      "maxMismatchRatio": 0.01,
+      "sections": 6,
+      "sectionsWithVisualRegionFallbacks": 5
+    }
+  ],
+  "residualBuckets": [
+    {
+      "bucket": "visual-region-fallback-reliance",
+      "status": "dominant",
+      "evidence": "103/110 sections use visual-region fallback"
+    },
+    {
+      "bucket": "component-recognition",
+      "status": "likely-upstream-gap",
+      "evidence": "Design System evidence exists but does not prove complete component extraction"
+    },
+    {
+      "bucket": "design-system-semantics",
+      "status": "likely-upstream-gap",
+      "evidence": "Report says Design System/reuse evidence is separate and incomplete"
+    },
+    {
+      "bucket": "asset-vector-handling",
+      "status": "secondary-or-embedded",
+      "evidence": "Current pass is largely source-backed visual fallback, so asset fidelity is masked"
+    },
+    {
+      "bucket": "page-template-inference",
+      "status": "secondary-or-unclassified",
+      "evidence": "Multi-page routing exists, but semantic page templates are not proven"
+    },
+    {
+      "bucket": "layout-composition",
+      "status": "secondary-or-masked",
+      "evidence": "Visual-region fallback bypasses semantic layout composition for many sections"
+    },
+    {
+      "bucket": "source-artifact-completeness",
+      "status": "sufficient-for-visual-fallback",
+      "evidence": "Provider renders are available and visual matrix passed"
+    },
+    {
+      "bucket": "unclassified",
+      "status": "non-blocking-for-this-assessment-blocking-for-promotion",
+      "evidence": "Any visually correct fallback section whose semantic structure is unknown remains unclassified for promotion"
+    }
+  ],
+  "selectedOutcome": "split-upstream-downstream",
+  "nextSafeChangeCandidate": {
+    "id": "classify-experiment-03-semantic-section-components",
+    "workMode": "implementation-iteration",
+    "firstBoundary": "packages/design-understanding/**",
+    "downstreamBoundary": "packages/project-generator/** only after Design IR facts are explicit",
+    "goal": "Reduce dependence on visual-region fallback by classifying repeated section/component semantics and exposing explicit Design IR facts for selected high-value Synkra sections.",
+    "requiredDesignIRFacts": [
+      "section role",
+      "component kind",
+      "text hierarchy",
+      "action/button labels",
+      "asset references",
+      "repeat/list group relationships",
+      "layout group intent",
+      "confidence/provenance",
+      "unclassified findings"
+    ],
+    "forbiddenClaims": [
+      "stable mismatch reduction",
+      "generator promotion",
+      "accepted baseline replacement",
+      "global generator improvement",
+      "final broad Experiment 03 acceptance"
+    ]
+  },
+  "allowedClaims": [
+    "Experiment 03 configured page x viewport visual evidence passed for archived run.",
+    "Experiment 03 visual pass is fallback-assisted and scoped to configured targets.",
+    "Fallback reliance and semantic coverage have been quantified from archived evidence.",
+    "Next safe outcome is split-upstream-downstream with source-understanding first."
+  ],
+  "forbiddenClaims": [
+    "Experiment 03 final acceptance is complete.",
+    "Stable visual mismatch reduction has been proven.",
+    "Any generator capability was promoted.",
+    "Accepted baselines were created or replaced.",
+    "The generator is globally improved for arbitrary design files.",
+    "Visual-region fallback proves semantic generation quality.",
+    "Experiment 03 is broadly accepted as production-quality semantic generation."
+  ],
+  "rejectedAlternatives": [
+    {
+      "option": "Promote visual-region fallback as a generator capability",
+      "reason": "It passes visual diff but masks semantic extraction and maintainability quality."
+    },
+    {
+      "option": "Mark stable mismatch reduction",
+      "reason": "No controlled before/after attribution proves stable reduction independent of fallback and fixture scope."
+    },
+    {
+      "option": "Update accepted baselines",
+      "reason": "This is not a baseline-sync change and no accepted-baseline authority exists."
+    },
+    {
+      "option": "Broad layout/compiler rewrite",
+      "reason": "Current evidence points first to missing semantic/component facts, not a proven generator-wide layout seam."
+    },
+    {
+      "option": "Asset/vector handling first",
+      "reason": "Asset issues are currently masked by source-backed visual fallback and need cleaner attribution."
+    }
+  ],
+  "roadmapRecommendation": "Mark Experiment 03 configured visual-evidence scope complete, keep final broad acceptance forbidden, and add source-understanding-first semantic section/component classification as the next candidate."
+}

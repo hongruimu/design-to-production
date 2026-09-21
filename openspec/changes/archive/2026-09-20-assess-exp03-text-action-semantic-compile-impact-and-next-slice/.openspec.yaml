@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-09-18
+goal: Assess archived Experiment 03 Text/Action Semantics compile impact and
+  select the next minimal semantic-generation slice without package or
+  generated-output changes.

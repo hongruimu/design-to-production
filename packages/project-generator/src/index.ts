@@ -12,6 +12,17 @@ import {
   type NestedContentNodeLike,
 } from './nested-content.ts';
 import {
+  compileTextActionFallbackRetirement,
+  textActionFallbackRetirementAppliesToSection,
+  type TextActionFallbackRetirementReport,
+} from './text-action-fallback-retirement.ts';
+import {
+  compileTextActionSemantics,
+  renderTextActionSemanticNodes,
+  textActionSemanticsAppliesToSection,
+  type TextActionSemanticsReport,
+} from './text-action-semantics.ts';
+import {
   renderVisualRegionFallbacks,
   visualRegionFallbackAssets,
   type VisualRegionFallbackLike,
@@ -159,6 +170,45 @@ export interface DesignIrSectionLike {
   }>;
   nestedContent?: NestedContentNodeLike[];
   visualRegionFallbacks?: VisualRegionFallbackLike[];
+  semantic?: {
+    status: string;
+    sectionRole: string;
+    components: Array<{
+      id: string;
+      kind: string;
+      label?: string;
+      sourceNodeId?: string;
+      confidence?: 'high' | 'medium' | 'low';
+      ambiguities?: string[];
+      provenance?: {
+        sourceNodeId?: string;
+        sourceNodeType?: string;
+        extraction?: string;
+      };
+    }>;
+    textHierarchy: Array<{
+      nodeId: string;
+      text: string;
+      role: 'heading' | 'body' | 'eyebrow' | 'label' | 'other';
+      confidence?: 'high' | 'medium' | 'low';
+      ambiguities?: string[];
+      provenance?: {
+        sourceNodeId?: string;
+        sourceNodeName?: string;
+        sourceNodeType?: string;
+        extraction?: string;
+      };
+    }>;
+    actionLabels: string[];
+    layoutIntent: string;
+    confidence: 'high' | 'medium' | 'low';
+    ambiguities: string[];
+    unclassified: Array<{
+      nodeId: string;
+      reason: string;
+      severity: string;
+    }>;
+  };
   sourceNode?: {
     id: string;
     name: string;
@@ -267,6 +317,8 @@ export interface GeneratedProject {
   layoutStackReport: LayoutStackReport;
   typographyReport: TypographyReport;
   responsiveConstraintsReport: ResponsiveConstraintsReport;
+  textActionSemanticsReport: TextActionSemanticsReport;
+  textActionFallbackRetirementReport: TextActionFallbackRetirementReport;
   generationProfile: ProjectGenerationProfile;
 }
 
@@ -288,6 +340,8 @@ export interface ProjectGenerationStageResult {
   layoutStackReport: LayoutStackReport;
   typographyReport: TypographyReport;
   responsiveConstraintsReport: ResponsiveConstraintsReport;
+  textActionSemanticsReport: TextActionSemanticsReport;
+  textActionFallbackRetirementReport: TextActionFallbackRetirementReport;
   generationProfile: ProjectGenerationProfile;
   generatedAt: string;
 }
@@ -295,7 +349,6 @@ export interface ProjectGenerationStageResult {
 export function generateNextJsProject(input: GenerateNextJsProjectInput): GeneratedProject {
   const projectName = normalizePackageName(input.projectName);
   const generationProfile = resolveProjectGenerationProfile(input.generationProfile);
-  const assetFiles = renderProjectAssetFiles(input.designIr);
   const fontFiles = renderProjectFontFiles(input.designIr);
   const bundledInterWeights = collectBundledInterWeights(input.designIr);
   const fontAvailability = createFontAvailability(input.designIr, bundledInterWeights);
@@ -320,6 +373,19 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
     }))),
     fontAvailability
   );
+  const baseTextActionSemanticsReport = compileTextActionSemantics(input.designIr.sections);
+  const textActionFallbackRetirementReport = compileTextActionFallbackRetirement(input.designIr.sections, baseTextActionSemanticsReport);
+  const textActionSemanticsReport: TextActionSemanticsReport = {
+    ...baseTextActionSemanticsReport,
+    fallbackRetirement: textActionFallbackRetirementReport,
+    appliedSections: baseTextActionSemanticsReport.appliedSections.map((section) => ({
+      ...section,
+      retainedRasterFallbacks: textActionFallbackRetirementAppliesToSection(textActionFallbackRetirementReport, section.sectionId)
+        ? 0
+        : section.retainedRasterFallbacks,
+    })),
+  };
+  const assetFiles = renderProjectAssetFiles(input.designIr, textActionFallbackRetirementReport);
 
   return {
     framework: 'nextjs',
@@ -328,6 +394,8 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
     layoutStackReport,
     typographyReport,
     responsiveConstraintsReport,
+    textActionSemanticsReport,
+    textActionFallbackRetirementReport,
     files: [
       {
         path: 'package.json',
@@ -347,7 +415,7 @@ export function generateNextJsProject(input: GenerateNextJsProjectInput): Genera
       },
       {
         path: 'app/page.tsx',
-        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates, layoutStackReport, responsiveConstraintsReport),
+        contents: renderPage(input.designIr, fontAvailability, usePageCoordinates, layoutStackReport, responsiveConstraintsReport, textActionSemanticsReport, textActionFallbackRetirementReport),
       },
       {
         path: 'app/globals.css',
@@ -405,6 +473,8 @@ export async function runProjectGenerationStage(input: ProjectGenerationStageInp
     layoutStackReport: project.layoutStackReport,
     typographyReport: project.typographyReport,
     responsiveConstraintsReport: project.responsiveConstraintsReport,
+    textActionSemanticsReport: project.textActionSemanticsReport,
+    textActionFallbackRetirementReport: project.textActionFallbackRetirementReport,
     generationProfile: project.generationProfile,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
   };
@@ -558,7 +628,9 @@ function renderPage(
   fontAvailability: FontAvailability,
   usePageCoordinates: boolean,
   layoutStackReport: LayoutStackReport,
-  responsiveConstraintsReport: ResponsiveConstraintsReport
+  responsiveConstraintsReport: ResponsiveConstraintsReport,
+  textActionSemanticsReport: TextActionSemanticsReport,
+  textActionFallbackRetirementReport: TextActionFallbackRetirementReport
 ): string {
   const responsiveClassName = responsiveConstraintsReport.applied ? ' page-responsive-constraints' : '';
   const renderWidth = pageRenderWidth(designIr);
@@ -567,7 +639,7 @@ function renderPage(
     ? ` style={{ width: ${roundCssNumber(renderWidth)}, minHeight: ${roundCssNumber(designIr.page.height)} }}`
     : '';
   const sections = sectionsForRendering(designIr.sections, usePageCoordinates)
-    .map((section) => renderSection(section, designIr.page.id, usePageCoordinates, fontAvailability, layoutStackReport))
+    .map((section) => renderSection(section, designIr.page.id, usePageCoordinates, fontAvailability, layoutStackReport, textActionSemanticsReport, textActionFallbackRetirementReport))
     .join('\n\n');
 
   return `const sourceArtifact = ${JSON.stringify(designIr.sourceArtifact, null, 2)};
@@ -610,17 +682,23 @@ function renderSection(
   rootNodeId: string | undefined,
   usePageCoordinates: boolean,
   fontAvailability: FontAvailability,
-  layoutStackReport: LayoutStackReport
+  layoutStackReport: LayoutStackReport,
+  textActionSemanticsReport: TextActionSemanticsReport,
+  textActionFallbackRetirementReport: TextActionFallbackRetirementReport
 ): string {
   const tagName = section.kind === 'header' ? 'header' : section.kind === 'footer' ? 'footer' : 'section';
   const sectionKind = section.kind ? ` data-section-kind="${escapeAttribute(section.kind)}"` : '';
-  const hasVisualRegionFallback = shouldRenderVisualRegionFallback(section);
-  const renderFallbackOnly = shouldRenderOnlyVisualRegionFallback(section);
+  const textActionSemanticsApplied = textActionSemanticsAppliesToSection(textActionSemanticsReport, section.id);
+  const textActionFallbackRetired = textActionFallbackRetirementAppliesToSection(textActionFallbackRetirementReport, section.id);
+  const hasVisualRegionFallback = !textActionFallbackRetired && shouldRenderVisualRegionFallback(section);
+  const renderFallbackOnly = !textActionFallbackRetired && shouldRenderOnlyVisualRegionFallback(section);
   const renderBounds = sectionBoundsForRendering(section, renderFallbackOnly);
   const sourceVisualClass = section.sourceNode?.visualStyle ? ' section-source-visual' : '';
   const layoutStackClass = layoutStackAppliesToSection(layoutStackReport, section.id) ? ' section-layout-stack' : '';
+  const textActionSemanticsClass = textActionSemanticsApplied ? ' section-text-action-semantics' : '';
+  const textActionFallbackRetiredClass = textActionFallbackRetired ? ' section-text-action-fallback-retired' : '';
   const visualRegionFallbackClass = hasVisualRegionFallback ? ' section-visual-region-fallback' : '';
-  const className = `section ${sectionClassName(section)}${renderBounds ? ' section-bounds' : ''}${usePageCoordinates && renderBounds ? ' section-page-positioned' : ''}${sourceVisualClass}${layoutStackClass}${visualRegionFallbackClass}`;
+  const className = `section ${sectionClassName(section)}${renderBounds ? ' section-bounds' : ''}${usePageCoordinates && renderBounds ? ' section-page-positioned' : ''}${sourceVisualClass}${layoutStackClass}${textActionSemanticsClass}${textActionFallbackRetiredClass}${visualRegionFallbackClass}`;
   const sectionStyle = sectionStyleFromBounds(renderBounds, usePageCoordinates, section.sourceNode?.visualStyle);
   const contentClassName = `${renderBounds?.width ? 'section-content section-content-bounds' : 'section-content'}${section.sourceNode?.visualStyle ? ' section-content-source-visual' : ''}${layoutStackClass ? ' section-layout-stack-content' : ''}`;
   const contentStyle = renderBounds?.width ? ` style={{ maxWidth: ${roundCssNumber(renderBounds.width)} }}` : '';
@@ -628,28 +706,32 @@ function renderSection(
   const decorations = renderFallbackOnly ? '' : renderSectionDecorations(section).join('\n');
   const buttonLabels = new Set(section.buttons.map((button) => button.label));
   const coveredNodeIds = visualRegionCoveredNodeIds(section.assets ?? [], section);
-  const textNodes = renderFallbackOnly ? '' : section.text
+  const suppressLegacySemanticNodes = renderFallbackOnly || textActionFallbackRetired;
+  const textNodes = suppressLegacySemanticNodes ? '' : section.text
     .filter((node) => !isCoveredTextNode(node, coveredNodeIds))
     .filter((node) => !(node.role === 'label' && buttonLabels.has(node.text)))
     .map((node, nodeIndex) => renderTextNode(node, section, nodeIndex, fontAvailability))
     .join('\n');
-  const images = renderFallbackOnly ? '' : renderableAssets(section, rootNodeId).map(renderImageNode).join('\n');
+  const images = suppressLegacySemanticNodes ? '' : renderableAssets(section, rootNodeId).map(renderImageNode).join('\n');
   const visualRegionFallbacks = hasVisualRegionFallback
     ? renderVisualRegionFallbacks(section.visualRegionFallbacks, visualRegionFallbackPublicPath)
     : '';
-  const buttons = renderFallbackOnly ? '' : section.buttons.map(renderButtonNode).join('\n');
-  const nestedContent = renderFallbackOnly ? '' : renderNestedContentNodes(section.nestedContent, {
+  const textActionSemanticNodes = textActionSemanticsApplied
+    ? renderTextActionSemanticNodes(section, fontAvailability, renderTextContent)
+    : '';
+  const buttons = suppressLegacySemanticNodes ? '' : section.buttons.map(renderButtonNode).join('\n');
+  const nestedContent = suppressLegacySemanticNodes ? '' : renderNestedContentNodes(section.nestedContent, {
     text: section.text.map((node) => node.text),
     buttonLabels: section.buttons.map((button) => button.label),
   }, fontAvailability, renderTextContent);
-  const visibleAmbiguities = renderFallbackOnly ? [] : section.layout.ambiguities.filter(isVisibleLayoutAmbiguity);
+  const visibleAmbiguities = suppressLegacySemanticNodes ? [] : section.layout.ambiguities.filter(isVisibleLayoutAmbiguity);
   const ambiguity = visibleAmbiguities.length > 0
     ? `\n      <p className="layout-note">Layout needs review: ${escapeText(visibleAmbiguities.join(' '))}</p>`
     : '';
 
   return `<${tagName} className="${className}"${sectionKind}${sectionStyle}>
   <div className="${contentClassName}"${contentStyle}>
-${indent([backgrounds, decorations, visualRegionFallbacks, textNodes, images, buttons, nestedContent].filter(Boolean).join('\n'), 4)}${ambiguity}
+${indent([backgrounds, decorations, visualRegionFallbacks, textActionSemanticNodes, textNodes, images, buttons, nestedContent].filter(Boolean).join('\n'), 4)}${ambiguity}
   </div>
 </${tagName}>`;
 }
@@ -1074,6 +1156,27 @@ p {
   padding: 12px 20px;
 }
 
+.text-action-semantic {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.text-action-semantic-positioned {
+  position: absolute;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.text-action-semantic-action {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  display: inline-flex;
+  justify-content: center;
+  padding: 0;
+}
+
 .asset-visual {
   width: min(100%, 720px);
   border: 1px solid #d1d5db;
@@ -1105,9 +1208,11 @@ p {
   background-repeat: no-repeat;
   flex: none;
   max-width: 100%;
+  position: relative;
+  z-index: 2;
 }
 
-.section-content-bounds > :not(.section-source-background):not(.section-decoration):not(.asset-visual-positioned):not(.visual-region-fallback):not(.text-node-positioned):not(.button-positioned):not(.nested-content-positioned) {
+.section-content-bounds > :not(.section-source-background):not(.section-decoration):not(.asset-visual-positioned):not(.visual-region-fallback):not(.text-node-positioned):not(.button-positioned):not(.nested-content-positioned):not(.text-action-semantic-positioned) {
   position: relative;
   z-index: 1;
 }
@@ -1145,12 +1250,16 @@ function renderProjectFontFiles(designIr: DesignIrV0Like): GeneratedProjectFile[
   }));
 }
 
-function renderProjectAssetFiles(designIr: DesignIrV0Like): GeneratedProjectFile[] {
+function renderProjectAssetFiles(
+  designIr: DesignIrV0Like,
+  textActionFallbackRetirementReport?: TextActionFallbackRetirementReport
+): GeneratedProjectFile[] {
   const assetsByPath = new Map<string, RenderableAsset>();
   const allowedSourceRoot = sourceArtifactRoot(designIr);
 
   for (const section of designIr.sections) {
-    for (const fallbackAsset of visualRegionFallbackAssets(section.visualRegionFallbacks)) {
+    const fallbackRetired = textActionFallbackRetirementAppliesToSection(textActionFallbackRetirementReport, section.id);
+    for (const fallbackAsset of visualRegionFallbackAssets(fallbackRetired ? [] : section.visualRegionFallbacks)) {
       assetsByPath.set(visualRegionFallbackAssetFilePath(fallbackAsset.id, fallbackAsset.format), fallbackAsset);
     }
 

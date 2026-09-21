@@ -21,6 +21,17 @@ The system SHALL derive a multi-section Design IR from Figma source structure wh
 - **WHEN** a Figma region cannot be confidently mapped to a semantic section, layout intent, or asset reference
 - **THEN** the Design IR records an ambiguity or follow-up note for that region instead of silently omitting it.
 
+#### Scenario: Extract internal component semantics for fallback-backed sections
+- **WHEN** a fallback-backed Figma section contains source-backed internal children with text, button-like, asset-like, repeated, grouped, or layout-significant structure
+- **THEN** Design IR generation MUST extract supported internal component semantic facts including component kind, text role, action role, asset/vector hint, layout intent, provenance, confidence, and ambiguity
+- **AND** it MUST attach the facts to the relevant section without requiring downstream generator-specific behavior or experiment-id keying
+- **AND** unsupported or ambiguous internal structures MUST remain `unclassified` with source-backed reasons instead of being silently treated as semantic generation success.
+
+#### Scenario: Report semantic coverage movement for internal component extraction
+- **WHEN** internal component semantic extraction runs for Experiment 03 fallback-backed sections
+- **THEN** source-consumption evidence MUST report movement in component recognition, text/action readiness, section semantic coverage, asset-vs-raster/internal component classification, and remaining `unclassified` findings
+- **AND** the evidence MUST NOT claim generated output changes, raster fallback reduction, stable mismatch reduction, promotion, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.
+
 ### Requirement: Token and layout candidate preservation
 The system SHALL preserve token and layout candidates from Figma source data when they are available for generation.
 
@@ -257,3 +268,75 @@ The system SHALL render supported section-local nested content candidates throug
 #### Scenario: Keep nested content rendering bounded
 - **WHEN** nested content rendering cannot preserve asset, component, or layout semantics without a broad compiler rewrite
 - **THEN** the generator renders only supported text-like and button-like content and records unsupported semantics for later attribution.
+
+### Requirement: Fallback-backed Experiment 03 sections expose source-backed text and action semantics
+
+The Design IR generation workflow SHALL extract source-backed text hierarchy and action/button-like semantic facts from selected fallback-backed Experiment 03 sections when the prepared source node tree contains sufficient evidence.
+
+#### Scenario: Extract text hierarchy from fallback-backed sections
+- **WHEN** Experiment 03 Design IR is generated from prepared provider source artifacts
+- **AND** a fallback-backed section contains visible source text descendants that are not already represented as section text or nested content
+- **THEN** the workflow MUST emit source-backed text hierarchy facts with source node ids, text content, role or hierarchy hint, provenance, confidence, and ambiguity records
+- **AND** those facts MAY count toward text DOM readiness only when backed by source text evidence rather than visual-region fallback imagery.
+
+#### Scenario: Extract action/button-like facts from fallback-backed sections
+- **WHEN** a fallback-backed section contains source-backed button-like or action-like descendants
+- **THEN** the workflow MUST emit action/button-like semantic facts with label, source node id, role/kind, provenance, confidence, and unresolved ambiguity records
+- **AND** those facts MAY count toward component recognition only when backed by source node evidence.
+
+#### Scenario: Preserve unsupported fallback regions
+- **WHEN** a fallback-backed section lacks sufficient source evidence for text or action semantics
+- **THEN** the workflow MUST preserve the fallback-backed region as degraded or `unclassified` with a reason
+- **AND** it MUST NOT count the region toward text DOM readiness, component recognition, or section semantic coverage.
+
+### Requirement: Fallback-section semantic extraction evidence reports metric movement
+
+The Design IR source-consumption workflow SHALL report the effect of fallback-section text/action semantic extraction against the archived Experiment 03 baseline.
+
+#### Scenario: Report semantic metric movement
+- **WHEN** fallback-section text/action extraction runs for Experiment 03
+- **THEN** the evidence MUST compare section semantic coverage, text DOM readiness, component recognition, asset-vs-raster classification, visual-region fallback ratio, and unresolved `unclassified` findings against the 7/110, 0/14, 7/49, and 103/110 baseline
+- **AND** it MUST classify movement as improved, neutral, regressed, or insufficient-evidence without claiming stable mismatch reduction, promotion, baseline replacement, or final broad Experiment 03 acceptance.
+
+#### Scenario: Generated output remains unchanged
+- **WHEN** the change only refreshes Design IR/source-consumption artifacts
+- **THEN** Visual Diff Hard Gate MAY be recorded as not applicable with a reason
+- **AND** any later use of the refreshed Design IR to regenerate pages MUST run fresh Visual Diff Hard Gate evidence before output-affecting completion or mismatch claims.
+
+### Requirement: Experiment 03 semantic section and component classification is source-evidence driven
+
+The Design IR generation workflow SHALL classify bounded Experiment 03 section and component-like regions into explicit semantic facts only when source artifacts provide sufficient evidence, and MUST preserve uncertainty as `unclassified` instead of relying on visual-region fallback as semantic proof.
+
+#### Scenario: Classify source-backed semantic regions
+- **WHEN** Experiment 03 Design IR is generated from prepared provider source artifacts
+- **THEN** the workflow MUST identify selected high-value section/component-like regions and emit semantic facts including section role, component kind, text hierarchy, action/button labels, asset references, repeat/list group relationships, layout group intent, provenance, confidence, and ambiguity records
+- **AND** each emitted fact MUST reference the source node, artifact, or extraction evidence used to infer it.
+
+#### Scenario: Preserve unresolved regions
+- **WHEN** source evidence is insufficient to classify a section or component-like region
+- **THEN** the workflow MUST record the region as `unclassified`, degraded, or unsupported with a reason
+- **AND** the region MUST NOT count toward semantic section coverage, text DOM readiness, or component recognition coverage.
+
+#### Scenario: Distinguish assets from rasterized UI fallback
+- **WHEN** a source or generated artifact includes an image-like region
+- **THEN** the workflow MUST classify it as design asset, icon/vector export, content image, visual-region fallback, full-page raster fallback, or `unclassified`
+- **AND** rasterized UI regions MUST count against fallback budget evidence rather than semantic coverage.
+
+### Requirement: Semantic classification evidence reports gate metrics
+
+The Design IR generation workflow SHALL emit phase-scoped semantic gate evidence for Experiment 03 classification changes.
+
+#### Scenario: Report semantic coverage metrics
+- **WHEN** Experiment 03 semantic classification completes
+- **THEN** the evidence MUST report section semantic coverage, text DOM coverage readiness, component recognition coverage, asset-vs-raster classification counts, visual-region fallback ratio, fallback budget status, and unresolved `unclassified` findings
+- **AND** each metric MUST include numerator, denominator, artifact paths, assessment method or command, timestamp, result, allowed claims, and forbidden claims.
+
+#### Scenario: Compare against fallback-heavy baseline
+- **WHEN** refreshed Experiment 03 evidence is compared with the archived fallback-heavy pass
+- **THEN** the report MUST cite the prior 103/110 fallback-backed section evidence
+- **AND** it MUST classify metric movement as improved, neutral, regressed, or insufficient-evidence without claiming stable mismatch reduction or promotion.
+
+#### Scenario: Generated output is affected
+- **WHEN** updated Design IR is used to regenerate Experiment 03 output
+- **THEN** Visual Diff Hard Gate evidence MUST be recorded for affected page × viewport targets
+- **AND** semantic coverage, fallback ratio, and visual mismatch safety MUST be evaluated separately.
