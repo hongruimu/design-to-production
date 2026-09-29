@@ -174,3 +174,54 @@ The system SHALL support downstream generation from a previously captured provid
 #### Scenario: Reject incomplete frozen source
 - **WHEN** accepted source metadata references a missing or hash-mismatched node tree, baseline image, or required exported asset
 - **THEN** cached-source regeneration fails at source completeness and does not generate downstream acceptance evidence.
+
+### Requirement: Figma instance component source evidence recovery
+
+The source adapter SHALL preserve or recover provider-backed Figma instance/component source evidence when shallow instance children block downstream Design IR semantics.
+
+#### Scenario: Instance source evidence is preserved
+- **WHEN** the Figma API returns instance, component, component set, variant, component property, child, bound, text, fill, image, effect, or component reference data for a selected node or descendant
+- **THEN** source ingestion MUST preserve those fields in source artifacts or recovery reports without reducing them to screenshot-only evidence
+- **AND** it MUST record provenance linking recovered evidence to file key, node id, source URL when available, capture timestamp, and source mode
+
+#### Scenario: Component evidence requires additional provider access
+- **WHEN** deeper component/instance evidence is unavailable from existing artifacts but may be recoverable with provider credentials
+- **THEN** the workflow MUST stop and provide a concrete user-run command that uses `FIGMA_ACCESS_TOKEN` without logging or persisting the token
+- **AND** it MUST classify the current evidence state as provider-access-required instead of silently falling back to screenshots
+
+#### Scenario: Component evidence remains unavailable
+- **WHEN** provider APIs or existing artifacts cannot supply deeper component/instance children or definitions
+- **THEN** source ingestion MUST record explicit recovery blockers such as `component-definition-unavailable`, `instance-children-shallow`, `provider-response-omitted-children`, or `unsupported-component-evidence`
+- **AND** downstream Design IR reports MUST be able to distinguish those blockers from ordinary semantic extraction misses
+
+#### Scenario: Secret-safe evidence capture is enforced
+- **WHEN** provider-backed recovery runs
+- **THEN** logs, metadata, reports, errors, generated artifacts, and source evidence MUST NOT include Figma access tokens or other secret values
+
+### Requirement: Figma provider component definition depth evidence
+
+The source adapter SHALL recover or explicitly classify provider-backed component-definition and direct-node-depth evidence when selected Figma nodes expose shallow instances or empty containers that block Design IR semantics.
+
+#### Scenario: Component definition evidence is recovered
+- **WHEN** a Figma node has a component reference and provider APIs return a component definition, component set, variant, instance child, component property, text, asset, layout, or bound field for that reference
+- **THEN** source ingestion MUST preserve the recovered evidence in source artifacts or recovery reports
+- **AND** it MUST record provenance including file key, requested node id, recovered source node id, component id when available, source URL when available, capture timestamp, source mode, and recovery method.
+
+#### Scenario: Direct node depth evidence is recovered
+- **WHEN** a previously still-unavailable section can be refreshed through a provider-backed direct node request that returns children or semantic source fields
+- **THEN** source ingestion MUST preserve the deeper node evidence without replacing it with screenshot-only fallback evidence
+- **AND** it MUST distinguish direct-node-refresh evidence from component-definition evidence.
+
+#### Scenario: Provider access is required
+- **WHEN** deeper component-definition or direct-node-depth evidence cannot be determined without provider credentials
+- **THEN** the workflow MUST stop and provide a concrete user-run command that uses `FIGMA_ACCESS_TOKEN` without logging or persisting the token
+- **AND** it MUST classify the current state as `provider-access-required` rather than silently falling back to screenshots.
+
+#### Scenario: Provider depth evidence remains unavailable
+- **WHEN** provider APIs or source artifacts cannot supply component definitions, instance descendants, direct-node children, or usable semantic fields
+- **THEN** source ingestion MUST record explicit blockers such as `provider-response-omitted-children`, `component-definition-unavailable`, `unsupported-component-evidence`, or `unrecoverable-source-gap`
+- **AND** it MUST keep those blockers distinct from ordinary semantic extraction misses.
+
+#### Scenario: Provider depth recovery remains secret-safe
+- **WHEN** provider-backed depth recovery runs or fails
+- **THEN** logs, metadata, reports, errors, generated artifacts, and source evidence MUST NOT include Figma access tokens or other secret values.

@@ -12,6 +12,12 @@ import {
   type SemanticSectionFacts,
 } from './semantic-section-classification.ts';
 import {
+  summarizeSourceEvidenceCoverage,
+  summarizeSourceEvidenceNode,
+  type SourceEvidenceCoverageSummary,
+  type SourceEvidenceRecoverySummary,
+} from './source-evidence-recovery.ts';
+import {
   createVisualRegionFallbackForSection,
   type DesignIrVisualRegionFallback,
 } from './visual-region-fallback.ts';
@@ -38,6 +44,23 @@ export {
   summarizeSemanticCoverage,
   type SemanticCoverageSummary,
 } from './semantic-section-evidence.ts';
+export {
+  classifySourceEvidenceFamily,
+  summarizeSourceEvidenceCoverage,
+  summarizeSourceEvidenceNode,
+  type SourceEvidenceCoverageSummary,
+  type SourceEvidenceFamily,
+  type SourceEvidenceRecoveryFinding,
+  type SourceEvidenceRecoveryStatus,
+  type SourceEvidenceRecoverySummary,
+} from './source-evidence-recovery.ts';
+export {
+  summarizeProviderDepthRecoveryCoverage,
+  type ProviderDepthFamilyRecoverySummary,
+  type ProviderDepthNodeLike,
+  type ProviderDepthRecoveryCoverage,
+  type ProviderDepthRecoveryStatus,
+} from './provider-depth-recovery.ts';
 
 export type DesignIrSchemaVersion = 'design-understanding.design-ir.v0';
 
@@ -225,6 +248,7 @@ export interface DesignIrSourceNodeReference {
   id: string;
   name: string;
   type: string;
+  componentId?: string;
   characters?: string;
   style?: {
     fontFamily?: string;
@@ -282,6 +306,7 @@ export interface DesignIrSourceNodeReference {
       spreadRadius: number;
     }>;
   };
+  sourceEvidence?: SourceEvidenceRecoverySummary;
   children?: DesignIrSourceNodeReference[];
 }
 
@@ -308,6 +333,7 @@ export interface DesignIrCoverage {
     total: number;
     sourceBackedNodeIds: string[];
   };
+  sourceEvidenceRecovery?: SourceEvidenceCoverageSummary;
   semantic?: SemanticCoverageSummary;
   assets: {
     candidates: number;
@@ -431,6 +457,7 @@ interface FigmaNodeLike {
   id?: string;
   name?: string;
   type?: string;
+  componentId?: string;
   characters?: string;
   style?: {
     fontFamily?: string;
@@ -697,6 +724,12 @@ function coverageFromSections(sections: DesignIrSection[]): DesignIrCoverage {
         .filter(isString)
         .map(normalizeFigmaNodeId)),
     },
+    sourceEvidenceRecovery: summarizeSourceEvidenceCoverage(sections.map((section) => ({
+      id: section.id,
+      name: section.name,
+      kind: section.kind,
+      sourceNode: section.sourceNode,
+    }))),
     semantic: summarizeSemanticCoverage(sections),
     assets: {
       candidates: assetCount,
@@ -995,12 +1028,14 @@ function sourceNodeReference(
     id: node.id ?? sectionId(node),
     name: node.name ?? node.id ?? 'Unnamed section',
     type: node.type ?? 'UNKNOWN',
+    ...(node.componentId ? { componentId: node.componentId } : {}),
     ...(node.characters ? { characters: node.characters } : {}),
     ...(node.style ? { style: sourceNodeTextStyle(node) } : {}),
     ...(node.componentProperties ? { componentProperties: sourceNodeComponentProperties(node) } : {}),
     ...(node.fills ? { fills: sourceNodeFills(node) } : {}),
     ...(node.absoluteBoundingBox ? { bounds: normalizedBounds(node.absoluteBoundingBox, rootBounds) } : {}),
     ...(visualStyle ? { visualStyle } : {}),
+    sourceEvidence: summarizeSourceEvidenceNode(node),
     ...(children.length > 0 ? { children } : {}),
   };
 }
@@ -1022,11 +1057,13 @@ function sourceNodeEvidenceReference(
     id: node.id ?? node.name ?? 'unknown-node',
     name: node.name ?? node.id ?? 'Unnamed node',
     type: node.type ?? 'UNKNOWN',
+    ...(node.componentId ? { componentId: node.componentId } : {}),
     ...(node.characters ? { characters: node.characters } : {}),
     ...(node.style ? { style: sourceNodeTextStyle(node) } : {}),
     ...(node.componentProperties ? { componentProperties: sourceNodeComponentProperties(node) } : {}),
     ...(node.fills ? { fills: sourceNodeFills(node) } : {}),
     ...(node.absoluteBoundingBox ? { bounds: normalizedBounds(node.absoluteBoundingBox, sectionBounds) } : {}),
+    sourceEvidence: summarizeSourceEvidenceNode(node),
     ...(children.length > 0 ? { children } : {}),
   };
 }

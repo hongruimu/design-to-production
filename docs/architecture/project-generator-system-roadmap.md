@@ -131,17 +131,24 @@ After `extract-exp03-internal-component-semantics-for-fallback-sections`, Design
 
 This is upstream source-understanding progress only. It does not reduce the 103/110 fallback-backed section count, does not update generated page output, does not prove visual mismatch improvement, and does not support promotion, baseline replacement, final broad Experiment 03 acceptance, or global generator-improvement claims.
 
+After `assess-exp03-internal-component-semantics-impact-and-next-slice`, the internal-component extraction evidence is classified as useful but too narrow for a safe downstream generator implementation. The extracted facts are concentrated in repeated announcement/cookie-like bars, some labels are generic placeholder-like `Your Text`, internal asset classifications remain `0`, many Header/Footer source nodes expose shallow empty containers, and Hero/Feature/CTA source nodes often expose no children. Therefore the next action is a split back to source evidence recovery rather than another output-affecting `project-generator` implementation.
+
+After `recover-exp03-figma-instance-component-source-evidence`, Experiment 03 Design IR source-consumption evidence records explicit source evidence recovery status for 110 section instances across 14 viewport targets. The evidence classifies 35 sections as recovered, 21 as provider-blocked shallow instances, 54 as still-unavailable empty provider-returned containers, and 0 as unclassified. Repeated content is source-backed, Header is partially recovered but still has shallow instances, Footer remains provider-blocked, and Hero/Feature/CTA/FAQ remain dominated by still-unavailable empty containers. This is source evidence diagnosis and provenance preservation only; it does not change generated output, reduce visual mismatch, retire raster fallback, promote a capability, replace accepted baselines, prove final Experiment 03 acceptance, or improve the global generator.
+
+After `recover-exp03-provider-component-definition-depth-evidence`, a token-backed provider probe proved that provider-depth recovery is viable for the probed Experiment 03 nodes: 10/10 component definitions and 10/10 direct section nodes returned source children, totaling 854 recovered descendants and 180 text descendants. This means the earlier shallow/empty source evidence was at least partly an artifact selection/depth issue rather than proof of unrecoverable source design. The change adds reusable source-adapter and design-understanding summarization seams only; it does not update generated output, reduce visual mismatch, retire raster fallback, promote a capability, replace accepted baselines, prove final Experiment 03 acceptance, or improve the global generator.
+
 ## Next OpenSpec Candidate
 
-The next safe candidate is `assess-exp03-internal-component-semantics-impact-and-next-slice`.
+The next safe candidate is `integrate-exp03-provider-depth-into-source-consumption`.
 
-This should be a `promotion-readiness` / assessment-only change. Its goal is to consume the archived internal-component semantics evidence and decide whether the next implementation should compile the newly extracted text/action/internal group facts downstream, broaden upstream source understanding, or hold because the extracted coverage is too narrow.
+This should be an `implementation-iteration` source-adapter/source-understanding change scoped to wiring provider-depth fetching or supplied provider-depth artifacts into the Experiment 03 source-preparation/source-consumption workflow so Design IR can use recovered source depth deterministically. It should not generate pages or change `project-generator` output.
 
 Minimum change scope:
 
-- Consume `.planning/phases/extract-exp03-internal-component-semantics-for-fallback-sections/INTERNAL_COMPONENT_SEMANTICS.md`, `VERIFICATION.md`, `SUMMARY.md`, and refreshed Experiment 03 Design IR/source-consumption artifacts after this change is archived.
-- Compare internal-component extraction movement against remaining fallback reliance and remaining `unclassified` findings.
-- Decide one next smallest slice: downstream compile of covered internal component facts, another upstream extraction slice, or no-selection/more evidence required.
-- Keep assessment-only scope: do not edit `packages/**`, generate pages, update accepted baselines, mutate screenshots/source, relax thresholds, or claim promotion/stable mismatch reduction/final broad Experiment 03 acceptance/global generator improvement.
+- Use the provider-depth summary from `recover-exp03-provider-component-definition-depth-evidence` as input: 20/20 probed nodes recovered, 854 descendants, and 180 text descendants.
+- Integrate provider-depth artifacts into source-preparation/source-consumption evidence without committing large raw provider JSON unless explicitly accepted.
+- Preserve token handling as user-run or secret-safe provider execution; never store the token.
+- Refresh source-consumption evidence only after provider-depth artifacts are available in a deterministic, traceable location.
+- Do not edit `packages/project-generator/**`, generate pages, update accepted baselines, mutate screenshots/source, relax thresholds, or claim promotion/stable mismatch reduction/final broad Experiment 03 acceptance/global generator improvement.
 
-Stop or split if the work requires generator output changes, baseline replacement, visual threshold changes, provider refresh/token access, broad layout compiler rewrite, or implementation before the assessment decision is recorded.
+Stop or split if the work requires generator output changes, baseline replacement, visual threshold changes, broad layout compiler rewrite, or downstream component compilation before source evidence depth is proven.

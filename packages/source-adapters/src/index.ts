@@ -14,6 +14,20 @@ export {
   type FrozenFigmaSourceIdentity,
   type LoadFrozenFigmaSourceArtifactsInput,
 } from './figma-source-completeness.ts';
+export {
+  summarizeFigmaInstanceComponentSourceEvidence,
+  type FigmaInstanceComponentEvidenceStatus,
+  type FigmaInstanceComponentNodeEvidence,
+  type FigmaInstanceComponentRecoveryState,
+  type FigmaInstanceComponentSourceEvidenceSummary,
+} from './figma-instance-component-evidence.ts';
+export {
+  summarizeFigmaProviderDepthEvidence,
+  type FigmaProviderDepthEvidenceSummary,
+  type FigmaProviderDepthNodeEvidence,
+  type FigmaProviderDepthRecoveryMethod,
+  type FigmaProviderDepthStatus,
+} from './figma-provider-depth-evidence.ts';
 export { createPortableFigmaSourceMetadataSnapshot } from './figma-source-metadata.ts';
 
 export type SourceKind = 'figma-node-tree' | 'figma-rendered-screenshot' | 'screenshot' | 'svg' | 'html' | 'other';
