@@ -53,6 +53,67 @@ export interface FigmaProviderDepthEvidenceSummary {
   blockers: FigmaProviderDepthNodeEvidence[];
 }
 
+export type FigmaProviderDepthSourceMode = 'figma-api' | 'manual-fallback';
+
+export type FigmaProviderDepthArtifactProvenanceKind =
+  | 'archived-summary'
+  | 'component-definition-recovery'
+  | 'direct-node-refresh'
+  | 'user-supplied-provider-artifacts';
+
+export type FigmaProviderDepthConsumptionBlockerReason =
+  | 'provider-depth-artifact-missing'
+  | 'provider-depth-artifact-invalid'
+  | 'provider-access-required'
+  | 'provider-depth-insufficient';
+
+export interface FigmaProviderDepthArtifactProvenance {
+  kind: FigmaProviderDepthArtifactProvenanceKind;
+  summaryPath?: string;
+  rawInputLocators?: {
+    componentDefinitions?: string;
+    directSectionDepth?: string;
+  };
+}
+
+export interface FigmaProviderDepthConsumptionEvidence {
+  fileKey: string;
+  requestedNodeId: string;
+  recoveredNodeId: string;
+  family: string;
+  recoveryMethod: FigmaProviderDepthRecoveryMethod | string;
+  sourceMode: FigmaProviderDepthSourceMode;
+  capturedAt: string;
+  artifactProvenance: FigmaProviderDepthArtifactProvenanceKind | string;
+  rawInputLocator?: string;
+  status: FigmaProviderDepthStatus | string;
+  directChildCount: number;
+  descendantCount: number;
+  textDescendantCount: number;
+  instanceDescendantCount: number;
+  componentDescendantCount: number;
+  componentPropertyTextCount: number;
+  imageFillCount: number;
+  blockerReason?: string;
+}
+
+export interface FigmaProviderDepthConsumptionBlocker {
+  reason: FigmaProviderDepthConsumptionBlockerReason;
+  message: string;
+  userRunCommand?: string;
+}
+
+export interface FigmaProviderDepthConsumptionRecord {
+  schemaVersion: 'source-adapters.figma-provider-depth-consumption.v0';
+  status: 'available' | 'partial' | 'blocked';
+  fileKey: string;
+  sourceMode: FigmaProviderDepthSourceMode;
+  capturedAt: string;
+  artifactProvenance: FigmaProviderDepthArtifactProvenance;
+  evidence: FigmaProviderDepthConsumptionEvidence[];
+  blockers: FigmaProviderDepthConsumptionBlocker[];
+}
+
 export function summarizeFigmaProviderDepthEvidence(input: {
   componentDefinitionResponse?: unknown;
   componentDefinitionNodeIds?: string[];
@@ -87,6 +148,256 @@ export function summarizeFigmaProviderDepthEvidence(input: {
     },
     blockers,
   };
+}
+
+export function createFigmaProviderDepthConsumptionRecord(input: {
+  fileKey: string;
+  sourceMode: FigmaProviderDepthSourceMode;
+  capturedAt: string;
+  artifactProvenance: FigmaProviderDepthArtifactProvenance;
+  summary?: unknown;
+  familyByNodeId?: Record<string, string>;
+}): FigmaProviderDepthConsumptionRecord {
+  const summaryRoot = readRecord(input.summary);
+  if (!summaryRoot) {
+    return blockedConsumptionRecord(input, {
+      reason: 'provider-depth-artifact-missing',
+      message: 'Provider-depth summary artifact is missing.',
+      userRunCommand: providerDepthUserRunCommand(),
+    });
+  }
+
+  const sourceSummary = readProviderDepthSourceSummary(summaryRoot);
+  if (!sourceSummary) {
+    return blockedConsumptionRecord(input, {
+      reason: 'provider-depth-artifact-invalid',
+      message: 'Provider-depth summary artifact does not contain a valid source-adapter summary.',
+    });
+  }
+
+  const nodes = [...sourceSummary.componentDefinitions.nodes, ...sourceSummary.directNodes.nodes];
+  if (!hasConsistentTotals(sourceSummary, nodes)) {
+    return blockedConsumptionRecord(input, {
+      reason: 'provider-depth-artifact-invalid',
+      message: 'Provider-depth summary artifact has inconsistent totals.',
+    });
+  }
+
+  const evidence = nodes.map((node) => consumptionEvidenceForNode(node, input));
+  const sourceBlockers = sourceSummary.blockers.length > 0
+    ? sourceSummary.blockers
+    : nodes.filter((node) => node.status !== 'recovered' && node.status !== 'partially-recovered');
+  const blockers = sourceBlockers.map(consumptionBlockerForNode);
+  const availableEvidenceCount = evidence.filter((entry) => entry.status === 'recovered' || entry.status === 'partially-recovered').length;
+
+  if (evidence.length === 0 && blockers.length === 0) {
+    blockers.push({
+      reason: 'provider-depth-insufficient',
+      message: 'Provider-depth summary artifact contains no recoverable node evidence.',
+      userRunCommand: providerDepthUserRunCommand(),
+    });
+  }
+
+  return {
+    schemaVersion: 'source-adapters.figma-provider-depth-consumption.v0',
+    status: blockers.length === 0 ? 'available' : availableEvidenceCount > 0 ? 'partial' : 'blocked',
+    fileKey: input.fileKey,
+    sourceMode: input.sourceMode,
+    capturedAt: input.capturedAt,
+    artifactProvenance: input.artifactProvenance,
+    evidence,
+    blockers,
+  };
+}
+
+function readProviderDepthSourceSummary(value: Record<string, unknown>): FigmaProviderDepthEvidenceSummary | undefined {
+  const candidate = readRecord(value.sourceSummary) ?? value;
+  if (candidate.schemaVersion !== 'source-adapters.figma-provider-depth-evidence.v0') return undefined;
+
+  const componentDefinitions = readProviderDepthNodeGroup(candidate.componentDefinitions);
+  const directNodes = readProviderDepthNodeGroup(candidate.directNodes);
+  const totals = readProviderDepthTotals(candidate.totals);
+  const blockers = Array.isArray(candidate.blockers)
+    ? candidate.blockers.filter(isProviderDepthNodeEvidence)
+    : [];
+  const status = candidate.status;
+  if ((status !== 'recovered' && status !== 'blocked' && status !== 'partial') || !componentDefinitions || !directNodes || !totals) {
+    return undefined;
+  }
+
+  return {
+    schemaVersion: 'source-adapters.figma-provider-depth-evidence.v0',
+    status,
+    componentDefinitions,
+    directNodes,
+    totals,
+    blockers,
+  };
+}
+
+function readProviderDepthNodeGroup(value: unknown): FigmaProviderDepthEvidenceSummary['componentDefinitions'] | undefined {
+  const record = readRecord(value);
+  if (!record || typeof record.requested !== 'number' || typeof record.recovered !== 'number' || typeof record.blocked !== 'number' || !Array.isArray(record.nodes)) {
+    return undefined;
+  }
+
+  const nodes = record.nodes.filter(isProviderDepthNodeEvidence);
+  if (nodes.length !== record.nodes.length) return undefined;
+
+  return {
+    requested: record.requested,
+    recovered: record.recovered,
+    blocked: record.blocked,
+    nodes,
+  };
+}
+
+function readProviderDepthTotals(value: unknown): FigmaProviderDepthEvidenceSummary['totals'] | undefined {
+  const record = readRecord(value);
+  if (
+    !record
+    || typeof record.requested !== 'number'
+    || typeof record.recovered !== 'number'
+    || typeof record.blocked !== 'number'
+    || typeof record.textDescendantCount !== 'number'
+    || typeof record.descendantCount !== 'number'
+  ) {
+    return undefined;
+  }
+
+  return {
+    requested: record.requested,
+    recovered: record.recovered,
+    blocked: record.blocked,
+    textDescendantCount: record.textDescendantCount,
+    descendantCount: record.descendantCount,
+  };
+}
+
+function isProviderDepthNodeEvidence(value: unknown): value is FigmaProviderDepthNodeEvidence {
+  const record = readRecord(value);
+  return Boolean(record)
+    && typeof record.nodeId === 'string'
+    && typeof record.name === 'string'
+    && typeof record.type === 'string'
+    && typeof record.recoveryMethod === 'string'
+    && typeof record.status === 'string'
+    && typeof record.directChildCount === 'number'
+    && typeof record.descendantCount === 'number'
+    && typeof record.textDescendantCount === 'number'
+    && typeof record.instanceDescendantCount === 'number'
+    && typeof record.componentDescendantCount === 'number'
+    && typeof record.componentPropertyTextCount === 'number'
+    && typeof record.imageFillCount === 'number';
+}
+
+function hasConsistentTotals(summary: FigmaProviderDepthEvidenceSummary, nodes: FigmaProviderDepthNodeEvidence[]): boolean {
+  const recovered = nodes.filter((node) => node.status === 'recovered' || node.status === 'partially-recovered').length;
+  const blocked = nodes.length - recovered;
+  return summary.totals.requested >= nodes.length
+    && summary.totals.recovered === recovered
+    && summary.totals.blocked === blocked
+    && summary.componentDefinitions.recovered <= summary.componentDefinitions.requested
+    && summary.directNodes.recovered <= summary.directNodes.requested;
+}
+
+function consumptionEvidenceForNode(
+  node: FigmaProviderDepthNodeEvidence,
+  input: {
+    fileKey: string;
+    sourceMode: FigmaProviderDepthSourceMode;
+    capturedAt: string;
+    artifactProvenance: FigmaProviderDepthArtifactProvenance;
+    familyByNodeId?: Record<string, string>;
+  }
+): FigmaProviderDepthConsumptionEvidence {
+  return {
+    fileKey: input.fileKey,
+    requestedNodeId: node.nodeId,
+    recoveredNodeId: node.nodeId,
+    family: input.familyByNodeId?.[node.nodeId] ?? inferProviderDepthFamily(node),
+    recoveryMethod: node.recoveryMethod,
+    sourceMode: input.sourceMode,
+    capturedAt: input.capturedAt,
+    artifactProvenance: input.artifactProvenance.kind,
+    ...(rawInputLocatorForNode(node, input.artifactProvenance) ? { rawInputLocator: rawInputLocatorForNode(node, input.artifactProvenance) } : {}),
+    status: node.status,
+    directChildCount: node.directChildCount,
+    descendantCount: node.descendantCount,
+    textDescendantCount: node.textDescendantCount,
+    instanceDescendantCount: node.instanceDescendantCount,
+    componentDescendantCount: node.componentDescendantCount,
+    componentPropertyTextCount: node.componentPropertyTextCount,
+    imageFillCount: node.imageFillCount,
+    ...(node.blockerReason ? { blockerReason: node.blockerReason } : {}),
+  };
+}
+
+function rawInputLocatorForNode(
+  node: FigmaProviderDepthNodeEvidence,
+  provenance: FigmaProviderDepthArtifactProvenance
+): string | undefined {
+  return node.recoveryMethod === 'component-definition'
+    ? provenance.rawInputLocators?.componentDefinitions
+    : provenance.rawInputLocators?.directSectionDepth;
+}
+
+function inferProviderDepthFamily(node: FigmaProviderDepthNodeEvidence): string {
+  const value = `${node.name} ${node.type}`.toLowerCase();
+  if (/top navigation|nav|header/.test(value)) return 'header';
+  if (/footer/.test(value)) return 'footer';
+  if (/hero/.test(value)) return 'hero';
+  if (/faq/.test(value)) return 'faq';
+  if (/cta|call to action/.test(value)) return 'cta';
+  if (/feature|stats|trust|values|sdk|logic|grid|editorial|main section/.test(value)) return 'feature';
+  if (/announcement|cookie|banner|card|list|repeated/.test(value)) return 'repeated-content';
+  return 'other';
+}
+
+function consumptionBlockerForNode(node: FigmaProviderDepthNodeEvidence): FigmaProviderDepthConsumptionBlocker {
+  if (node.status === 'provider-access-required') {
+    return {
+      reason: 'provider-access-required',
+      message: node.blockerReason ?? 'Provider-depth evidence requires token-backed provider access.',
+      userRunCommand: providerDepthUserRunCommand(),
+    };
+  }
+
+  return {
+    reason: 'provider-depth-insufficient',
+    message: node.blockerReason ?? `Provider-depth evidence for ${node.nodeId} is insufficient.`,
+    ...(node.status === 'provider-response-omitted-children' ? { userRunCommand: providerDepthUserRunCommand() } : {}),
+  };
+}
+
+function blockedConsumptionRecord(
+  input: {
+    fileKey: string;
+    sourceMode: FigmaProviderDepthSourceMode;
+    capturedAt: string;
+    artifactProvenance: FigmaProviderDepthArtifactProvenance;
+  },
+  blocker: FigmaProviderDepthConsumptionBlocker
+): FigmaProviderDepthConsumptionRecord {
+  return {
+    schemaVersion: 'source-adapters.figma-provider-depth-consumption.v0',
+    status: 'blocked',
+    fileKey: input.fileKey,
+    sourceMode: input.sourceMode,
+    capturedAt: input.capturedAt,
+    artifactProvenance: input.artifactProvenance,
+    evidence: [],
+    blockers: [blocker],
+  };
+}
+
+function providerDepthUserRunCommand(): string {
+  return [
+    'read -s FIGMA_ACCESS_TOKEN',
+    'export FIGMA_ACCESS_TOKEN',
+    'curl -sS -H "X-Figma-Token: $FIGMA_ACCESS_TOKEN" "https://api.figma.com/v1/files/<file-key>/nodes?ids=<node-ids>" -o /tmp/exp03-provider-depth.json',
+    'unset FIGMA_ACCESS_TOKEN',
+  ].join(' && ');
 }
 
 function summarizeResponse(input: {

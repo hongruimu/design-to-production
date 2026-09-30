@@ -55,11 +55,19 @@ export {
   type SourceEvidenceRecoverySummary,
 } from './source-evidence-recovery.ts';
 export {
+  summarizeProviderDepthSourceConsumption,
   summarizeProviderDepthRecoveryCoverage,
   type ProviderDepthFamilyRecoverySummary,
+  type ProviderDepthConsumptionDecisionOutcome,
+  type ProviderDepthFamilyReadiness,
   type ProviderDepthNodeLike,
   type ProviderDepthRecoveryCoverage,
   type ProviderDepthRecoveryStatus,
+  type ProviderDepthSourceConsumptionBaseline,
+  type ProviderDepthSourceConsumptionBlocker,
+  type ProviderDepthSourceConsumptionEvidence,
+  type ProviderDepthSourceConsumptionMetrics,
+  type ProviderDepthSourceConsumptionSummary,
 } from './provider-depth-recovery.ts';
 
 export type DesignIrSchemaVersion = 'design-understanding.design-ir.v0';

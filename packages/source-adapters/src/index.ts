@@ -22,10 +22,18 @@ export {
   type FigmaInstanceComponentSourceEvidenceSummary,
 } from './figma-instance-component-evidence.ts';
 export {
+  createFigmaProviderDepthConsumptionRecord,
   summarizeFigmaProviderDepthEvidence,
+  type FigmaProviderDepthArtifactProvenance,
+  type FigmaProviderDepthArtifactProvenanceKind,
+  type FigmaProviderDepthConsumptionBlocker,
+  type FigmaProviderDepthConsumptionBlockerReason,
+  type FigmaProviderDepthConsumptionEvidence,
+  type FigmaProviderDepthConsumptionRecord,
   type FigmaProviderDepthEvidenceSummary,
   type FigmaProviderDepthNodeEvidence,
   type FigmaProviderDepthRecoveryMethod,
+  type FigmaProviderDepthSourceMode,
   type FigmaProviderDepthStatus,
 } from './figma-provider-depth-evidence.ts';
 export { createPortableFigmaSourceMetadataSnapshot } from './figma-source-metadata.ts';
