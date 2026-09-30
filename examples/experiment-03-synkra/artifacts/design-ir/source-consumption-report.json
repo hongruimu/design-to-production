@@ -1,0 +1,4202 @@
+{
+  "schemaVersion": "experiment-03.design-ir-source-consumption-report.v0",
+  "generatedAt": "2026-09-30T07:04:06.653Z",
+  "runId": "experiment-03-2026-09-30T07-04-06-653Z",
+  "experimentId": "experiment-03-synkra-design-system-multipage",
+  "requirementId": "REQ-EXP03-SYNKRA",
+  "mode": "consume-source",
+  "status": "design-ir-source-consumed",
+  "paths": {
+    "definitionPath": "examples/experiment-03-synkra/experiment.json",
+    "sourcePreparationReportPath": "examples/experiment-03-synkra/artifacts/source-preparation-report.json",
+    "designIrArtifactRoot": "examples/experiment-03-synkra/artifacts/design-ir",
+    "sourceConsumptionReportPath": "examples/experiment-03-synkra/artifacts/design-ir/source-consumption-report.json",
+    "designSystemReports": [
+      "examples/experiment-03-synkra/artifacts/design-system/tokens.json",
+      "examples/experiment-03-synkra/artifacts/design-system/components.json",
+      "examples/experiment-03-synkra/artifacts/design-system/page-templates.json",
+      "examples/experiment-03-synkra/artifacts/design-system/reuse-audit.json",
+      "examples/experiment-03-synkra/artifacts/design-system/unclassified-findings.json"
+    ]
+  },
+  "sourcePreparation": {
+    "status": "source-prepared",
+    "reportPath": "examples/experiment-03-synkra/artifacts/source-preparation-report.json",
+    "nodeTreePath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/figma-selected-nodes.json",
+    "sourceMetadataPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/metadata.json",
+    "nodeAssetCount": 19
+  },
+  "coverage": {
+    "expectedPageCount": 7,
+    "coveredPageCount": 7,
+    "expectedViewportTargetCount": 14,
+    "writtenViewportTargetCount": 14,
+    "designSystemFrameCount": 5,
+    "designSystemReportCount": 5,
+    "unclassifiedFindingCount": 5
+  },
+  "pages": [
+    {
+      "pageId": "landing",
+      "name": "Landing Page",
+      "route": "/",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "14791:1722",
+          "route": "/",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+          "page": {
+            "id": "14791:1722",
+            "name": "Synkra Landing",
+            "width": 1280,
+            "height": 5959
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 11,
+              "classified": 6,
+              "ambiguous": 5,
+              "sourceBackedNodeIds": [
+                "14868:3223",
+                "14829:2998",
+                "14791:1724",
+                "14892:3539",
+                "15030:6186",
+                "14866:573",
+                "15034:16416",
+                "14797:4736",
+                "14912:874",
+                "14867:2723",
+                "14921:4270"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15034:16416",
+                "I15034:16416;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 11,
+              "sourceBackedNodeIds": [
+                "14868:3223",
+                "14829:2998",
+                "14791:1724",
+                "14892:3539",
+                "15030:6186",
+                "14866:573",
+                "15034:16416",
+                "14797:4736",
+                "14912:874",
+                "14867:2723",
+                "14921:4270"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 11,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 7,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14868:3223"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14866:573"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14829:2998"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 3,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 3,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14791:1724",
+                    "14797:4736",
+                    "14912:874"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15030:6186"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "faq",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14892:3539"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16416",
+                    "14921:4270"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "other",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14867:2723"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "14868:3223",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14829:2998",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14791:1724",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14892:3539",
+                  "nodeName": "FAQ Section Container",
+                  "family": "faq",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15030:6186",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14866:573",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14797:4736",
+                  "nodeName": "Trust Section",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14912:874",
+                  "nodeName": "Stats Section: The Blueprint of Precision",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14867:2723",
+                  "nodeName": "Frame",
+                  "family": "other",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 11,
+                "sourceBacked": 0,
+                "degraded": 11,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 11,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 11,
+                "totalSections": 11,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "14868:3223",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14829:2998",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14791:1724",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14892:3539",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15030:6186",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14866:573",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14797:4736",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14912:874",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14867:2723",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 5,
+              "nodeIds": [
+                "15034:16416",
+                "14797:4736",
+                "14912:874",
+                "14867:2723",
+                "14921:4270"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Trust Section\" as a supported landing page section.",
+                "Could not classify Figma node \"Stats Section: The Blueprint of Precision\" as a supported landing page section.",
+                "Could not classify Figma node \"Frame\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:30068",
+          "route": "/",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-mobile.json",
+          "page": {
+            "id": "15346:30068",
+            "name": "Synkra Landing",
+            "width": 402,
+            "height": 6623
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 11,
+              "classified": 6,
+              "ambiguous": 5,
+              "sourceBackedNodeIds": [
+                "15346:30070",
+                "15346:30072",
+                "15346:30124",
+                "15346:30304",
+                "15346:38084",
+                "15346:30339",
+                "15346:30069",
+                "15346:30109",
+                "15346:30181",
+                "15346:30214",
+                "15346:30340"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:30070;15346:35067",
+                "15346:30069",
+                "I15346:30069;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 10,
+              "sourceBackedNodeIds": [
+                "15346:30072",
+                "15346:30124",
+                "15346:30304",
+                "15346:38084",
+                "15346:30339",
+                "15346:30069",
+                "15346:30109",
+                "15346:30181",
+                "15346:30214",
+                "15346:30340"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 11,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 7,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30070"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30339"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30072"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 3,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 3,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30124",
+                    "15346:30109",
+                    "15346:30181"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:38084"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "faq",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30304"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30069",
+                    "15346:30340"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "other",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30214"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:30072",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30124",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30304",
+                  "nodeName": "FAQ Section Container",
+                  "family": "faq",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:38084",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30339",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15346:30109",
+                  "nodeName": "Trust Section",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30181",
+                  "nodeName": "Stats Section: The Blueprint of Precision",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30214",
+                  "nodeName": "Frame",
+                  "family": "other",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 11,
+                "sourceBacked": 1,
+                "degraded": 10,
+                "unclassified": 0,
+                "coverageRatio": 0.0909
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 10,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 10,
+                "totalSections": 11,
+                "ratio": 0.9091,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:30072",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30124",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30304",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:38084",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30339",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30109",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30181",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30214",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 5,
+              "nodeIds": [
+                "15346:30069",
+                "15346:30109",
+                "15346:30181",
+                "15346:30214",
+                "15346:30340"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Trust Section\" as a supported landing page section.",
+                "Could not classify Figma node \"Stats Section: The Blueprint of Precision\" as a supported landing page section.",
+                "Could not classify Figma node \"Frame\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pageId": "features",
+      "name": "Features Page",
+      "route": "/features",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "14913:1566",
+          "route": "/features",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+          "page": {
+            "id": "14913:1566",
+            "name": "Synkra Features",
+            "width": 1280,
+            "height": 4374
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 9,
+              "classified": 6,
+              "ambiguous": 3,
+              "sourceBackedNodeIds": [
+                "15096:3162",
+                "14913:1862",
+                "14913:1661",
+                "15256:14478",
+                "15030:6264",
+                "14921:4300",
+                "15034:16400",
+                "14913:1582",
+                "14921:4360"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15034:16400",
+                "I15034:16400;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 9,
+              "sourceBackedNodeIds": [
+                "15096:3162",
+                "14913:1862",
+                "14913:1661",
+                "15256:14478",
+                "15030:6264",
+                "14921:4300",
+                "15034:16400",
+                "14913:1582",
+                "14921:4360"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 9,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 5,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15096:3162"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14921:4300"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14913:1862"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 3,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 3,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14913:1661",
+                    "15256:14478",
+                    "14913:1582"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15030:6264"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16400",
+                    "14921:4360"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15096:3162",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14913:1862",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14913:1661",
+                  "nodeName": "Developer SDK Section (Dark Theme Accent)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15256:14478",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15030:6264",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14921:4300",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14913:1582",
+                  "nodeName": "Structural Logic Layers Section (Asymmetric Grid)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 9,
+                "sourceBacked": 0,
+                "degraded": 9,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 9,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 9,
+                "totalSections": 9,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15096:3162",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14913:1862",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14913:1661",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15256:14478",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15030:6264",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14921:4300",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14913:1582",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 3,
+              "nodeIds": [
+                "15034:16400",
+                "14913:1582",
+                "14921:4360"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Structural Logic Layers Section (Asymmetric Grid)\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:30341",
+          "route": "/features",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-mobile.json",
+          "page": {
+            "id": "15346:30341",
+            "name": "Synkra Features",
+            "width": 402,
+            "height": 5911
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 9,
+              "classified": 6,
+              "ambiguous": 3,
+              "sourceBackedNodeIds": [
+                "15346:30343",
+                "15346:30345",
+                "15346:30355",
+                "15346:37697",
+                "15346:37909",
+                "15346:30487",
+                "15346:30342",
+                "15346:30435",
+                "15346:30488"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:30343;15346:35067",
+                "15346:30342",
+                "I15346:30342;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 8,
+              "sourceBackedNodeIds": [
+                "15346:30345",
+                "15346:30355",
+                "15346:37697",
+                "15346:37909",
+                "15346:30487",
+                "15346:30342",
+                "15346:30435",
+                "15346:30488"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 9,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 5,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30343"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30487"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30345"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 3,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 3,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30355",
+                    "15346:37697",
+                    "15346:30435"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:37909"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30342",
+                    "15346:30488"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:30345",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30355",
+                  "nodeName": "Developer SDK Section (Dark Theme Accent)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:37697",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:37909",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30487",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15346:30435",
+                  "nodeName": "Structural Logic Layers Section (Asymmetric Grid)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 9,
+                "sourceBacked": 1,
+                "degraded": 8,
+                "unclassified": 0,
+                "coverageRatio": 0.1111
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 8,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 8,
+                "totalSections": 9,
+                "ratio": 0.8889,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:30345",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30355",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:37697",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:37909",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30487",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30435",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 3,
+              "nodeIds": [
+                "15346:30342",
+                "15346:30435",
+                "15346:30488"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Structural Logic Layers Section (Asymmetric Grid)\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pageId": "about",
+      "name": "About Page",
+      "route": "/about",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "14991:6177",
+          "route": "/about",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/about-desktop.json",
+          "page": {
+            "id": "14991:6177",
+            "name": "Synkra About",
+            "width": 1280,
+            "height": 3920
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 9,
+              "classified": 5,
+              "ambiguous": 4,
+              "sourceBackedNodeIds": [
+                "15096:3202",
+                "14991:7181",
+                "14991:6214",
+                "15030:6238",
+                "14991:6317",
+                "15034:16392",
+                "14997:7703",
+                "14991:6191",
+                "14991:6318"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15034:16392",
+                "I15034:16392;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 9,
+              "sourceBackedNodeIds": [
+                "15096:3202",
+                "14991:7181",
+                "14991:6214",
+                "15030:6238",
+                "14991:6317",
+                "15034:16392",
+                "14997:7703",
+                "14991:6191",
+                "14991:6318"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 9,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 5,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15096:3202"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14991:6317"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14991:7181"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 3,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 3,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14991:6214",
+                    "14997:7703",
+                    "14991:6191"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15030:6238"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16392",
+                    "14991:6318"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15096:3202",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14991:7181",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14991:6214",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15030:6238",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14991:6317",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14997:7703",
+                  "nodeName": "Stats Section: The Blueprint of Precision",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14991:6191",
+                  "nodeName": "Section - Values Bento Grid",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 9,
+                "sourceBacked": 0,
+                "degraded": 9,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 9,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 9,
+                "totalSections": 9,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15096:3202",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14991:7181",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14991:6214",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15030:6238",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14991:6317",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14997:7703",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14991:6191",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 4,
+              "nodeIds": [
+                "15034:16392",
+                "14997:7703",
+                "14991:6191",
+                "14991:6318"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Stats Section: The Blueprint of Precision\" as a supported landing page section.",
+                "Could not classify Figma node \"Section - Values Bento Grid\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:30489",
+          "route": "/about",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/about-mobile.json",
+          "page": {
+            "id": "15346:30489",
+            "name": "Synkra About",
+            "width": 402,
+            "height": 5647
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 9,
+              "classified": 5,
+              "ambiguous": 4,
+              "sourceBackedNodeIds": [
+                "15346:30491",
+                "15346:30493",
+                "15346:30566",
+                "15346:38049",
+                "15346:30647",
+                "15346:30490",
+                "15346:30505",
+                "15346:30531",
+                "15346:30648"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:30491;15346:35067",
+                "15346:30490",
+                "I15346:30490;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 8,
+              "sourceBackedNodeIds": [
+                "15346:30493",
+                "15346:30566",
+                "15346:38049",
+                "15346:30647",
+                "15346:30490",
+                "15346:30505",
+                "15346:30531",
+                "15346:30648"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 9,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 5,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30491"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30647"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30493"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 3,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 3,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30566",
+                    "15346:30505",
+                    "15346:30531"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:38049"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30490",
+                    "15346:30648"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:30493",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30566",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:38049",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30647",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15346:30505",
+                  "nodeName": "Stats Section: The Blueprint of Precision",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30531",
+                  "nodeName": "Section - Values Bento Grid",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 9,
+                "sourceBacked": 1,
+                "degraded": 8,
+                "unclassified": 0,
+                "coverageRatio": 0.1111
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 8,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 8,
+                "totalSections": 9,
+                "ratio": 0.8889,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:30493",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30566",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:38049",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30647",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30505",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30531",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 4,
+              "nodeIds": [
+                "15346:30490",
+                "15346:30505",
+                "15346:30531",
+                "15346:30648"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Stats Section: The Blueprint of Precision\" as a supported landing page section.",
+                "Could not classify Figma node \"Section - Values Bento Grid\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pageId": "blog",
+      "name": "Blog Listing",
+      "route": "/blog",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "14997:8422",
+          "route": "/blog",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/blog-desktop.json",
+          "page": {
+            "id": "14997:8422",
+            "name": "Synkra Blog",
+            "width": 1280,
+            "height": 3000
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 7,
+              "classified": 4,
+              "ambiguous": 3,
+              "sourceBackedNodeIds": [
+                "15096:3243",
+                "14997:8499",
+                "15030:6212",
+                "14997:8573",
+                "15034:16408",
+                "15010:10507",
+                "14997:8574"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15034:16408",
+                "I15034:16408;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 7,
+              "sourceBackedNodeIds": [
+                "15096:3243",
+                "14997:8499",
+                "15030:6212",
+                "14997:8573",
+                "15034:16408",
+                "15010:10507",
+                "14997:8574"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 7,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 3,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15096:3243"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14997:8573"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 2,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 2,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "14997:8499",
+                    "15010:10507"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15030:6212"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16408",
+                    "14997:8574"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15096:3243",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "14997:8499",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15030:6212",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "14997:8573",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15010:10507",
+                  "nodeName": "Main Editorial Grid",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 7,
+                "sourceBacked": 0,
+                "degraded": 7,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 7,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 7,
+                "totalSections": 7,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15096:3243",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14997:8499",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15030:6212",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "14997:8573",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15010:10507",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 3,
+              "nodeIds": [
+                "15034:16408",
+                "15010:10507",
+                "14997:8574"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Main Editorial Grid\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:30649",
+          "route": "/blog",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/blog-mobile.json",
+          "page": {
+            "id": "15346:30649",
+            "name": "Synkra Blog",
+            "width": 402,
+            "height": 4917
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 7,
+              "classified": 4,
+              "ambiguous": 3,
+              "sourceBackedNodeIds": [
+                "15346:30651",
+                "15346:30653",
+                "15346:38014",
+                "15346:30799",
+                "15346:30650",
+                "15346:30691",
+                "15346:30800"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:30651;15346:35067",
+                "15346:30650",
+                "I15346:30650;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 6,
+              "sourceBackedNodeIds": [
+                "15346:30653",
+                "15346:38014",
+                "15346:30799",
+                "15346:30650",
+                "15346:30691",
+                "15346:30800"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 7,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 3,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30651"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30799"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 2,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 2,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30653",
+                    "15346:30691"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:38014"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30650",
+                    "15346:30800"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:30653",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:38014",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30799",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15346:30691",
+                  "nodeName": "Main Editorial Grid",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 7,
+                "sourceBacked": 1,
+                "degraded": 6,
+                "unclassified": 0,
+                "coverageRatio": 0.1429
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 6,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 6,
+                "totalSections": 7,
+                "ratio": 0.8571,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:30653",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:38014",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30799",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30691",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 3,
+              "nodeIds": [
+                "15346:30650",
+                "15346:30691",
+                "15346:30800"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Main Editorial Grid\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pageId": "blog-detail",
+      "name": "Blog Detail",
+      "route": "/blog/[slug]",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "15031:7168",
+          "route": "/blog/[slug]",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/blog-detail-desktop.json",
+          "page": {
+            "id": "15031:7168",
+            "name": "Synkra Blog Detail",
+            "width": 1280,
+            "height": 3615
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 6,
+              "classified": 2,
+              "ambiguous": 4,
+              "sourceBackedNodeIds": [
+                "15096:3277",
+                "15031:7312",
+                "15034:16384",
+                "15032:14803",
+                "15032:14804",
+                "15031:7313"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15034:16384",
+                "I15034:16384;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 6,
+              "sourceBackedNodeIds": [
+                "15096:3277",
+                "15031:7312",
+                "15034:16384",
+                "15032:14803",
+                "15032:14804",
+                "15031:7313"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 6,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 2,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15096:3277"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15031:7312"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15032:14803"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16384",
+                    "15031:7313"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "other",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15032:14804"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15096:3277",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15031:7312",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15032:14803",
+                  "nodeName": "Main Section",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15032:14804",
+                  "nodeName": "Container",
+                  "family": "other",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 6,
+                "sourceBacked": 0,
+                "degraded": 6,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 6,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 6,
+                "totalSections": 6,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15096:3277",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15031:7312",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15032:14803",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15032:14804",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 4,
+              "nodeIds": [
+                "15034:16384",
+                "15032:14803",
+                "15032:14804",
+                "15031:7313"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Main Section\" as a supported landing page section.",
+                "Could not classify Figma node \"Container\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:30801",
+          "route": "/blog/[slug]",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/blog-detail-mobile.json",
+          "page": {
+            "id": "15346:30801",
+            "name": "Synkra Blog Detail",
+            "width": 402,
+            "height": 5057
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 6,
+              "classified": 2,
+              "ambiguous": 4,
+              "sourceBackedNodeIds": [
+                "15346:30803",
+                "15346:30997",
+                "15346:30802",
+                "15346:30805",
+                "15346:30905",
+                "15346:30998"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:30803;15346:35067",
+                "15346:30802",
+                "I15346:30802;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 5,
+              "sourceBackedNodeIds": [
+                "15346:30997",
+                "15346:30802",
+                "15346:30805",
+                "15346:30905",
+                "15346:30998"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 6,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 2,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30803"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30997"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30805"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30802",
+                    "15346:30998"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "other",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:30905"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:30997",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15346:30805",
+                  "nodeName": "Main Section",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:30905",
+                  "nodeName": "Container",
+                  "family": "other",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 6,
+                "sourceBacked": 1,
+                "degraded": 5,
+                "unclassified": 0,
+                "coverageRatio": 0.1667
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 5,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 5,
+                "totalSections": 6,
+                "ratio": 0.8333,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:30997",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30805",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:30905",
+                  "reason": "source-semantics-missing: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 4,
+              "nodeIds": [
+                "15346:30802",
+                "15346:30805",
+                "15346:30905",
+                "15346:30998"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Main Section\" as a supported landing page section.",
+                "Could not classify Figma node \"Container\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pageId": "changelog",
+      "name": "Changelog",
+      "route": "/changelog",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "15034:15684",
+          "route": "/changelog",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/changelog-desktop.json",
+          "page": {
+            "id": "15034:15684",
+            "name": "Synkra Changelog",
+            "width": 1280,
+            "height": 2756
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 6,
+              "classified": 4,
+              "ambiguous": 2,
+              "sourceBackedNodeIds": [
+                "15096:3311",
+                "15034:16011",
+                "15034:16133",
+                "15034:15881",
+                "15034:16376",
+                "15034:15882"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15034:16376",
+                "I15034:16376;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 6,
+              "sourceBackedNodeIds": [
+                "15096:3311",
+                "15034:16011",
+                "15034:16133",
+                "15034:15881",
+                "15034:16376",
+                "15034:15882"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 6,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 2,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15096:3311"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:15881"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16011"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16133"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15034:16376",
+                    "15034:15882"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15096:3311",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15034:16011",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15034:16133",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15034:15881",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 6,
+                "sourceBacked": 0,
+                "degraded": 6,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 6,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 6,
+                "totalSections": 6,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15096:3311",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15034:16011",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15034:16133",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15034:15881",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 2,
+              "nodeIds": [
+                "15034:16376",
+                "15034:15882"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:30999",
+          "route": "/changelog",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/changelog-mobile.json",
+          "page": {
+            "id": "15346:30999",
+            "name": "Synkra Changelog",
+            "width": 402,
+            "height": 3708
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 6,
+              "classified": 4,
+              "ambiguous": 2,
+              "sourceBackedNodeIds": [
+                "15346:31001",
+                "15346:31003",
+                "15346:37979",
+                "15346:31138",
+                "15346:31000",
+                "15346:31139"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:31001;15346:35067",
+                "15346:31000",
+                "I15346:31000;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 5,
+              "sourceBackedNodeIds": [
+                "15346:31003",
+                "15346:37979",
+                "15346:31138",
+                "15346:31000",
+                "15346:31139"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 6,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 2,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31001"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31138"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "feature",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31003"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:37979"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31000",
+                    "15346:31139"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:31003",
+                  "nodeName": "Section - Feature Grid (Editorial Style)",
+                  "family": "feature",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:37979",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:31138",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 6,
+                "sourceBacked": 1,
+                "degraded": 5,
+                "unclassified": 0,
+                "coverageRatio": 0.1667
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 5,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 5,
+                "totalSections": 6,
+                "ratio": 0.8333,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:31003",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:37979",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:31138",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 2,
+              "nodeIds": [
+                "15346:31000",
+                "15346:31139"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pageId": "pricing",
+      "name": "Pricing Page",
+      "route": "/pricing",
+      "selectionStatus": "confirmed",
+      "status": "covered",
+      "viewportTargets": [
+        {
+          "viewportId": "desktop",
+          "figmaNodeId": "15067:16770",
+          "route": "/pricing",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/pricing-desktop.json",
+          "page": {
+            "id": "15067:16770",
+            "name": "Synkra Pricing",
+            "width": 1280,
+            "height": 3031.300048828125
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 7,
+              "classified": 5,
+              "ambiguous": 2,
+              "sourceBackedNodeIds": [
+                "15096:3352",
+                "15067:17065",
+                "15067:17388",
+                "15067:17182",
+                "15067:16903",
+                "15067:16771",
+                "15067:16904"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 2,
+              "mapped": 2,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "15067:16771",
+                "I15067:16771;15034:16424"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 7,
+              "sourceBackedNodeIds": [
+                "15096:3352",
+                "15067:17065",
+                "15067:17388",
+                "15067:17182",
+                "15067:16903",
+                "15067:16771",
+                "15067:16904"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 7,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 2,
+              "emptyContainerSections": 3,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15096:3352"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15067:16903"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15067:17065"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15067:17182"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "faq",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15067:17388"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15067:16771",
+                    "15067:16904"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15096:3352",
+                  "nodeName": "Top navigation",
+                  "family": "header",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                },
+                {
+                  "nodeId": "15067:17065",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15067:17388",
+                  "nodeName": "FAQ Section Container",
+                  "family": "faq",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15067:17182",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15067:16903",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 7,
+                "sourceBacked": 0,
+                "degraded": 7,
+                "unclassified": 0,
+                "coverageRatio": 0
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 4,
+                "coverageRatio": 1
+              },
+              "componentRecognition": {
+                "recognized": 5,
+                "total": 5,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 7,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 7,
+                "totalSections": 7,
+                "ratio": 1,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15096:3352",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15067:17065",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15067:17388",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15067:17182",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15067:16903",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 2,
+              "nodeIds": [
+                "15067:16771",
+                "15067:16904"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        },
+        {
+          "viewportId": "mobile",
+          "figmaNodeId": "15346:31140",
+          "route": "/pricing",
+          "status": "design-ir-written",
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/pricing-mobile.json",
+          "page": {
+            "id": "15346:31140",
+            "name": "Synkra Pricing",
+            "width": 402,
+            "height": 4319
+          },
+          "coverage": {
+            "sections": {
+              "discovered": 7,
+              "classified": 5,
+              "ambiguous": 2,
+              "sourceBackedNodeIds": [
+                "15346:31142",
+                "15346:31144",
+                "15362:39522",
+                "15346:37944",
+                "15346:31281",
+                "15346:31141",
+                "15346:31282"
+              ]
+            },
+            "text": {
+              "total": 1,
+              "mapped": 1,
+              "unmapped": 0,
+              "unmappedNodeIds": []
+            },
+            "nestedContent": {
+              "total": 3,
+              "mapped": 3,
+              "unmapped": 0,
+              "sourceBackedNodeIds": [
+                "I15346:31142;15346:35067",
+                "15346:31141",
+                "I15346:31141;15346:35112"
+              ]
+            },
+            "visualRegionFallbacks": {
+              "total": 6,
+              "sourceBackedNodeIds": [
+                "15346:31144",
+                "15362:39522",
+                "15346:37944",
+                "15346:31281",
+                "15346:31141",
+                "15346:31282"
+              ]
+            },
+            "sourceEvidenceRecovery": {
+              "totalSections": 7,
+              "childBearingSections": 4,
+              "componentPropertyBackedSections": 0,
+              "shallowInstanceSections": 1,
+              "emptyContainerSections": 3,
+              "textBackedSections": 2,
+              "assetBackedSections": 0,
+              "componentReferencedSections": 4,
+              "families": [
+                {
+                  "family": "header",
+                  "total": 1,
+                  "sourceBacked": 1,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31142"
+                  ],
+                  "blockerReasons": []
+                },
+                {
+                  "family": "footer",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 1,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31281"
+                  ],
+                  "blockerReasons": [
+                    "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                  ]
+                },
+                {
+                  "family": "hero",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31144"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "cta",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:37944"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "faq",
+                  "total": 1,
+                  "sourceBacked": 0,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 1,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15362:39522"
+                  ],
+                  "blockerReasons": [
+                    "Figma FRAME has no children, component text properties, or source-backed descendants."
+                  ]
+                },
+                {
+                  "family": "repeated-content",
+                  "total": 2,
+                  "sourceBacked": 2,
+                  "componentPropertyBacked": 0,
+                  "shallowInstance": 0,
+                  "emptyContainer": 0,
+                  "unclassified": 0,
+                  "nodeIds": [
+                    "15346:31141",
+                    "15346:31282"
+                  ],
+                  "blockerReasons": []
+                }
+              ],
+              "findings": [
+                {
+                  "nodeId": "15346:31144",
+                  "nodeName": "Hero Section",
+                  "family": "hero",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15362:39522",
+                  "nodeName": "FAQ Section Container",
+                  "family": "faq",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:37944",
+                  "nodeName": "CTA Section",
+                  "family": "cta",
+                  "status": "empty-container",
+                  "recoveryState": "still-unavailable",
+                  "reason": "Figma FRAME has no children, component text properties, or source-backed descendants."
+                },
+                {
+                  "nodeId": "15346:31281",
+                  "nodeName": "Footer",
+                  "family": "footer",
+                  "status": "shallow-instance",
+                  "recoveryState": "provider-blocked",
+                  "reason": "Figma INSTANCE has component reference but lacks source-backed descendants or text component properties."
+                }
+              ]
+            },
+            "semantic": {
+              "sections": {
+                "total": 7,
+                "sourceBacked": 1,
+                "degraded": 6,
+                "unclassified": 0,
+                "coverageRatio": 0.1429
+              },
+              "textDomReadiness": {
+                "ready": 4,
+                "total": 5,
+                "coverageRatio": 0.8
+              },
+              "componentRecognition": {
+                "recognized": 6,
+                "total": 6,
+                "coverageRatio": 1
+              },
+              "assets": {
+                "designAssets": 0,
+                "iconOrVectorExports": 0,
+                "contentImages": 0,
+                "visualRegionFallbacks": 6,
+                "fullPageRasterFallbacks": 0,
+                "unclassified": 0
+              },
+              "fallbackBudget": {
+                "fallbackBackedSections": 6,
+                "totalSections": 7,
+                "ratio": 0.8571,
+                "status": "budget-not-established"
+              },
+              "unclassified": [
+                {
+                  "nodeId": "15346:31144",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15362:39522",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:37944",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                },
+                {
+                  "nodeId": "15346:31281",
+                  "reason": "empty-section: internal component semantics unavailable",
+                  "severity": "blocks-semantic-coverage"
+                }
+              ]
+            },
+            "assets": {
+              "candidates": 0,
+              "referenced": 0,
+              "exported": 0,
+              "failed": 0,
+              "deferred": 0
+            },
+            "ambiguities": {
+              "count": 2,
+              "nodeIds": [
+                "15346:31141",
+                "15346:31282"
+              ],
+              "reasons": [
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section.",
+                "Could not classify Figma node \"Announcement Bar\" as a supported landing page section."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "designSystemEvidence": {
+    "status": "partial-with-unclassified",
+    "reports": [
+      "examples/experiment-03-synkra/artifacts/design-system/tokens.json",
+      "examples/experiment-03-synkra/artifacts/design-system/components.json",
+      "examples/experiment-03-synkra/artifacts/design-system/page-templates.json",
+      "examples/experiment-03-synkra/artifacts/design-system/reuse-audit.json",
+      "examples/experiment-03-synkra/artifacts/design-system/unclassified-findings.json"
+    ],
+    "surfaceCount": 7,
+    "sourceFrames": {
+      "designSystemPreview": {
+        "nodeId": "14925:4372",
+        "width": 1280,
+        "height": 4021
+      },
+      "typography": {
+        "nodeId": "2082:3473",
+        "width": 1920,
+        "height": 2834
+      },
+      "spacing": {
+        "nodeId": "2101:575",
+        "width": 1920,
+        "height": 796
+      },
+      "colors": {
+        "nodeId": "2082:3763",
+        "width": 1080,
+        "height": 3571
+      },
+      "navigation": {
+        "nodeId": "10764:6311",
+        "width": 1904,
+        "height": 2720
+      }
+    }
+  },
+  "providerDepthConsumption": {
+    "schemaVersion": "design-understanding.provider-depth-source-consumption.v0",
+    "sourceSummaryPath": ".planning/phases/recover-exp03-provider-component-definition-depth-evidence/provider-depth-summary.json",
+    "decisionPath": "examples/experiment-03-synkra/artifacts/design-ir/provider-depth-consumption-decision.json",
+    "decision": "go-generator-slice",
+    "boundedSliceCandidate": "hero",
+    "consumedEvidenceCount": 20,
+    "ignoredEvidenceCount": 0,
+    "before": {
+      "totalSections": 110,
+      "sourceBackedSections": 7,
+      "fallbackBackedSections": 103,
+      "textDomReady": 14,
+      "componentRecognized": 28,
+      "actionFacts": 14,
+      "assetClassifications": 0,
+      "providerBlockedFindings": 21,
+      "stillUnavailableFindings": 54,
+      "unsupportedFindings": 0,
+      "unrecoverableFindings": 0,
+      "unclassifiedFindings": 0
+    },
+    "after": {
+      "totalSections": 110,
+      "sourceBackedSections": 27,
+      "fallbackBackedSections": 83,
+      "textDomReady": 194,
+      "componentRecognized": 244,
+      "actionFacts": 34,
+      "assetClassifications": 4,
+      "providerBlockedFindings": 1,
+      "stillUnavailableFindings": 34,
+      "unsupportedFindings": 0,
+      "unrecoverableFindings": 0,
+      "unclassifiedFindings": 0,
+      "providerDepthBackedSections": 20,
+      "recoveredDescendants": 854,
+      "textDescendants": 180
+    },
+    "familyReadinessSummary": {
+      "header": "not-covered",
+      "footer": "not-covered",
+      "hero": "ready",
+      "feature": "ready",
+      "cta": "ready",
+      "faq": "ready",
+      "repeated-content": "ready",
+      "other": "ready"
+    },
+    "blockers": [],
+    "forbiddenClaims": [
+      "generated output changed",
+      "raster fallback reduced",
+      "visual mismatch improved",
+      "stable mismatch reduction occurred",
+      "generator promotion happened",
+      "accepted baselines were replaced",
+      "Experiment 03 broadly passed",
+      "the global generator improved"
+    ]
+  },
+  "validation": {
+    "status": "passed",
+    "checkedAt": "2026-09-30T07:04:06.653Z",
+    "reportPath": "examples/experiment-03-synkra/artifacts/source-preparation-report.json",
+    "contract": {
+      "pageCount": 7,
+      "sourceNodeIdCount": 14,
+      "visualTargetCount": 7,
+      "visualViewportTargetCount": 14,
+      "designSystemFrameCount": 5
+    },
+    "blockers": [],
+    "warnings": []
+  },
+  "blockers": [],
+  "allowedClaims": [
+    "Experiment 03 source-consumption workflow exists.",
+    "Experiment 03 Design IR/source-consumption evidence exists only when the source-consumption report status is design-ir-source-consumed.",
+    "Design System evidence reports record provider-backed candidates and unclassified findings."
+  ],
+  "forbiddenClaims": [
+    "Experiment 03 generated pages exist or are visually accurate.",
+    "Experiment 03 visual diff passed.",
+    "Experiment 03 accepted baselines were created or replaced.",
+    "Design System extraction is complete.",
+    "Any generator capability improved, reached stable mismatch reduction, or was promoted."
+  ]
+}

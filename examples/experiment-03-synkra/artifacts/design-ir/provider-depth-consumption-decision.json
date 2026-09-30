@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "experiment-03.provider-depth-consumption-decision.v0",
+  "generatedAt": "2026-09-30T07:04:06.653Z",
+  "decision": "go-generator-slice",
+  "boundedSliceCandidate": "hero",
+  "sourceSummaryPath": ".planning/phases/recover-exp03-provider-component-definition-depth-evidence/provider-depth-summary.json",
+  "sourceConsumptionReportPath": "examples/experiment-03-synkra/artifacts/design-ir/source-consumption-report.json",
+  "providerDepthRecord": {
+    "schemaVersion": "source-adapters.figma-provider-depth-consumption.v0",
+    "status": "available",
+    "fileKey": "lWYesJuHnpRld8N0z9d1jq",
+    "sourceMode": "figma-api",
+    "capturedAt": "2026-09-29T06:41:41.260Z",
+    "artifactProvenance": "archived-summary",
+    "evidenceCount": 20,
+    "blockers": []
+  },
+  "before": {
+    "totalSections": 110,
+    "sourceBackedSections": 7,
+    "fallbackBackedSections": 103,
+    "textDomReady": 14,
+    "componentRecognized": 28,
+    "actionFacts": 14,
+    "assetClassifications": 0,
+    "providerBlockedFindings": 21,
+    "stillUnavailableFindings": 54,
+    "unsupportedFindings": 0,
+    "unrecoverableFindings": 0,
+    "unclassifiedFindings": 0
+  },
+  "after": {
+    "totalSections": 110,
+    "sourceBackedSections": 27,
+    "fallbackBackedSections": 83,
+    "textDomReady": 194,
+    "componentRecognized": 244,
+    "actionFacts": 34,
+    "assetClassifications": 4,
+    "providerBlockedFindings": 1,
+    "stillUnavailableFindings": 34,
+    "unsupportedFindings": 0,
+    "unrecoverableFindings": 0,
+    "unclassifiedFindings": 0,
+    "providerDepthBackedSections": 20,
+    "recoveredDescendants": 854,
+    "textDescendants": 180
+  },
+  "familyReadiness": [
+    {
+      "family": "header",
+      "status": "not-covered",
+      "providerDepthBackedSections": 0,
+      "recoveredDescendants": 0,
+      "textDescendants": 0,
+      "actionFacts": 0,
+      "componentFacts": 0,
+      "assetFacts": 0,
+      "blockers": []
+    },
+    {
+      "family": "footer",
+      "status": "not-covered",
+      "providerDepthBackedSections": 0,
+      "recoveredDescendants": 0,
+      "textDescendants": 0,
+      "actionFacts": 0,
+      "componentFacts": 0,
+      "assetFacts": 0,
+      "blockers": []
+    },
+    {
+      "family": "hero",
+      "status": "ready",
+      "providerDepthBackedSections": 3,
+      "recoveredDescendants": 258,
+      "textDescendants": 61,
+      "actionFacts": 3,
+      "componentFacts": 51,
+      "assetFacts": 1,
+      "blockers": [],
+      "boundedSliceCandidate": "hero"
+    },
+    {
+      "family": "feature",
+      "status": "ready",
+      "providerDepthBackedSections": 1,
+      "recoveredDescendants": 103,
+      "textDescendants": 32,
+      "actionFacts": 1,
+      "componentFacts": 23,
+      "assetFacts": 3,
+      "blockers": [],
+      "boundedSliceCandidate": "feature"
+    },
+    {
+      "family": "cta",
+      "status": "ready",
+      "providerDepthBackedSections": 3,
+      "recoveredDescendants": 102,
+      "textDescendants": 21,
+      "actionFacts": 3,
+      "componentFacts": 16,
+      "assetFacts": 0,
+      "blockers": [],
+      "boundedSliceCandidate": "cta"
+    },
+    {
+      "family": "faq",
+      "status": "ready",
+      "providerDepthBackedSections": 3,
+      "recoveredDescendants": 153,
+      "textDescendants": 27,
+      "actionFacts": 3,
+      "componentFacts": 36,
+      "assetFacts": 0,
+      "blockers": [],
+      "boundedSliceCandidate": "faq"
+    },
+    {
+      "family": "repeated-content",
+      "status": "ready",
+      "providerDepthBackedSections": 4,
+      "recoveredDescendants": 61,
+      "textDescendants": 12,
+      "actionFacts": 4,
+      "componentFacts": 24,
+      "assetFacts": 0,
+      "blockers": [],
+      "boundedSliceCandidate": "repeated-content"
+    },
+    {
+      "family": "other",
+      "status": "ready",
+      "providerDepthBackedSections": 6,
+      "recoveredDescendants": 177,
+      "textDescendants": 27,
+      "actionFacts": 6,
+      "componentFacts": 66,
+      "assetFacts": 0,
+      "blockers": [],
+      "boundedSliceCandidate": "other"
+    }
+  ],
+  "rationale": "Archived provider-depth evidence was normalized into source-adapter consumption records and consumed by design-understanding metrics. Hero is the first bounded downstream candidate because it has provider-depth-backed child, text, component, layout-depth, provenance, and confidence evidence. Header and Footer are not selected because the archived provider-depth set does not cover those families.",
+  "allowedClaims": [
+    "Provider-depth artifacts are consumed by source-preparation/source-consumption evidence helpers.",
+    "The decision report selects hero as a bounded downstream generator-slice candidate."
+  ],
+  "forbiddenClaims": [
+    "generated output changed",
+    "raster fallback reduced",
+    "visual mismatch improved",
+    "stable mismatch reduction occurred",
+    "generator promotion happened",
+    "accepted baselines were replaced",
+    "Experiment 03 broadly passed",
+    "the global generator improved"
+  ]
+}

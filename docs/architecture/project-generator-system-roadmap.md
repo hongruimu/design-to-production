@@ -137,18 +137,20 @@ After `recover-exp03-figma-instance-component-source-evidence`, Experiment 03 De
 
 After `recover-exp03-provider-component-definition-depth-evidence`, a token-backed provider probe proved that provider-depth recovery is viable for the probed Experiment 03 nodes: 10/10 component definitions and 10/10 direct section nodes returned source children, totaling 854 recovered descendants and 180 text descendants. This means the earlier shallow/empty source evidence was at least partly an artifact selection/depth issue rather than proof of unrecoverable source design. The change adds reusable source-adapter and design-understanding summarization seams only; it does not update generated output, reduce visual mismatch, retire raster fallback, promote a capability, replace accepted baselines, prove final Experiment 03 acceptance, or improve the global generator.
 
+After `integrate-exp03-provider-depth-into-source-consumption`, the provider-depth summary is consumed through source-adapter and design-understanding evidence helpers and the milestone decision is `go-generator-slice`. The selected downstream candidate is a bounded `hero` source-backed generator slice because archived provider-depth evidence exposes 3 Hero sections with 258 recovered descendants, 61 text descendants, 3 action facts, 51 component facts, and 1 asset fact. This is source-consumption decision evidence only; it does not update generated output, reduce raster fallback, improve visual mismatch, prove stable mismatch reduction, promote a capability, replace accepted baselines, prove final broad Experiment 03 acceptance, or improve the global generator.
+
 ## Next OpenSpec Candidate
 
-The next safe candidate is `integrate-exp03-provider-depth-into-source-consumption`.
+The next safe candidate is a bounded `hero` generator slice driven by the provider-depth-backed Experiment 03 source-consumption evidence.
 
-This should be an `implementation-iteration` source-adapter/source-understanding change scoped to wiring provider-depth fetching or supplied provider-depth artifacts into the Experiment 03 source-preparation/source-consumption workflow so Design IR can use recovered source depth deterministically. It should not generate pages or change `project-generator` output.
+This should be a separate output-affecting `implementation-iteration` under `packages/project-generator/**`, scoped only to compiling source-backed Hero facts that are already present in provider-depth consumption evidence. It must not claim promotion, stable mismatch reduction, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.
 
 Minimum change scope:
 
-- Use the provider-depth summary from `recover-exp03-provider-component-definition-depth-evidence` as input: 20/20 probed nodes recovered, 854 descendants, and 180 text descendants.
-- Integrate provider-depth artifacts into source-preparation/source-consumption evidence without committing large raw provider JSON unless explicitly accepted.
-- Preserve token handling as user-run or secret-safe provider execution; never store the token.
-- Refresh source-consumption evidence only after provider-depth artifacts are available in a deterministic, traceable location.
-- Do not edit `packages/project-generator/**`, generate pages, update accepted baselines, mutate screenshots/source, relax thresholds, or claim promotion/stable mismatch reduction/final broad Experiment 03 acceptance/global generator improvement.
+- Consume only the selected Hero provider-depth source facts; Header/Footer remain not covered by this evidence set.
+- Define expected semantic coverage movement before implementation and keep fallback budget impact bounded to Hero regions only.
+- Run the Visual Diff Hard Gate with fresh target screenshot, generated screenshot, visual diff or mismatch report, threshold, viewport, command, timestamp, and passing result.
+- Classify generated-source drift before claiming any output-affecting completion.
+- Keep allowed claims limited to the scoped Hero slice and forbid promotion, stable mismatch reduction, accepted baseline replacement, final broad Experiment 03 acceptance, or global generator improvement.
 
-Stop or split if the work requires generator output changes, baseline replacement, visual threshold changes, broad layout compiler rewrite, or downstream component compilation before source evidence depth is proven.
+Stop or split if the work requires baseline replacement, visual threshold changes, broad layout compiler rewrite, non-Hero component compilation, or claims beyond the scoped Hero generator slice.

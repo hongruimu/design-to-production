@@ -21,26 +21,38 @@
 
 ## Compile
 
-- Status: provider-depth contract helpers and tests are being compiled in package code.
+- Status: provider-depth contract helpers and source-consumption decision helpers are implemented in package code.
 - Token-backed commands remain user-run and secret-safe; no raw provider JSON is committed.
 
 ## Prove
 
-- Verification is tracked in `VERIFICATION.md` after the final decision is selected.
+- `npm run workflow:experiment-03:consume-source` refreshed the deterministic source-consumption report without generating pages.
+- `examples/experiment-03-synkra/artifacts/design-ir/provider-depth-consumption-decision.json` records the machine-readable decision.
+- Full command evidence and protected-scope checks are recorded in `VERIFICATION.md`.
 
 ## Before/After Metrics
 
-- Before metrics are the baseline listed in Characterize.
-- After metrics are intentionally unselected until Task 3 refreshes or evaluates source-consumption evidence.
+- Before: 110 total sections, 7 source-backed, 103 fallback-backed, 14 text DOM facts, 28 component-recognition facts, 14 action facts, 0 asset classifications, 21 provider-blocked findings, 54 still-unavailable findings, 0 unsupported, 0 unrecoverable, and 0 unclassified provider-depth findings.
+- After provider-depth helper consumption: 20 provider-depth-backed sections, 27 source-backed sections, 83 fallback-backed sections, 854 recovered descendants, 180 text descendants, 194 text DOM facts, 244 component-recognition facts, 34 action facts, 4 asset classifications, 1 provider-blocked finding, 34 still-unavailable findings, 0 unsupported, 0 unrecoverable, and 0 unclassified provider-depth findings.
+- Interpretation: the after metrics describe source-consumption evidence readiness for downstream planning only; they do not claim generated output changes, visual mismatch improvement, or raster fallback retirement.
 
 ## Family Readiness
 
-- Family readiness is intentionally unselected until Task 3 evaluates provider-depth consumption evidence.
+- Header: not covered by archived provider-depth evidence.
+- Footer: not covered by archived provider-depth evidence.
+- Hero: ready; 3 provider-depth-backed sections, 258 recovered descendants, 61 text descendants, 3 action facts, 51 component facts, and 1 asset fact.
+- Feature: ready; 1 provider-depth-backed section, 103 recovered descendants, 32 text descendants, 1 action fact, 23 component facts, and 3 asset facts.
+- CTA: ready; 3 provider-depth-backed sections, 102 recovered descendants, 21 text descendants, 3 action facts, and 16 component facts.
+- FAQ: ready; 3 provider-depth-backed sections, 153 recovered descendants, 27 text descendants, 3 action facts, and 36 component facts.
+- Repeated content: ready; 4 provider-depth-backed sections, 61 recovered descendants, 12 text descendants, 4 action facts, and 24 component facts.
+- Other: ready but not selected as a bounded semantic family candidate.
 
 ## Final Decision
 
-- Decision: `unselected`
-- Allowed final outcomes: `go-generator-slice`, `no-go-current-route`, or `provider-data-required`.
+- Decision: `go-generator-slice`
+- Bounded downstream slice candidate: `hero`
+- Rationale: archived provider-depth evidence is available, deterministic, secret-free, and sufficient for source-consumption helpers to identify Hero as a bounded family with provider-depth-backed child, text, component, layout-depth, provenance, and confidence evidence. Header and Footer are not selected because the archived provider-depth set does not cover those families.
+- Required next gate: any downstream Hero generator slice must run its own Visual Diff Hard Gate and source-drift classification before making output, mismatch, promotion, baseline, or global-improvement claims.
 
 ## Allowed Claims
 
