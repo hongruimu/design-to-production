@@ -14,6 +14,20 @@ This file is the GSD phase backlog and execution queue. ROADMAP is not the archi
 - [x] Experiment 02 — Landwind: reusable components, desktop/mobile responsive behavior, and accepted workflow evidence.
 - [x] Experiment 03 — Synkra: configured design-system/multi-page visual-evidence scope completed with 14/14 visual targets passing; final broad semantic-generation acceptance, stable mismatch reduction, baseline replacement, and generator promotion remain explicitly unclaimed.
 
+## Active Phase Queue
+
+### Phase 02: Multimodal Design Understanding Evaluation Contract
+
+**Goal:** Establish a provider-neutral offline contract and evaluation harness that compares structure-only Experiment 03 Hero understanding with human-authored visual truth, includes a Feature negative control, and emits sidecar evidence without changing default Design IR or generated output.
+
+**Depends on:** `integrate-exp03-provider-depth-into-source-consumption`
+
+**OpenSpec Change:** `add-multimodal-design-understanding-evaluation-contract`
+
+**Status:** Requirements initialized; ready for planning.
+
+**Plans:** 0 plans
+
 ## Project Generator Systematic Evolution
 
 Architecture source: `docs/architecture/project-generator-system-roadmap.md`.
