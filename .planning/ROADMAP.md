@@ -24,9 +24,22 @@ This file is the GSD phase backlog and execution queue. ROADMAP is not the archi
 
 **OpenSpec Change:** `add-multimodal-design-understanding-evaluation-contract`
 
-**Status:** Requirements initialized; ready for planning.
+**Status:** Plans drafted and GSD-validated; the locally linked Agent Fabric source now accepts canonical multi-plan phases and handoff-ready passes. Ready for execution after the Agent Fabric fix and planning artifacts are committed.
 
-**Plans:** 0 plans
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — Characterize exact Hero/Feature evidence and create the complete RED contract suite.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — Implement the pure deterministic evaluator and additive package exports.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-03-PLAN.md — Document the sidecar boundary and record all regression/governance evidence.
 
 ## Project Generator Systematic Evolution
 

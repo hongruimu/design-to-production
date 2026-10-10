@@ -11,9 +11,20 @@
 ## Phase Boundary
 
 - OpenSpec change: openspec/changes/add-multimodal-design-understanding-evaluation-contract
-- Target project: workflow planning
-- Write scope: .planning/phases/02/**
-- Protected scope: packages/** business code
+- Target project: design-understanding
+- Write scope:
+  - packages/design-understanding/**
+  - docs/architecture/design-understanding.md
+  - docs/architecture/design-ir.md
+  - .planning/phases/02/**
+- Protected scope:
+  - packages/source-adapters/**
+  - packages/project-generator/**
+  - packages/agent-environment/**
+  - packages/verification-loop/**
+  - packages/deployment-adapters/**
+  - packages/delivery-runner/**
+  - examples/** generated output, screenshots, visual diffs, accepted evidence, baselines, and thresholds remain read-only
 
 </domain>
 
@@ -59,8 +70,16 @@
 ## Source Artifacts
 
 - Project docs:
+  - docs/architecture/source-adapters.md
+  - docs/architecture/design-understanding.md
+  - docs/architecture/design-ir.md
+  - docs/architecture/project-generator.md
 - Agent registry entry:
 - Evidence or baseline inputs:
+  - examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png
+  - examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json
+  - examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png
+  - examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json
 
 </specifics>
 
@@ -72,13 +91,22 @@
 - OpenSpec design: openspec/changes/add-multimodal-design-understanding-evaluation-contract/design.md
 - OpenSpec tasks: openspec/changes/add-multimodal-design-understanding-evaluation-contract/tasks.md
 - Relevant architecture docs:
+  - docs/architecture/source-adapters.md
+  - docs/architecture/design-understanding.md
+  - docs/architecture/design-ir.md
+  - docs/architecture/project-generator.md
 
 </canonical_refs>
 
 ## Assumptions
 
--
+- The four evidence artifacts above remain read-only inputs; exact path and hash validation is a blocking execution prerequisite.
+- `HumanAuthoredVisualTruth` is the canonical truth contract name for this phase.
+- `serializeMultimodalDesignUnderstandingReport` is a public, schema-v0-specific serializer for evaluator reports, not a generic canonical JSON utility.
+- `structure-visual-conflict` requires an explicit truth-side expected-conflict declaration; ordinary supported disagreement is `incorrect-structure-fact`.
 
 ## Constraints
 
--
+- Preserve default `DesignIrV0`, `createDesignIrV0`, generated output, screenshots, visual evidence, baselines, and thresholds.
+- Do not edit OpenSpec facts from GSD planning or execution artifacts.
+- Preserve the external Agent Fabric singular `PLAN.md` blocker; do not add a duplicate bare plan.
