@@ -1,0 +1,1645 @@
+{
+  "schemaVersion": "design-understanding.visual-model-live-replay-evidence.v0",
+  "evidenceStatus": "fresh-live-passed",
+  "providerCallCount": 2,
+  "replayProviderCallCount": 0,
+  "networkAccess": "selected-provider-only",
+  "executionMode": "live-and-replay",
+  "providerId": "jdcloud-openai-compatible",
+  "configuredModelId": "GPT-5.6-sol",
+  "promptId": "visual-model-observation",
+  "promptVersion": "1.0.0",
+  "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+  "liveReplayClaimBoundary": "fresh-live-and-replay-covered-fixtures-only",
+  "providerCalls": [
+    {
+      "fixtureRole": "hero",
+      "runId": "visual-model-8d5c833a-8f67-43a8-9b35-46707ac06168",
+      "fixtureId": "experiment-03-landing-desktop-hero",
+      "executionMode": "live",
+      "providerId": "jdcloud-openai-compatible",
+      "configuredModelId": "GPT-5.6-sol",
+      "promptId": "visual-model-observation",
+      "promptVersion": "1.0.0",
+      "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+      "startedAt": "2026-10-10T12:26:49.742Z",
+      "completedAt": "2026-10-10T12:27:15.491Z",
+      "rawPersistedAt": "2026-10-10T12:27:15.492Z",
+      "normalizationStartedAt": "2026-10-10T12:27:15.494Z",
+      "responseModelId": "gpt-5.6-sol-2026-07-09",
+      "responseSha256": "daa3bbd27d3c65e02586fe74c62cd616bf3cd611bb6a91dd7b07cb6518c93582",
+      "responseArtifactPath": "packages/design-understanding/test/fixtures/visual-model-evaluation/recorded-responses/hero.json",
+      "usage": {
+        "inputTokens": 2264,
+        "outputTokens": 1911,
+        "totalTokens": 4175
+      },
+      "observation": {
+        "schemaVersion": "design-understanding.visual-model-observation.v0",
+        "fixtureId": "experiment-03-landing-desktop-hero",
+        "provenance": {
+          "source": "Supplied screenshot pixels only",
+          "evidence": "Visible pixels show a two-column promotional hero, action buttons, an architectural image with metric overlays, a trust-name band, and the cropped beginning of a lower section.",
+          "targetRegion": "Landing-page hero crop with trust band and partial next-section content"
+        },
+        "dimensions": [
+          {
+            "dimension": "section-role",
+            "state": "supported",
+            "value": "Primary landing-page hero with product positioning, conversion actions, product-performance imagery, and customer trust signals.",
+            "evidence": "A prominent benefit-led headline, explanatory paragraph, two calls to action, a product-themed visual, and a “TRUSTED BY GLOBAL VISIONARIES” logo row are visible.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "A partial lower section is included, so the crop is not exclusively the hero."
+            ]
+          },
+          {
+            "dimension": "visual-hierarchy",
+            "state": "supported",
+            "value": [
+              "Large left-aligned headline is the dominant element.",
+              "Blue italic “Enterprise” provides emphasis within the headline.",
+              "Architectural image and dark status overlay form the dominant visual on the right.",
+              "Primary blue button precedes a lighter secondary action.",
+              "A muted trust strip with brand names creates a lower supporting tier.",
+              "The beginning of a subsequent content section is partially visible at the bottom."
+            ],
+            "evidence": "The largest type reads “Your Ops Brain for Enterprise SaaS Teams.” on the left, balanced by a tall building image on the right. Smaller copy and two buttons sit below; a gray logo band spans the width beneath the hero.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "The bottom edge includes only a partial view of the following section, so its hierarchy is incomplete."
+            ]
+          },
+          {
+            "dimension": "layout-intent",
+            "state": "supported",
+            "value": {
+              "intent": "Promotional landing-page hero presenting a product promise, supporting explanation, calls to action, and trust signals.",
+              "direction": "Two-column hero followed by a full-width horizontal trust band and the partial start of a lower section.",
+              "alignment": "Left-aligned text and actions; right-aligned visual asset; trust content centered."
+            },
+            "evidence": "Headline, paragraph, actions, and microcopy occupy the left half while a rectangular image occupies the right half. The trust label and five names are centered in a band below.",
+            "confidence": 0.95,
+            "ambiguities": [
+              "The exact boundaries between the hero, trust band, and following section are visually suggested but not explicitly marked."
+            ]
+          },
+          {
+            "dimension": "text-roles",
+            "state": "supported",
+            "value": [
+              "Eyebrow label above the headline",
+              "Primary marketing headline",
+              "Emphasized headline phrase",
+              "Supporting product description",
+              "Primary and secondary action labels",
+              "Small reassurance or microcopy below the actions",
+              "Trust-band caption",
+              "Customer or partner names",
+              "Partial heading and explanatory copy from the next section"
+            ],
+            "evidence": "Visible text includes a small blue eyebrow, the headline “Your Ops Brain for Enterprise SaaS Teams.”, a short paragraph, action labels, a small line below them, “TRUSTED BY GLOBAL VISIONARIES,” five large names, and the partial lower heading “An Ops Brain that Actually Shows its Work.”",
+            "confidence": 0.95,
+            "ambiguities": [
+              "The eyebrow and fine-print wording are not fully legible.",
+              "Some tiny text within the visual asset may be interface annotation rather than page copy."
+            ]
+          },
+          {
+            "dimension": "action-roles",
+            "state": "supported",
+            "value": [
+              "Primary conversion action: “Get early access”",
+              "Secondary informational or demo action: “Watch Synkra in action”"
+            ],
+            "evidence": "Two adjacent controls appear below the paragraph: a filled blue button and a light secondary button with a play-style icon.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "The exact outcome of the secondary action is inferred only from its visible label.",
+              "No hover, focus, or interaction state is shown."
+            ]
+          },
+          {
+            "dimension": "primary-asset",
+            "state": "supported",
+            "value": [
+              "Blue architectural photograph",
+              "Overlaid efficiency metric card showing “+142%”",
+              "Overlaid dark deployment/progress status panel"
+            ],
+            "evidence": "The right half contains a blue-toned photograph of glass office buildings, with a pale metric card near the top and a dark progress/status panel overlapping the bottom.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Whether the overlays depict a literal product interface or a stylized marketing mockup cannot be established from pixels alone.",
+              "Fine overlay labels are only partly legible."
+            ]
+          },
+          {
+            "dimension": "provenance",
+            "state": "supported",
+            "value": {
+              "source": "Supplied screenshot pixels only",
+              "targetRegion": "Visible landing-page hero region, including its trust band and a partial following section"
+            },
+            "evidence": "The observation is based solely on the visible headline, controls, imagery, trust names, backgrounds, and spatial arrangement in the supplied crop.",
+            "confidence": 0.93,
+            "ambiguities": [
+              "No external source, author, or original design provenance is visibly identified.",
+              "The crop includes a partial adjacent section at its lower edge."
+            ]
+          },
+          {
+            "dimension": "confidence",
+            "state": "supported",
+            "value": 0.94,
+            "evidence": "Major text, controls, imagery, column structure, and trust band are visibly distinguishable within the crop.",
+            "confidence": 0.94,
+            "ambiguities": [
+              "Several small lines of text and overlay details are not fully legible at this resolution.",
+              "The following section is cropped at the bottom."
+            ]
+          },
+          {
+            "dimension": "ambiguity",
+            "state": "ambiguous",
+            "value": [
+              "Fine text is partially illegible.",
+              "Section boundaries are visually inferred.",
+              "Lower content is cropped."
+            ],
+            "evidence": "The image is clear at a macro level, but fine print is rendered very small and the crop ends shortly after the next heading begins.",
+            "confidence": 0.91,
+            "ambiguities": [
+              "Small supporting text and some labels inside the right-side overlays are difficult to read.",
+              "It is unclear whether the trust band is structurally part of the hero or an adjacent section.",
+              "Only the top portion of the next content section is visible."
+            ]
+          }
+        ],
+        "unsupportedClaims": [
+          "Exact implementation structure or semantic HTML",
+          "Responsive behavior at other viewport sizes",
+          "Interaction behavior beyond visible labels",
+          "Identity or endorsement status of the displayed brand names",
+          "Accuracy of the displayed performance metrics",
+          "Original designer, platform, or asset source",
+          "Content outside the visible crop"
+        ]
+      },
+      "rawSha256": "daa3bbd27d3c65e02586fe74c62cd616bf3cd611bb6a91dd7b07cb6518c93582"
+    },
+    {
+      "fixtureRole": "feature",
+      "runId": "visual-model-30f3ce67-f501-4401-87a9-3271a013cf10",
+      "fixtureId": "experiment-03-features-desktop-feature-grid",
+      "executionMode": "live",
+      "providerId": "jdcloud-openai-compatible",
+      "configuredModelId": "GPT-5.6-sol",
+      "promptId": "visual-model-observation",
+      "promptVersion": "1.0.0",
+      "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+      "startedAt": "2026-10-10T12:31:16.424Z",
+      "completedAt": "2026-10-10T12:31:42.435Z",
+      "rawPersistedAt": "2026-10-10T12:31:42.436Z",
+      "normalizationStartedAt": "2026-10-10T12:31:42.436Z",
+      "responseModelId": "gpt-5.6-sol-2026-07-09",
+      "responseSha256": "11f1aac7736f96e9c89c951f7292b9970222c248223e7bae21eaaf5206ea8ca3",
+      "responseArtifactPath": "packages/design-understanding/test/fixtures/visual-model-evaluation/recorded-responses/feature.json",
+      "usage": {
+        "inputTokens": 2645,
+        "outputTokens": 1837,
+        "totalTokens": 4482
+      },
+      "observation": {
+        "schemaVersion": "design-understanding.visual-model-observation.v0",
+        "fixtureId": "experiment-03-features-desktop-feature-grid",
+        "provenance": {
+          "source": "Supplied screenshot pixels only.",
+          "evidence": "The visible region contains a section heading, explanatory copy, six feature cards, map and code-editor imagery, and colored graphic panels.",
+          "targetRegion": "Centered product-features overview beginning with “An Ops Brain that Actually Shows its Work” and continuing through a multirow card grid."
+        },
+        "dimensions": [
+          {
+            "dimension": "section-role",
+            "state": "supported",
+            "value": "Product capabilities overview presented as a feature grid.",
+            "evidence": "The region groups titled cards such as “Live Workflow Analytics,” “Built-In Recovery & Replays,” “Visual Workflow Playbooks,” “50+ Deep SaaS Integrations,” and “Granular Access & Guardrails.”",
+            "confidence": 0.98,
+            "ambiguities": [
+              "The cards could also function as product-detail links, but interactivity is not visually established."
+            ]
+          },
+          {
+            "dimension": "visual-hierarchy",
+            "state": "supported",
+            "value": [
+              "Section headline: “An Ops Brain that Actually Shows its Work”",
+              "Small highlighted explanatory note and supporting paragraph",
+              "Prominent analytics card with wide map visualization and adjacent saturated-blue recovery card",
+              "Wide horizontal ops-intelligence card with text and code-editor image",
+              "Final row of three smaller cards differentiated by orange, white, and white surfaces"
+            ],
+            "evidence": "Scale, placement, color contrast, and card size create a clear progression from heading to large highlighted capabilities and then smaller supporting capabilities.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "The adjacent highlighted note and paragraph are visually secondary, but their exact reading order is slightly ambiguous because they sit beside the headline."
+            ]
+          },
+          {
+            "dimension": "layout-intent",
+            "state": "supported",
+            "value": {
+              "intent": "Organize multiple product capabilities into scannable cards while giving selected features greater visual emphasis.",
+              "direction": "Mixed multirow grid: asymmetric two-column opening row, full-width horizontal card, then three equal-width cards.",
+              "alignment": "Section and cards are centered within a wide content column; text inside cards is predominantly left-aligned."
+            },
+            "evidence": "The first card spans more width than its blue neighbor, the next card spans the grid width, and the bottom row divides into three aligned columns with consistent gutters.",
+            "confidence": 0.98,
+            "ambiguities": [
+              "Exact column measurements cannot be determined from the displayed screenshot scale."
+            ]
+          },
+          {
+            "dimension": "text-roles",
+            "state": "supported",
+            "value": [
+              "Section headline",
+              "Section-supporting paragraph",
+              "Small highlighted annotation",
+              "Feature-category badges",
+              "Feature-card titles",
+              "Feature descriptions",
+              "Small capability labels with icons"
+            ],
+            "evidence": "Distinct typography separates the large serif section heading, medium serif card titles, small uppercase pill labels, and compact descriptive body copy.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Some very small body text is not fully legible at the supplied display scale."
+            ]
+          },
+          {
+            "dimension": "action-roles",
+            "state": "missing",
+            "value": "unknown",
+            "evidence": "The visible feature-grid portion presents informational cards and labels without a clearly identifiable button or text link.",
+            "confidence": 0.88,
+            "ambiguities": [
+              "Cards may be clickable, but no visible affordance conclusively establishes that behavior."
+            ]
+          },
+          {
+            "dimension": "primary-asset",
+            "state": "supported",
+            "value": [
+              "Multirow feature-card grid",
+              "Dark teal world-map analytics visualization",
+              "Blue recovery graphic with oversized “99.99%” typography",
+              "Code-editor screenshot inside the ops-intelligence card",
+              "Color-coded capability badges and panels"
+            ],
+            "evidence": "These graphical cards occupy most of the region and carry the strongest area, contrast, and color emphasis.",
+            "confidence": 0.98,
+            "ambiguities": [
+              "The map and code-editor images appear illustrative; whether they are actual product captures cannot be verified from pixels alone."
+            ]
+          },
+          {
+            "dimension": "provenance",
+            "state": "supported",
+            "value": {
+              "source": "Supplied screenshot pixels only",
+              "targetRegion": "Feature overview and card-grid region"
+            },
+            "evidence": "Observations are limited to the visibly rendered heading, cards, typography, colors, and embedded imagery.",
+            "confidence": 1,
+            "ambiguities": [
+              "No external asset origin, authorship, or implementation provenance is visible."
+            ]
+          },
+          {
+            "dimension": "confidence",
+            "state": "supported",
+            "value": 0.97,
+            "evidence": "The section purpose, hierarchy, grid arrangement, and principal assets are directly visible with strong typographic and spatial cues.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Fine print is partially difficult to read, and interactivity cannot be established from a static image."
+            ]
+          },
+          {
+            "dimension": "ambiguity",
+            "state": "supported",
+            "value": [
+              "Card interactivity is unknown.",
+              "Some small descriptive text is not fully legible.",
+              "The authenticity of dashboard and editor imagery as product screenshots is unknown.",
+              "The exact target boundaries relative to neighboring page sections are not marked in the pixels."
+            ],
+            "evidence": "The image is static, displayed at reduced scale, and provides no cursor, state change, or explicit region outline.",
+            "confidence": 0.95,
+            "ambiguities": []
+          }
+        ],
+        "unsupportedClaims": [
+          "Responsive behavior across other viewport sizes",
+          "Whether feature cards or badges are interactive",
+          "Underlying implementation or component structure"
+        ]
+      },
+      "rawSha256": "11f1aac7736f96e9c89c951f7292b9970222c248223e7bae21eaaf5206ea8ca3"
+    }
+  ],
+  "replays": [
+    {
+      "schemaVersion": "design-understanding.visual-model-replay-evidence.v0",
+      "fixtureRole": "hero",
+      "executionMode": "replay",
+      "providerCallCount": 0,
+      "networkAccess": "none",
+      "providerId": "jdcloud-openai-compatible",
+      "configuredModelId": "GPT-5.6-sol",
+      "promptId": "visual-model-observation",
+      "promptVersion": "1.0.0",
+      "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+      "responseSha256": "daa3bbd27d3c65e02586fe74c62cd616bf3cd611bb6a91dd7b07cb6518c93582",
+      "observationSha256": "696bdb6ceee64ab2b28f24952fc8579d0ec42952b68a7de215a10f02882fb5da",
+      "reportSha256": "cbc0e5bb6d7909c18091f275578e9a195a2407a52593aff92a6443dfd142bf3f",
+      "observation": {
+        "schemaVersion": "design-understanding.visual-model-observation.v0",
+        "fixtureId": "experiment-03-landing-desktop-hero",
+        "provenance": {
+          "source": "Supplied screenshot pixels only",
+          "evidence": "Visible pixels show a two-column promotional hero, action buttons, an architectural image with metric overlays, a trust-name band, and the cropped beginning of a lower section.",
+          "targetRegion": "Landing-page hero crop with trust band and partial next-section content"
+        },
+        "dimensions": [
+          {
+            "dimension": "section-role",
+            "state": "supported",
+            "value": "Primary landing-page hero with product positioning, conversion actions, product-performance imagery, and customer trust signals.",
+            "evidence": "A prominent benefit-led headline, explanatory paragraph, two calls to action, a product-themed visual, and a “TRUSTED BY GLOBAL VISIONARIES” logo row are visible.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "A partial lower section is included, so the crop is not exclusively the hero."
+            ]
+          },
+          {
+            "dimension": "visual-hierarchy",
+            "state": "supported",
+            "value": [
+              "Large left-aligned headline is the dominant element.",
+              "Blue italic “Enterprise” provides emphasis within the headline.",
+              "Architectural image and dark status overlay form the dominant visual on the right.",
+              "Primary blue button precedes a lighter secondary action.",
+              "A muted trust strip with brand names creates a lower supporting tier.",
+              "The beginning of a subsequent content section is partially visible at the bottom."
+            ],
+            "evidence": "The largest type reads “Your Ops Brain for Enterprise SaaS Teams.” on the left, balanced by a tall building image on the right. Smaller copy and two buttons sit below; a gray logo band spans the width beneath the hero.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "The bottom edge includes only a partial view of the following section, so its hierarchy is incomplete."
+            ]
+          },
+          {
+            "dimension": "layout-intent",
+            "state": "supported",
+            "value": {
+              "intent": "Promotional landing-page hero presenting a product promise, supporting explanation, calls to action, and trust signals.",
+              "direction": "Two-column hero followed by a full-width horizontal trust band and the partial start of a lower section.",
+              "alignment": "Left-aligned text and actions; right-aligned visual asset; trust content centered."
+            },
+            "evidence": "Headline, paragraph, actions, and microcopy occupy the left half while a rectangular image occupies the right half. The trust label and five names are centered in a band below.",
+            "confidence": 0.95,
+            "ambiguities": [
+              "The exact boundaries between the hero, trust band, and following section are visually suggested but not explicitly marked."
+            ]
+          },
+          {
+            "dimension": "text-roles",
+            "state": "supported",
+            "value": [
+              "Eyebrow label above the headline",
+              "Primary marketing headline",
+              "Emphasized headline phrase",
+              "Supporting product description",
+              "Primary and secondary action labels",
+              "Small reassurance or microcopy below the actions",
+              "Trust-band caption",
+              "Customer or partner names",
+              "Partial heading and explanatory copy from the next section"
+            ],
+            "evidence": "Visible text includes a small blue eyebrow, the headline “Your Ops Brain for Enterprise SaaS Teams.”, a short paragraph, action labels, a small line below them, “TRUSTED BY GLOBAL VISIONARIES,” five large names, and the partial lower heading “An Ops Brain that Actually Shows its Work.”",
+            "confidence": 0.95,
+            "ambiguities": [
+              "The eyebrow and fine-print wording are not fully legible.",
+              "Some tiny text within the visual asset may be interface annotation rather than page copy."
+            ]
+          },
+          {
+            "dimension": "action-roles",
+            "state": "supported",
+            "value": [
+              "Primary conversion action: “Get early access”",
+              "Secondary informational or demo action: “Watch Synkra in action”"
+            ],
+            "evidence": "Two adjacent controls appear below the paragraph: a filled blue button and a light secondary button with a play-style icon.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "The exact outcome of the secondary action is inferred only from its visible label.",
+              "No hover, focus, or interaction state is shown."
+            ]
+          },
+          {
+            "dimension": "primary-asset",
+            "state": "supported",
+            "value": [
+              "Blue architectural photograph",
+              "Overlaid efficiency metric card showing “+142%”",
+              "Overlaid dark deployment/progress status panel"
+            ],
+            "evidence": "The right half contains a blue-toned photograph of glass office buildings, with a pale metric card near the top and a dark progress/status panel overlapping the bottom.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Whether the overlays depict a literal product interface or a stylized marketing mockup cannot be established from pixels alone.",
+              "Fine overlay labels are only partly legible."
+            ]
+          },
+          {
+            "dimension": "provenance",
+            "state": "supported",
+            "value": {
+              "source": "Supplied screenshot pixels only",
+              "targetRegion": "Visible landing-page hero region, including its trust band and a partial following section"
+            },
+            "evidence": "The observation is based solely on the visible headline, controls, imagery, trust names, backgrounds, and spatial arrangement in the supplied crop.",
+            "confidence": 0.93,
+            "ambiguities": [
+              "No external source, author, or original design provenance is visibly identified.",
+              "The crop includes a partial adjacent section at its lower edge."
+            ]
+          },
+          {
+            "dimension": "confidence",
+            "state": "supported",
+            "value": 0.94,
+            "evidence": "Major text, controls, imagery, column structure, and trust band are visibly distinguishable within the crop.",
+            "confidence": 0.94,
+            "ambiguities": [
+              "Several small lines of text and overlay details are not fully legible at this resolution.",
+              "The following section is cropped at the bottom."
+            ]
+          },
+          {
+            "dimension": "ambiguity",
+            "state": "ambiguous",
+            "value": [
+              "Fine text is partially illegible.",
+              "Section boundaries are visually inferred.",
+              "Lower content is cropped."
+            ],
+            "evidence": "The image is clear at a macro level, but fine print is rendered very small and the crop ends shortly after the next heading begins.",
+            "confidence": 0.91,
+            "ambiguities": [
+              "Small supporting text and some labels inside the right-side overlays are difficult to read.",
+              "It is unclear whether the trust band is structurally part of the hero or an adjacent section.",
+              "Only the top portion of the next content section is visible."
+            ]
+          }
+        ],
+        "unsupportedClaims": [
+          "Exact implementation structure or semantic HTML",
+          "Responsive behavior at other viewport sizes",
+          "Interaction behavior beyond visible labels",
+          "Identity or endorsement status of the displayed brand names",
+          "Accuracy of the displayed performance metrics",
+          "Original designer, platform, or asset source",
+          "Content outside the visible crop"
+        ]
+      },
+      "report": {
+        "schemaVersion": "design-understanding.visual-model-benchmark-report.v0",
+        "fixtureId": "experiment-03-landing-desktop-hero",
+        "runId": "visual-model-8d5c833a-8f67-43a8-9b35-46707ac06168",
+        "provenance": {
+          "fixtureSha256": "5d4a9db55f98b69d92bc985cfb00cecf3cbabc0b1842027243c012b626e568a4",
+          "screenshotSha256": "27829e4ba85fc7a5d14058a567d8869d8aebe035f9ddc1cca6173bb07dc5c269",
+          "responseArtifact": {
+            "path": "packages/design-understanding/test/fixtures/visual-model-evaluation/recorded-responses/hero.json",
+            "sha256": "daa3bbd27d3c65e02586fe74c62cd616bf3cd611bb6a91dd7b07cb6518c93582"
+          },
+          "providerId": "jdcloud-openai-compatible",
+          "configuredModelId": "GPT-5.6-sol",
+          "responseModelIdRequirement": "gpt-5.6-sol-2026-07-09",
+          "prompt": {
+            "id": "visual-model-observation",
+            "version": "1.0.0",
+            "sha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14"
+          }
+        },
+        "executionMode": "replay",
+        "replayStatus": "replayed",
+        "latencyMs": null,
+        "usage": null,
+        "evidenceCategories": {
+          "humanTruth": {
+            "schemaVersion": "design-understanding.multimodal-fixture.v0",
+            "fixtureId": "experiment-03-landing-desktop-hero",
+            "authoringMethod": "human-authored",
+            "evidence": {
+              "screenshot": {
+                "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+                "sha256": "27829e4ba85fc7a5d14058a567d8869d8aebe035f9ddc1cca6173bb07dc5c269",
+                "canvas": {
+                  "width": 640,
+                  "height": 2980
+                },
+                "designBounds": {
+                  "x": 0,
+                  "y": 148,
+                  "width": 1280,
+                  "height": 674
+                },
+                "pixelCrop": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 640,
+                  "height": 337
+                },
+                "renderScale": 0.5
+              },
+              "structure": {
+                "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+                "sha256": "0ff5b86e59ee73bb859e140f10f456b71c1de8a0f4806b731eae1273702b3d52",
+                "sectionId": "14829:2998"
+              }
+            },
+            "truth": {
+              "schemaVersion": "design-understanding.human-authored-visual-truth.v0",
+              "sectionRole": "hero",
+              "visualHierarchy": [
+                "eyebrow",
+                "display-heading",
+                "supporting-body",
+                "primary-and-secondary-actions",
+                "primary-visual-asset",
+                "supporting-note"
+              ],
+              "layoutIntent": {
+                "intent": "split-hero",
+                "direction": "horizontal",
+                "alignment": "center",
+                "comparisonMode": "conflict-expected",
+                "conflictReason": "The screenshot has a left content column and a dominant right visual asset, while structure-only evidence reports a centered vertical stack."
+              },
+              "textRoles": [
+                "body",
+                "caption",
+                "eyebrow",
+                "heading",
+                "label"
+              ],
+              "actionRoles": [
+                "primary-action",
+                "secondary-action"
+              ],
+              "primaryAssetRoles": [
+                "content-image",
+                "performance-status-overlay"
+              ],
+              "provenance": {
+                "source": "target-screenshot-and-structure-artifact",
+                "screenshotPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+                "structurePath": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+                "sourceSectionId": "14829:2998",
+                "authoredAt": "2026-10-10T12:36:08+08:00"
+              },
+              "confidence": "high",
+              "ambiguities": [
+                "The architectural image is clearly the primary visual asset, but its exact product-domain semantic label is not source-backed."
+              ],
+              "expectedStructureVisualConflicts": [
+                "layout-intent"
+              ]
+            },
+            "claimBoundary": {
+              "authority": "offline-sidecar-evaluation-only",
+              "allowed": [
+                "Evaluate provider-neutral human-authored Hero truth against structure-only understanding for this fixture."
+              ],
+              "forbidden": [
+                "An online visual model is integrated.",
+                "Production Design IR improved.",
+                "Generated output changed.",
+                "Visual mismatch decreased.",
+                "Multimodal understanding is generally superior."
+              ]
+            }
+          },
+          "structure": null,
+          "model": {
+            "authority": "untrusted-sidecar-observation-only",
+            "observation": {
+              "schemaVersion": "design-understanding.visual-model-observation.v0",
+              "fixtureId": "experiment-03-landing-desktop-hero",
+              "provenance": {
+                "source": "Supplied screenshot pixels only",
+                "evidence": "Visible pixels show a two-column promotional hero, action buttons, an architectural image with metric overlays, a trust-name band, and the cropped beginning of a lower section.",
+                "targetRegion": "Landing-page hero crop with trust band and partial next-section content"
+              },
+              "dimensions": [
+                {
+                  "dimension": "section-role",
+                  "state": "supported",
+                  "value": "Primary landing-page hero with product positioning, conversion actions, product-performance imagery, and customer trust signals.",
+                  "evidence": "A prominent benefit-led headline, explanatory paragraph, two calls to action, a product-themed visual, and a “TRUSTED BY GLOBAL VISIONARIES” logo row are visible.",
+                  "confidence": 0.96,
+                  "ambiguities": [
+                    "A partial lower section is included, so the crop is not exclusively the hero."
+                  ]
+                },
+                {
+                  "dimension": "visual-hierarchy",
+                  "state": "supported",
+                  "value": [
+                    "Large left-aligned headline is the dominant element.",
+                    "Blue italic “Enterprise” provides emphasis within the headline.",
+                    "Architectural image and dark status overlay form the dominant visual on the right.",
+                    "Primary blue button precedes a lighter secondary action.",
+                    "A muted trust strip with brand names creates a lower supporting tier.",
+                    "The beginning of a subsequent content section is partially visible at the bottom."
+                  ],
+                  "evidence": "The largest type reads “Your Ops Brain for Enterprise SaaS Teams.” on the left, balanced by a tall building image on the right. Smaller copy and two buttons sit below; a gray logo band spans the width beneath the hero.",
+                  "confidence": 0.96,
+                  "ambiguities": [
+                    "The bottom edge includes only a partial view of the following section, so its hierarchy is incomplete."
+                  ]
+                },
+                {
+                  "dimension": "layout-intent",
+                  "state": "supported",
+                  "value": {
+                    "intent": "Promotional landing-page hero presenting a product promise, supporting explanation, calls to action, and trust signals.",
+                    "direction": "Two-column hero followed by a full-width horizontal trust band and the partial start of a lower section.",
+                    "alignment": "Left-aligned text and actions; right-aligned visual asset; trust content centered."
+                  },
+                  "evidence": "Headline, paragraph, actions, and microcopy occupy the left half while a rectangular image occupies the right half. The trust label and five names are centered in a band below.",
+                  "confidence": 0.95,
+                  "ambiguities": [
+                    "The exact boundaries between the hero, trust band, and following section are visually suggested but not explicitly marked."
+                  ]
+                },
+                {
+                  "dimension": "text-roles",
+                  "state": "supported",
+                  "value": [
+                    "Eyebrow label above the headline",
+                    "Primary marketing headline",
+                    "Emphasized headline phrase",
+                    "Supporting product description",
+                    "Primary and secondary action labels",
+                    "Small reassurance or microcopy below the actions",
+                    "Trust-band caption",
+                    "Customer or partner names",
+                    "Partial heading and explanatory copy from the next section"
+                  ],
+                  "evidence": "Visible text includes a small blue eyebrow, the headline “Your Ops Brain for Enterprise SaaS Teams.”, a short paragraph, action labels, a small line below them, “TRUSTED BY GLOBAL VISIONARIES,” five large names, and the partial lower heading “An Ops Brain that Actually Shows its Work.”",
+                  "confidence": 0.95,
+                  "ambiguities": [
+                    "The eyebrow and fine-print wording are not fully legible.",
+                    "Some tiny text within the visual asset may be interface annotation rather than page copy."
+                  ]
+                },
+                {
+                  "dimension": "action-roles",
+                  "state": "supported",
+                  "value": [
+                    "Primary conversion action: “Get early access”",
+                    "Secondary informational or demo action: “Watch Synkra in action”"
+                  ],
+                  "evidence": "Two adjacent controls appear below the paragraph: a filled blue button and a light secondary button with a play-style icon.",
+                  "confidence": 0.96,
+                  "ambiguities": [
+                    "The exact outcome of the secondary action is inferred only from its visible label.",
+                    "No hover, focus, or interaction state is shown."
+                  ]
+                },
+                {
+                  "dimension": "primary-asset",
+                  "state": "supported",
+                  "value": [
+                    "Blue architectural photograph",
+                    "Overlaid efficiency metric card showing “+142%”",
+                    "Overlaid dark deployment/progress status panel"
+                  ],
+                  "evidence": "The right half contains a blue-toned photograph of glass office buildings, with a pale metric card near the top and a dark progress/status panel overlapping the bottom.",
+                  "confidence": 0.97,
+                  "ambiguities": [
+                    "Whether the overlays depict a literal product interface or a stylized marketing mockup cannot be established from pixels alone.",
+                    "Fine overlay labels are only partly legible."
+                  ]
+                },
+                {
+                  "dimension": "provenance",
+                  "state": "supported",
+                  "value": {
+                    "source": "Supplied screenshot pixels only",
+                    "targetRegion": "Visible landing-page hero region, including its trust band and a partial following section"
+                  },
+                  "evidence": "The observation is based solely on the visible headline, controls, imagery, trust names, backgrounds, and spatial arrangement in the supplied crop.",
+                  "confidence": 0.93,
+                  "ambiguities": [
+                    "No external source, author, or original design provenance is visibly identified.",
+                    "The crop includes a partial adjacent section at its lower edge."
+                  ]
+                },
+                {
+                  "dimension": "confidence",
+                  "state": "supported",
+                  "value": 0.94,
+                  "evidence": "Major text, controls, imagery, column structure, and trust band are visibly distinguishable within the crop.",
+                  "confidence": 0.94,
+                  "ambiguities": [
+                    "Several small lines of text and overlay details are not fully legible at this resolution.",
+                    "The following section is cropped at the bottom."
+                  ]
+                },
+                {
+                  "dimension": "ambiguity",
+                  "state": "ambiguous",
+                  "value": [
+                    "Fine text is partially illegible.",
+                    "Section boundaries are visually inferred.",
+                    "Lower content is cropped."
+                  ],
+                  "evidence": "The image is clear at a macro level, but fine print is rendered very small and the crop ends shortly after the next heading begins.",
+                  "confidence": 0.91,
+                  "ambiguities": [
+                    "Small supporting text and some labels inside the right-side overlays are difficult to read.",
+                    "It is unclear whether the trust band is structurally part of the hero or an adjacent section.",
+                    "Only the top portion of the next content section is visible."
+                  ]
+                }
+              ],
+              "unsupportedClaims": [
+                "Exact implementation structure or semantic HTML",
+                "Responsive behavior at other viewport sizes",
+                "Interaction behavior beyond visible labels",
+                "Identity or endorsement status of the displayed brand names",
+                "Accuracy of the displayed performance metrics",
+                "Original designer, platform, or asset source",
+                "Content outside the visible crop"
+              ]
+            }
+          }
+        },
+        "dimensions": [
+          {
+            "dimension": "section-role",
+            "outcome": "incorrect",
+            "expectedValue": "hero",
+            "observedValue": "Primary landing-page hero with product positioning, conversion actions, product-performance imagery, and customer trust signals.",
+            "evidence": "A prominent benefit-led headline, explanatory paragraph, two calls to action, a product-themed visual, and a “TRUSTED BY GLOBAL VISIONARIES” logo row are visible.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "A partial lower section is included, so the crop is not exclusively the hero."
+            ]
+          },
+          {
+            "dimension": "visual-hierarchy",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "eyebrow",
+              "display-heading",
+              "supporting-body",
+              "primary-and-secondary-actions",
+              "primary-visual-asset",
+              "supporting-note"
+            ],
+            "observedValue": [
+              "Large left-aligned headline is the dominant element.",
+              "Blue italic “Enterprise” provides emphasis within the headline.",
+              "Architectural image and dark status overlay form the dominant visual on the right.",
+              "Primary blue button precedes a lighter secondary action.",
+              "A muted trust strip with brand names creates a lower supporting tier.",
+              "The beginning of a subsequent content section is partially visible at the bottom."
+            ],
+            "evidence": "The largest type reads “Your Ops Brain for Enterprise SaaS Teams.” on the left, balanced by a tall building image on the right. Smaller copy and two buttons sit below; a gray logo band spans the width beneath the hero.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "The bottom edge includes only a partial view of the following section, so its hierarchy is incomplete."
+            ]
+          },
+          {
+            "dimension": "layout-intent",
+            "outcome": "incorrect",
+            "expectedValue": {
+              "intent": "split-hero",
+              "direction": "horizontal",
+              "alignment": "center"
+            },
+            "observedValue": {
+              "intent": "Promotional landing-page hero presenting a product promise, supporting explanation, calls to action, and trust signals.",
+              "direction": "Two-column hero followed by a full-width horizontal trust band and the partial start of a lower section.",
+              "alignment": "Left-aligned text and actions; right-aligned visual asset; trust content centered."
+            },
+            "evidence": "Headline, paragraph, actions, and microcopy occupy the left half while a rectangular image occupies the right half. The trust label and five names are centered in a band below.",
+            "confidence": 0.95,
+            "ambiguities": [
+              "The exact boundaries between the hero, trust band, and following section are visually suggested but not explicitly marked."
+            ]
+          },
+          {
+            "dimension": "text-roles",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "body",
+              "caption",
+              "eyebrow",
+              "heading",
+              "label"
+            ],
+            "observedValue": [
+              "Eyebrow label above the headline",
+              "Primary marketing headline",
+              "Emphasized headline phrase",
+              "Supporting product description",
+              "Primary and secondary action labels",
+              "Small reassurance or microcopy below the actions",
+              "Trust-band caption",
+              "Customer or partner names",
+              "Partial heading and explanatory copy from the next section"
+            ],
+            "evidence": "Visible text includes a small blue eyebrow, the headline “Your Ops Brain for Enterprise SaaS Teams.”, a short paragraph, action labels, a small line below them, “TRUSTED BY GLOBAL VISIONARIES,” five large names, and the partial lower heading “An Ops Brain that Actually Shows its Work.”",
+            "confidence": 0.95,
+            "ambiguities": [
+              "The eyebrow and fine-print wording are not fully legible.",
+              "Some tiny text within the visual asset may be interface annotation rather than page copy."
+            ]
+          },
+          {
+            "dimension": "action-roles",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "primary-action",
+              "secondary-action"
+            ],
+            "observedValue": [
+              "Primary conversion action: “Get early access”",
+              "Secondary informational or demo action: “Watch Synkra in action”"
+            ],
+            "evidence": "Two adjacent controls appear below the paragraph: a filled blue button and a light secondary button with a play-style icon.",
+            "confidence": 0.96,
+            "ambiguities": [
+              "The exact outcome of the secondary action is inferred only from its visible label.",
+              "No hover, focus, or interaction state is shown."
+            ]
+          },
+          {
+            "dimension": "primary-asset",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "content-image",
+              "performance-status-overlay"
+            ],
+            "observedValue": [
+              "Blue architectural photograph",
+              "Overlaid efficiency metric card showing “+142%”",
+              "Overlaid dark deployment/progress status panel"
+            ],
+            "evidence": "The right half contains a blue-toned photograph of glass office buildings, with a pale metric card near the top and a dark progress/status panel overlapping the bottom.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Whether the overlays depict a literal product interface or a stylized marketing mockup cannot be established from pixels alone.",
+              "Fine overlay labels are only partly legible."
+            ]
+          },
+          {
+            "dimension": "provenance",
+            "outcome": "incorrect",
+            "expectedValue": {
+              "source": "target-screenshot-and-structure-artifact",
+              "screenshotPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+              "structurePath": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+              "sourceSectionId": "14829:2998",
+              "authoredAt": "2026-10-10T12:36:08+08:00"
+            },
+            "observedValue": {
+              "source": "Supplied screenshot pixels only",
+              "targetRegion": "Visible landing-page hero region, including its trust band and a partial following section"
+            },
+            "evidence": "The observation is based solely on the visible headline, controls, imagery, trust names, backgrounds, and spatial arrangement in the supplied crop.",
+            "confidence": 0.93,
+            "ambiguities": [
+              "No external source, author, or original design provenance is visibly identified.",
+              "The crop includes a partial adjacent section at its lower edge."
+            ]
+          },
+          {
+            "dimension": "confidence",
+            "outcome": "incorrect",
+            "expectedValue": "high",
+            "observedValue": 0.94,
+            "evidence": "Major text, controls, imagery, column structure, and trust band are visibly distinguishable within the crop.",
+            "confidence": 0.94,
+            "ambiguities": [
+              "Several small lines of text and overlay details are not fully legible at this resolution.",
+              "The following section is cropped at the bottom."
+            ]
+          },
+          {
+            "dimension": "ambiguity",
+            "outcome": "ambiguous",
+            "expectedValue": [
+              "The architectural image is clearly the primary visual asset, but its exact product-domain semantic label is not source-backed."
+            ],
+            "observedValue": [
+              "Fine text is partially illegible.",
+              "Section boundaries are visually inferred.",
+              "Lower content is cropped."
+            ],
+            "evidence": "The image is clear at a macro level, but fine print is rendered very small and the crop ends shortly after the next heading begins.",
+            "confidence": 0.91,
+            "ambiguities": [
+              "Small supporting text and some labels inside the right-side overlays are difficult to read.",
+              "It is unclear whether the trust band is structurally part of the hero or an adjacent section.",
+              "Only the top portion of the next content section is visible."
+            ]
+          }
+        ],
+        "unsupportedModelClaims": [
+          "Exact implementation structure or semantic HTML",
+          "Responsive behavior at other viewport sizes",
+          "Interaction behavior beyond visible labels",
+          "Identity or endorsement status of the displayed brand names",
+          "Accuracy of the displayed performance metrics",
+          "Original designer, platform, or asset source",
+          "Content outside the visible crop"
+        ],
+        "unresolvedAmbiguities": [
+          "A partial lower section is included, so the crop is not exclusively the hero.",
+          "The bottom edge includes only a partial view of the following section, so its hierarchy is incomplete.",
+          "The exact boundaries between the hero, trust band, and following section are visually suggested but not explicitly marked.",
+          "The eyebrow and fine-print wording are not fully legible.",
+          "Some tiny text within the visual asset may be interface annotation rather than page copy.",
+          "The exact outcome of the secondary action is inferred only from its visible label.",
+          "No hover, focus, or interaction state is shown.",
+          "Whether the overlays depict a literal product interface or a stylized marketing mockup cannot be established from pixels alone.",
+          "Fine overlay labels are only partly legible.",
+          "No external source, author, or original design provenance is visibly identified.",
+          "The crop includes a partial adjacent section at its lower edge.",
+          "Several small lines of text and overlay details are not fully legible at this resolution.",
+          "The following section is cropped at the bottom.",
+          "Small supporting text and some labels inside the right-side overlays are difficult to read.",
+          "It is unclear whether the trust band is structurally part of the hero or an adjacent section.",
+          "Only the top portion of the next content section is visible."
+        ],
+        "summary": {
+          "totalDimensions": 9,
+          "counts": {
+            "agreement": 0,
+            "incorrect": 8,
+            "missing": 0,
+            "ambiguous": 1,
+            "unsupported": 0
+          }
+        },
+        "claimBoundary": {
+          "authority": "offline-sidecar-evaluation-only",
+          "allowed": [
+            "fresh-live-and-replay-covered-fixtures-only"
+          ],
+          "forbidden": [
+            "production-multimodal-inference",
+            "default-design-ir-improvement",
+            "generated-output-improvement",
+            "stable-visual-mismatch-reduction",
+            "provider-superiority",
+            "broad-design-understanding",
+            "baseline-replacement",
+            "generator-promotion"
+          ],
+          "unclassified": [
+            "provider-model-effectiveness",
+            "prompt-sensitivity",
+            "live-repeatability",
+            "responsive-inference",
+            "cost-latency-acceptability",
+            "default-design-ir-merge-policy"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": "design-understanding.visual-model-replay-evidence.v0",
+      "fixtureRole": "feature",
+      "executionMode": "replay",
+      "providerCallCount": 0,
+      "networkAccess": "none",
+      "providerId": "jdcloud-openai-compatible",
+      "configuredModelId": "GPT-5.6-sol",
+      "promptId": "visual-model-observation",
+      "promptVersion": "1.0.0",
+      "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+      "responseSha256": "11f1aac7736f96e9c89c951f7292b9970222c248223e7bae21eaaf5206ea8ca3",
+      "observationSha256": "3e87cba39e0fc935a4978972137b047ed7d66e5de01af05aa99c23493027a895",
+      "reportSha256": "3cdf5dbae4c4164f930e6ee4e2b8e427c8ad3c8016090776988ea8df60b97520",
+      "observation": {
+        "schemaVersion": "design-understanding.visual-model-observation.v0",
+        "fixtureId": "experiment-03-features-desktop-feature-grid",
+        "provenance": {
+          "source": "Supplied screenshot pixels only.",
+          "evidence": "The visible region contains a section heading, explanatory copy, six feature cards, map and code-editor imagery, and colored graphic panels.",
+          "targetRegion": "Centered product-features overview beginning with “An Ops Brain that Actually Shows its Work” and continuing through a multirow card grid."
+        },
+        "dimensions": [
+          {
+            "dimension": "section-role",
+            "state": "supported",
+            "value": "Product capabilities overview presented as a feature grid.",
+            "evidence": "The region groups titled cards such as “Live Workflow Analytics,” “Built-In Recovery & Replays,” “Visual Workflow Playbooks,” “50+ Deep SaaS Integrations,” and “Granular Access & Guardrails.”",
+            "confidence": 0.98,
+            "ambiguities": [
+              "The cards could also function as product-detail links, but interactivity is not visually established."
+            ]
+          },
+          {
+            "dimension": "visual-hierarchy",
+            "state": "supported",
+            "value": [
+              "Section headline: “An Ops Brain that Actually Shows its Work”",
+              "Small highlighted explanatory note and supporting paragraph",
+              "Prominent analytics card with wide map visualization and adjacent saturated-blue recovery card",
+              "Wide horizontal ops-intelligence card with text and code-editor image",
+              "Final row of three smaller cards differentiated by orange, white, and white surfaces"
+            ],
+            "evidence": "Scale, placement, color contrast, and card size create a clear progression from heading to large highlighted capabilities and then smaller supporting capabilities.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "The adjacent highlighted note and paragraph are visually secondary, but their exact reading order is slightly ambiguous because they sit beside the headline."
+            ]
+          },
+          {
+            "dimension": "layout-intent",
+            "state": "supported",
+            "value": {
+              "intent": "Organize multiple product capabilities into scannable cards while giving selected features greater visual emphasis.",
+              "direction": "Mixed multirow grid: asymmetric two-column opening row, full-width horizontal card, then three equal-width cards.",
+              "alignment": "Section and cards are centered within a wide content column; text inside cards is predominantly left-aligned."
+            },
+            "evidence": "The first card spans more width than its blue neighbor, the next card spans the grid width, and the bottom row divides into three aligned columns with consistent gutters.",
+            "confidence": 0.98,
+            "ambiguities": [
+              "Exact column measurements cannot be determined from the displayed screenshot scale."
+            ]
+          },
+          {
+            "dimension": "text-roles",
+            "state": "supported",
+            "value": [
+              "Section headline",
+              "Section-supporting paragraph",
+              "Small highlighted annotation",
+              "Feature-category badges",
+              "Feature-card titles",
+              "Feature descriptions",
+              "Small capability labels with icons"
+            ],
+            "evidence": "Distinct typography separates the large serif section heading, medium serif card titles, small uppercase pill labels, and compact descriptive body copy.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Some very small body text is not fully legible at the supplied display scale."
+            ]
+          },
+          {
+            "dimension": "action-roles",
+            "state": "missing",
+            "value": "unknown",
+            "evidence": "The visible feature-grid portion presents informational cards and labels without a clearly identifiable button or text link.",
+            "confidence": 0.88,
+            "ambiguities": [
+              "Cards may be clickable, but no visible affordance conclusively establishes that behavior."
+            ]
+          },
+          {
+            "dimension": "primary-asset",
+            "state": "supported",
+            "value": [
+              "Multirow feature-card grid",
+              "Dark teal world-map analytics visualization",
+              "Blue recovery graphic with oversized “99.99%” typography",
+              "Code-editor screenshot inside the ops-intelligence card",
+              "Color-coded capability badges and panels"
+            ],
+            "evidence": "These graphical cards occupy most of the region and carry the strongest area, contrast, and color emphasis.",
+            "confidence": 0.98,
+            "ambiguities": [
+              "The map and code-editor images appear illustrative; whether they are actual product captures cannot be verified from pixels alone."
+            ]
+          },
+          {
+            "dimension": "provenance",
+            "state": "supported",
+            "value": {
+              "source": "Supplied screenshot pixels only",
+              "targetRegion": "Feature overview and card-grid region"
+            },
+            "evidence": "Observations are limited to the visibly rendered heading, cards, typography, colors, and embedded imagery.",
+            "confidence": 1,
+            "ambiguities": [
+              "No external asset origin, authorship, or implementation provenance is visible."
+            ]
+          },
+          {
+            "dimension": "confidence",
+            "state": "supported",
+            "value": 0.97,
+            "evidence": "The section purpose, hierarchy, grid arrangement, and principal assets are directly visible with strong typographic and spatial cues.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Fine print is partially difficult to read, and interactivity cannot be established from a static image."
+            ]
+          },
+          {
+            "dimension": "ambiguity",
+            "state": "supported",
+            "value": [
+              "Card interactivity is unknown.",
+              "Some small descriptive text is not fully legible.",
+              "The authenticity of dashboard and editor imagery as product screenshots is unknown.",
+              "The exact target boundaries relative to neighboring page sections are not marked in the pixels."
+            ],
+            "evidence": "The image is static, displayed at reduced scale, and provides no cursor, state change, or explicit region outline.",
+            "confidence": 0.95,
+            "ambiguities": []
+          }
+        ],
+        "unsupportedClaims": [
+          "Responsive behavior across other viewport sizes",
+          "Whether feature cards or badges are interactive",
+          "Underlying implementation or component structure"
+        ]
+      },
+      "report": {
+        "schemaVersion": "design-understanding.visual-model-benchmark-report.v0",
+        "fixtureId": "experiment-03-features-desktop-feature-grid",
+        "runId": "visual-model-30f3ce67-f501-4401-87a9-3271a013cf10",
+        "provenance": {
+          "fixtureSha256": "dcc704f4b2393ff17c1718a4b83f84567bf4187702dce29da35a4defdc848f64",
+          "screenshotSha256": "221d6ecb48e1523ba9c57af2704aba2f36bd8c6ff9e6c5c8fc9b1b33d3639e4f",
+          "responseArtifact": {
+            "path": "packages/design-understanding/test/fixtures/visual-model-evaluation/recorded-responses/feature.json",
+            "sha256": "11f1aac7736f96e9c89c951f7292b9970222c248223e7bae21eaaf5206ea8ca3"
+          },
+          "providerId": "jdcloud-openai-compatible",
+          "configuredModelId": "GPT-5.6-sol",
+          "responseModelIdRequirement": "gpt-5.6-sol-2026-07-09",
+          "prompt": {
+            "id": "visual-model-observation",
+            "version": "1.0.0",
+            "sha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14"
+          }
+        },
+        "executionMode": "replay",
+        "replayStatus": "replayed",
+        "latencyMs": null,
+        "usage": null,
+        "evidenceCategories": {
+          "humanTruth": {
+            "schemaVersion": "design-understanding.multimodal-fixture.v0",
+            "fixtureId": "experiment-03-features-desktop-feature-grid",
+            "authoringMethod": "human-authored",
+            "evidence": {
+              "screenshot": {
+                "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+                "sha256": "221d6ecb48e1523ba9c57af2704aba2f36bd8c6ff9e6c5c8fc9b1b33d3639e4f",
+                "canvas": {
+                  "width": 640,
+                  "height": 2187
+                },
+                "designBounds": {
+                  "x": 0,
+                  "y": 1422,
+                  "width": 1280,
+                  "height": 1545
+                },
+                "pixelCrop": {
+                  "x": 0,
+                  "y": 711,
+                  "width": 640,
+                  "height": 773
+                },
+                "renderScale": 0.5
+              },
+              "structure": {
+                "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+                "sha256": "96feb1fb8e6bdf200eaaa55c1667c414678528f9edd962bb42ef401c008ca03c",
+                "sectionId": "15256:14478"
+              }
+            },
+            "truth": {
+              "schemaVersion": "design-understanding.human-authored-visual-truth.v0",
+              "sectionRole": "feature-section",
+              "visualHierarchy": [
+                "section-heading",
+                "supporting-explanation",
+                "large-feature-card",
+                "highlight-feature-card",
+                "wide-feature-card",
+                "supporting-feature-cards"
+              ],
+              "layoutIntent": {
+                "intent": "feature-grid",
+                "direction": "grid",
+                "alignment": "center",
+                "comparisonMode": "exact"
+              },
+              "textRoles": [
+                "body",
+                "eyebrow",
+                "heading",
+                "label"
+              ],
+              "actionRoles": [],
+              "primaryAssetRoles": [
+                "content-image",
+                "feature-card-visual"
+              ],
+              "provenance": {
+                "source": "target-screenshot-and-structure-artifact",
+                "screenshotPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+                "structurePath": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+                "sourceSectionId": "15256:14478",
+                "authoredAt": "2026-10-10T12:36:08+08:00"
+              },
+              "confidence": "high",
+              "ambiguities": [
+                "The crop contains multiple peer feature visuals, so no single asset should be promoted to a hero asset."
+              ],
+              "expectedStructureVisualConflicts": []
+            },
+            "claimBoundary": {
+              "authority": "offline-sidecar-evaluation-only",
+              "allowed": [
+                "Use this non-Hero fixture to reject an evaluator that labels every section as Hero."
+              ],
+              "forbidden": [
+                "An online visual model is integrated.",
+                "Production Design IR improved.",
+                "Generated output changed.",
+                "Visual mismatch decreased.",
+                "Multimodal understanding is generally superior."
+              ]
+            }
+          },
+          "structure": null,
+          "model": {
+            "authority": "untrusted-sidecar-observation-only",
+            "observation": {
+              "schemaVersion": "design-understanding.visual-model-observation.v0",
+              "fixtureId": "experiment-03-features-desktop-feature-grid",
+              "provenance": {
+                "source": "Supplied screenshot pixels only.",
+                "evidence": "The visible region contains a section heading, explanatory copy, six feature cards, map and code-editor imagery, and colored graphic panels.",
+                "targetRegion": "Centered product-features overview beginning with “An Ops Brain that Actually Shows its Work” and continuing through a multirow card grid."
+              },
+              "dimensions": [
+                {
+                  "dimension": "section-role",
+                  "state": "supported",
+                  "value": "Product capabilities overview presented as a feature grid.",
+                  "evidence": "The region groups titled cards such as “Live Workflow Analytics,” “Built-In Recovery & Replays,” “Visual Workflow Playbooks,” “50+ Deep SaaS Integrations,” and “Granular Access & Guardrails.”",
+                  "confidence": 0.98,
+                  "ambiguities": [
+                    "The cards could also function as product-detail links, but interactivity is not visually established."
+                  ]
+                },
+                {
+                  "dimension": "visual-hierarchy",
+                  "state": "supported",
+                  "value": [
+                    "Section headline: “An Ops Brain that Actually Shows its Work”",
+                    "Small highlighted explanatory note and supporting paragraph",
+                    "Prominent analytics card with wide map visualization and adjacent saturated-blue recovery card",
+                    "Wide horizontal ops-intelligence card with text and code-editor image",
+                    "Final row of three smaller cards differentiated by orange, white, and white surfaces"
+                  ],
+                  "evidence": "Scale, placement, color contrast, and card size create a clear progression from heading to large highlighted capabilities and then smaller supporting capabilities.",
+                  "confidence": 0.97,
+                  "ambiguities": [
+                    "The adjacent highlighted note and paragraph are visually secondary, but their exact reading order is slightly ambiguous because they sit beside the headline."
+                  ]
+                },
+                {
+                  "dimension": "layout-intent",
+                  "state": "supported",
+                  "value": {
+                    "intent": "Organize multiple product capabilities into scannable cards while giving selected features greater visual emphasis.",
+                    "direction": "Mixed multirow grid: asymmetric two-column opening row, full-width horizontal card, then three equal-width cards.",
+                    "alignment": "Section and cards are centered within a wide content column; text inside cards is predominantly left-aligned."
+                  },
+                  "evidence": "The first card spans more width than its blue neighbor, the next card spans the grid width, and the bottom row divides into three aligned columns with consistent gutters.",
+                  "confidence": 0.98,
+                  "ambiguities": [
+                    "Exact column measurements cannot be determined from the displayed screenshot scale."
+                  ]
+                },
+                {
+                  "dimension": "text-roles",
+                  "state": "supported",
+                  "value": [
+                    "Section headline",
+                    "Section-supporting paragraph",
+                    "Small highlighted annotation",
+                    "Feature-category badges",
+                    "Feature-card titles",
+                    "Feature descriptions",
+                    "Small capability labels with icons"
+                  ],
+                  "evidence": "Distinct typography separates the large serif section heading, medium serif card titles, small uppercase pill labels, and compact descriptive body copy.",
+                  "confidence": 0.97,
+                  "ambiguities": [
+                    "Some very small body text is not fully legible at the supplied display scale."
+                  ]
+                },
+                {
+                  "dimension": "action-roles",
+                  "state": "missing",
+                  "value": "unknown",
+                  "evidence": "The visible feature-grid portion presents informational cards and labels without a clearly identifiable button or text link.",
+                  "confidence": 0.88,
+                  "ambiguities": [
+                    "Cards may be clickable, but no visible affordance conclusively establishes that behavior."
+                  ]
+                },
+                {
+                  "dimension": "primary-asset",
+                  "state": "supported",
+                  "value": [
+                    "Multirow feature-card grid",
+                    "Dark teal world-map analytics visualization",
+                    "Blue recovery graphic with oversized “99.99%” typography",
+                    "Code-editor screenshot inside the ops-intelligence card",
+                    "Color-coded capability badges and panels"
+                  ],
+                  "evidence": "These graphical cards occupy most of the region and carry the strongest area, contrast, and color emphasis.",
+                  "confidence": 0.98,
+                  "ambiguities": [
+                    "The map and code-editor images appear illustrative; whether they are actual product captures cannot be verified from pixels alone."
+                  ]
+                },
+                {
+                  "dimension": "provenance",
+                  "state": "supported",
+                  "value": {
+                    "source": "Supplied screenshot pixels only",
+                    "targetRegion": "Feature overview and card-grid region"
+                  },
+                  "evidence": "Observations are limited to the visibly rendered heading, cards, typography, colors, and embedded imagery.",
+                  "confidence": 1,
+                  "ambiguities": [
+                    "No external asset origin, authorship, or implementation provenance is visible."
+                  ]
+                },
+                {
+                  "dimension": "confidence",
+                  "state": "supported",
+                  "value": 0.97,
+                  "evidence": "The section purpose, hierarchy, grid arrangement, and principal assets are directly visible with strong typographic and spatial cues.",
+                  "confidence": 0.97,
+                  "ambiguities": [
+                    "Fine print is partially difficult to read, and interactivity cannot be established from a static image."
+                  ]
+                },
+                {
+                  "dimension": "ambiguity",
+                  "state": "supported",
+                  "value": [
+                    "Card interactivity is unknown.",
+                    "Some small descriptive text is not fully legible.",
+                    "The authenticity of dashboard and editor imagery as product screenshots is unknown.",
+                    "The exact target boundaries relative to neighboring page sections are not marked in the pixels."
+                  ],
+                  "evidence": "The image is static, displayed at reduced scale, and provides no cursor, state change, or explicit region outline.",
+                  "confidence": 0.95,
+                  "ambiguities": []
+                }
+              ],
+              "unsupportedClaims": [
+                "Responsive behavior across other viewport sizes",
+                "Whether feature cards or badges are interactive",
+                "Underlying implementation or component structure"
+              ]
+            }
+          }
+        },
+        "dimensions": [
+          {
+            "dimension": "section-role",
+            "outcome": "incorrect",
+            "expectedValue": "feature-section",
+            "observedValue": "Product capabilities overview presented as a feature grid.",
+            "evidence": "The region groups titled cards such as “Live Workflow Analytics,” “Built-In Recovery & Replays,” “Visual Workflow Playbooks,” “50+ Deep SaaS Integrations,” and “Granular Access & Guardrails.”",
+            "confidence": 0.98,
+            "ambiguities": [
+              "The cards could also function as product-detail links, but interactivity is not visually established."
+            ]
+          },
+          {
+            "dimension": "visual-hierarchy",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "section-heading",
+              "supporting-explanation",
+              "large-feature-card",
+              "highlight-feature-card",
+              "wide-feature-card",
+              "supporting-feature-cards"
+            ],
+            "observedValue": [
+              "Section headline: “An Ops Brain that Actually Shows its Work”",
+              "Small highlighted explanatory note and supporting paragraph",
+              "Prominent analytics card with wide map visualization and adjacent saturated-blue recovery card",
+              "Wide horizontal ops-intelligence card with text and code-editor image",
+              "Final row of three smaller cards differentiated by orange, white, and white surfaces"
+            ],
+            "evidence": "Scale, placement, color contrast, and card size create a clear progression from heading to large highlighted capabilities and then smaller supporting capabilities.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "The adjacent highlighted note and paragraph are visually secondary, but their exact reading order is slightly ambiguous because they sit beside the headline."
+            ]
+          },
+          {
+            "dimension": "layout-intent",
+            "outcome": "incorrect",
+            "expectedValue": {
+              "intent": "feature-grid",
+              "direction": "grid",
+              "alignment": "center"
+            },
+            "observedValue": {
+              "intent": "Organize multiple product capabilities into scannable cards while giving selected features greater visual emphasis.",
+              "direction": "Mixed multirow grid: asymmetric two-column opening row, full-width horizontal card, then three equal-width cards.",
+              "alignment": "Section and cards are centered within a wide content column; text inside cards is predominantly left-aligned."
+            },
+            "evidence": "The first card spans more width than its blue neighbor, the next card spans the grid width, and the bottom row divides into three aligned columns with consistent gutters.",
+            "confidence": 0.98,
+            "ambiguities": [
+              "Exact column measurements cannot be determined from the displayed screenshot scale."
+            ]
+          },
+          {
+            "dimension": "text-roles",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "body",
+              "eyebrow",
+              "heading",
+              "label"
+            ],
+            "observedValue": [
+              "Section headline",
+              "Section-supporting paragraph",
+              "Small highlighted annotation",
+              "Feature-category badges",
+              "Feature-card titles",
+              "Feature descriptions",
+              "Small capability labels with icons"
+            ],
+            "evidence": "Distinct typography separates the large serif section heading, medium serif card titles, small uppercase pill labels, and compact descriptive body copy.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Some very small body text is not fully legible at the supplied display scale."
+            ]
+          },
+          {
+            "dimension": "action-roles",
+            "outcome": "missing",
+            "expectedValue": [],
+            "observedValue": "unknown",
+            "evidence": "The visible feature-grid portion presents informational cards and labels without a clearly identifiable button or text link.",
+            "confidence": 0.88,
+            "ambiguities": [
+              "Cards may be clickable, but no visible affordance conclusively establishes that behavior."
+            ]
+          },
+          {
+            "dimension": "primary-asset",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "content-image",
+              "feature-card-visual"
+            ],
+            "observedValue": [
+              "Multirow feature-card grid",
+              "Dark teal world-map analytics visualization",
+              "Blue recovery graphic with oversized “99.99%” typography",
+              "Code-editor screenshot inside the ops-intelligence card",
+              "Color-coded capability badges and panels"
+            ],
+            "evidence": "These graphical cards occupy most of the region and carry the strongest area, contrast, and color emphasis.",
+            "confidence": 0.98,
+            "ambiguities": [
+              "The map and code-editor images appear illustrative; whether they are actual product captures cannot be verified from pixels alone."
+            ]
+          },
+          {
+            "dimension": "provenance",
+            "outcome": "incorrect",
+            "expectedValue": {
+              "source": "target-screenshot-and-structure-artifact",
+              "screenshotPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+              "structurePath": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+              "sourceSectionId": "15256:14478",
+              "authoredAt": "2026-10-10T12:36:08+08:00"
+            },
+            "observedValue": {
+              "source": "Supplied screenshot pixels only",
+              "targetRegion": "Feature overview and card-grid region"
+            },
+            "evidence": "Observations are limited to the visibly rendered heading, cards, typography, colors, and embedded imagery.",
+            "confidence": 1,
+            "ambiguities": [
+              "No external asset origin, authorship, or implementation provenance is visible."
+            ]
+          },
+          {
+            "dimension": "confidence",
+            "outcome": "incorrect",
+            "expectedValue": "high",
+            "observedValue": 0.97,
+            "evidence": "The section purpose, hierarchy, grid arrangement, and principal assets are directly visible with strong typographic and spatial cues.",
+            "confidence": 0.97,
+            "ambiguities": [
+              "Fine print is partially difficult to read, and interactivity cannot be established from a static image."
+            ]
+          },
+          {
+            "dimension": "ambiguity",
+            "outcome": "incorrect",
+            "expectedValue": [
+              "The crop contains multiple peer feature visuals, so no single asset should be promoted to a hero asset."
+            ],
+            "observedValue": [
+              "Card interactivity is unknown.",
+              "Some small descriptive text is not fully legible.",
+              "The authenticity of dashboard and editor imagery as product screenshots is unknown.",
+              "The exact target boundaries relative to neighboring page sections are not marked in the pixels."
+            ],
+            "evidence": "The image is static, displayed at reduced scale, and provides no cursor, state change, or explicit region outline.",
+            "confidence": 0.95,
+            "ambiguities": []
+          }
+        ],
+        "unsupportedModelClaims": [
+          "Responsive behavior across other viewport sizes",
+          "Whether feature cards or badges are interactive",
+          "Underlying implementation or component structure"
+        ],
+        "unresolvedAmbiguities": [
+          "The cards could also function as product-detail links, but interactivity is not visually established.",
+          "The adjacent highlighted note and paragraph are visually secondary, but their exact reading order is slightly ambiguous because they sit beside the headline.",
+          "Exact column measurements cannot be determined from the displayed screenshot scale.",
+          "Some very small body text is not fully legible at the supplied display scale.",
+          "Cards may be clickable, but no visible affordance conclusively establishes that behavior.",
+          "The map and code-editor images appear illustrative; whether they are actual product captures cannot be verified from pixels alone.",
+          "No external asset origin, authorship, or implementation provenance is visible.",
+          "Fine print is partially difficult to read, and interactivity cannot be established from a static image."
+        ],
+        "summary": {
+          "totalDimensions": 9,
+          "counts": {
+            "agreement": 0,
+            "incorrect": 8,
+            "missing": 1,
+            "ambiguous": 0,
+            "unsupported": 0
+          }
+        },
+        "claimBoundary": {
+          "authority": "offline-sidecar-evaluation-only",
+          "allowed": [
+            "fresh-live-and-replay-covered-fixtures-only"
+          ],
+          "forbidden": [
+            "production-multimodal-inference",
+            "default-design-ir-improvement",
+            "generated-output-improvement",
+            "stable-visual-mismatch-reduction",
+            "provider-superiority",
+            "broad-design-understanding",
+            "baseline-replacement",
+            "generator-promotion"
+          ],
+          "unclassified": [
+            "provider-model-effectiveness",
+            "prompt-sensitivity",
+            "live-repeatability",
+            "responsive-inference",
+            "cost-latency-acceptability",
+            "default-design-ir-merge-policy"
+          ]
+        }
+      }
+    }
+  ]
+}

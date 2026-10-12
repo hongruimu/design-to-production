@@ -181,3 +181,236 @@ Verification Evidence:
 Allowed Claims: The covered Hero and Feature fixtures can be evaluated deterministically as structure-only observations against human-authored visual truth, with evidence insufficiency and conflict states preserved explicitly.
 
 Forbidden Claims: Structure-only understanding is generally inadequate, the current fixture labels prove semantic correctness, a Vision LLM improves production Design IR, generated output or visual mismatch improves, human truth overrides default Design IR, or the covered fixtures establish broad multimodal superiority.
+
+---
+
+# Issue Analysis: Missing Phase-Level Summary At Handoff Completion
+
+Date: 2026-10-10
+
+Problem: Phase 02 completed all three canonical plans and produced `02-01-SUMMARY.md`, `02-02-SUMMARY.md`, and `02-03-SUMMARY.md`, but `agent-fabric handoff complete --check` failed because `.planning/phases/02/SUMMARY.md` was absent.
+
+Problem Type: Workflow Gap + Evidence Gap.
+
+Affected Gate: Workflow Routing Gate, handoff completion gate, and Archive Gate.
+
+Evidence Observed:
+- `.codex/gsd-core/bin/gsd-tools.cjs query init.execute-phase 02` reports three plans, three summaries, no incomplete plans, and `runnable_count: 0`.
+- `./node_modules/.bin/agent-fabric handoff complete --target . --change add-multimodal-design-understanding-evaluation-contract --phase 02 --check` fails with `ERROR .planning/phases/02/SUMMARY.md is required`.
+- `../agent-fabric/src/core/handoff.ts` explicitly requires both `VERIFICATION.md` and phase-level `SUMMARY.md` before checking OpenSpec tasks and completion evidence.
+- Agent Fabric planning documentation and `.planning/phases/_template/SUMMARY.md` define `SUMMARY.md` as the GSD-owned phase execution summary and handoff note.
+- Existing multi-plan summaries record plan-local results but do not satisfy the phase-level completion contract.
+
+First-Principles Impact: A completion bridge needs one canonical phase-level artifact that aggregates delivered behavior, verification, issue decisions, claim boundaries, and the next safe action. Per-plan summaries are execution history, but they do not provide a stable single handoff surface for completion and archive checks.
+
+Root Cause: Inline execution preserved the three plan-specific `*-SUMMARY.md` outputs but did not run the normal GSD phase-finalization step that writes `.planning/phases/<phase>/SUMMARY.md`. The user-required no-commit execution path bypassed the native executor/finalizer that would ordinarily materialize the aggregate phase summary.
+
+Adversarial Objections:
+- Objection: Rename one plan summary to `SUMMARY.md`.
+  Response: A single plan summary would omit the other waves and would weaken phase-level evidence.
+- Objection: Change Agent Fabric to accept any `*-SUMMARY.md` set.
+  Response: Agent Fabric deliberately defines one aggregate summary as the completion surface; weakening that contract would make archive evidence fragmented.
+- Objection: Treat `VERIFICATION.md` as the summary.
+  Response: Verification records proof, while the summary records delivered scope, decisions, issue outcomes, claims, and follow-up routing.
+
+Decision: Preserve all three plan summaries and add one canonical `.planning/phases/02/SUMMARY.md` that aggregates the phase outcome, changed files, decisions, issue-analysis summary, verification identity, claim boundaries, commit policy, and next safe action without redefining OpenSpec facts.
+
+Minimal Fix: Create the aggregate phase summary from existing plan summaries and `VERIFICATION.md`, then rerun `handoff complete --check` to expose any remaining completion gate rather than claiming completion from file presence alone.
+
+Durable Fix: Multi-plan inline or no-commit execution workflows must always include an explicit phase-finalization step that creates `SUMMARY.md` after all `*-SUMMARY.md` files and `VERIFICATION.md` are complete.
+
+Verification Evidence:
+- The new `SUMMARY.md` contains the template sections required for phase handoff and cites all three plan summaries.
+- `agent-fabric handoff complete --check` is rerun after creation.
+- Any subsequent failure is treated as a separate gate and not hidden by the summary fix.
+
+Allowed Claims: Phase 02 has one canonical aggregate execution summary in addition to its three plan-level summaries, and the missing-summary prerequisite is resolved.
+
+Forbidden Claims: Handoff completion passes, the OpenSpec change is ready to archive, OpenSpec tasks are complete, or `.planning/STATE.md` is synchronized until the completion check proves those gates separately.
+
+---
+
+# Issue Analysis: Verification Command Table Column Contract
+
+Date: 2026-10-10
+
+Problem: `VERIFICATION.md` records fresh passing commands, but `agent-fabric handoff complete --check` rejects every row because the table places `Timestamp` first and `Command` second while Agent Fabric interprets the second column as command status.
+
+Problem Type: Evidence Gap + Workflow Gap.
+
+Affected Gate: Verification Evidence Gate and handoff completion gate.
+
+Evidence Observed:
+- Completion check reports `command result statuses must be passed, ok, or success` and lists the command strings as invalid statuses.
+- `commandResultStatuses(...)` in `../agent-fabric/src/core/handoff.ts` reads the first two Markdown cells and treats cell two as status.
+- All recorded commands actually exited zero; the defect is evidence shape, not command failure.
+
+Root Cause: The phase verification table was designed as `Timestamp | Command | Exit | Result`, but the deterministic Agent Fabric contract requires `Command | Status | ...`.
+
+Decision: Reformat the table to `Command | Status | Timestamp (UTC) | Exit | Evidence`, preserving every command, timestamp, exit code, and concise result.
+
+Verification Evidence: Rerun `handoff complete --check`; command evidence must be accepted before any completion claim.
+
+Allowed Claims: The command evidence table conforms to Agent Fabric's deterministic status parser and retains the same underlying proof.
+
+Forbidden Claims: Tests or gates were rerun by the formatting change, or handoff completion passes before the check is rerun.
+
+---
+
+# Issue Analysis: OpenSpec Task Progress Finalization
+
+Date: 2026-10-10
+
+Problem: Implementation, architecture, and verification work satisfy the 57 OpenSpec tasks, but every checkbox remains open because Plan 03 prohibited task mutation during its evidence run. Agent Fabric therefore blocks handoff completion.
+
+Problem Type: Workflow Gap + Evidence State Drift.
+
+Affected Gate: OpenSpec apply completion, handoff completion, Workflow Routing Gate, and Archive Gate.
+
+Evidence Observed:
+- `openspec instructions apply --change add-multimodal-design-understanding-evaluation-contract --json` reports `0/57` despite completed code, fixtures, docs, summaries, and passing verification.
+- `agent-fabric handoff complete --check` reports `57 unchecked tasks`.
+- Focused tests pass 11/11, package tests pass 58/58, strict OpenSpec passes, deterministic report identity is recorded, protected paths pass, architecture docs are synchronized, and Agent Fabric doctor/generation/handoff-ready checks pass.
+- The OpenSpec apply skill requires each completed task to be marked immediately once its specified behavior is fully implemented.
+
+First-Principles Impact: OpenSpec tasks are the durable completion ledger. Leaving completed items unchecked makes execution state contradict implementation evidence and prevents safe routing to archive readiness.
+
+Root Cause: The phase separated immutable contract verification from final progress synchronization. Plan 03 correctly proved that OpenSpec requirement text had not drifted, but the finalization step that changes checkbox state after proof was omitted.
+
+Decision: Audit all 57 tasks against current artifacts and evidence, then mark each task complete. Preserve requirement text exactly; only checkbox state may change. Replace the earlier "no OpenSpec diff" final-state assertion with a normalized-content guard proving that, after removing checkbox markers, the task text is byte-equivalent to the base commit.
+
+Minimal Fix: Change all 57 verified task markers from `[ ]` to `[x]`, re-run OpenSpec instructions/status, strict validation, normalized task-text comparison, and handoff completion.
+
+Durable Fix: Future no-commit multi-plan execution must distinguish contract immutability during implementation from OpenSpec task-state synchronization during phase finalization.
+
+Verification Evidence:
+- `openspec instructions apply ... --json` reports `57/57` and `all_done`.
+- A normalized base/current comparison proves only checkbox state changed in `tasks.md`.
+- `agent-fabric handoff complete --check` passes all OpenSpec task checks.
+
+Allowed Claims: All OpenSpec tasks whose behavior is evidenced by the current implementation and verification are synchronized as complete without changing their requirement text.
+
+Forbidden Claims: The change is archived, `.planning/STATE.md` is synchronized, or the task text changed beyond checkbox state until the final guards prove otherwise.
+
+---
+
+# Issue Analysis: Verification Status Literal Compatibility
+
+Date: 2026-10-10
+
+Problem: Agent Fabric handoff completion passes with `VERIFICATION.md` frontmatter `status: pass`, but GSD `phase complete 02` reports that no verification report exists and refuses ROADMAP completion.
+
+Problem Type: Workflow Gap + Evidence State Drift.
+
+Affected Gate: GSD phase completion, ROADMAP completion, STATE projection, and ready-to-archive routing.
+
+Evidence Observed:
+- `agent-fabric handoff complete --check` accepts the current report because its command evidence is passing.
+- `gsd-tools phase complete 02` fails with `No verification report found — the verify step never completed`.
+- Existing completed GSD verification artifacts use frontmatter `status: passed`.
+- Phase 02 is the only inspected report using `status: pass`.
+
+Root Cause: The Plan 03 structural assertion used the shorter `pass` literal, while GSD lifecycle discovery recognizes the canonical `passed` status. Agent Fabric does not depend on that frontmatter literal, so the mismatch remained hidden until ROADMAP completion.
+
+Decision: Change only the verification frontmatter literal from `pass` to `passed`. The existing Plan 03 fixed-string check for `status: pass` remains backward-compatible because it matches the prefix of `status: passed`.
+
+Verification Evidence:
+- `gsd-tools phase complete 02` succeeds.
+- `gsd-tools state complete-phase --phase 02` advances phase progress after ROADMAP completion.
+- Agent Fabric handoff completion continues to pass.
+
+Allowed Claims: GSD and Agent Fabric recognize the same verification artifact as passing.
+
+Forbidden Claims: The phase is archived or ready-to-archive until ROADMAP, STATE, OpenSpec, and handoff checks all pass after the literal change.
+
+---
+
+# Issue Analysis: Canonical GSD Verification Name vs Agent Fabric Bridge Name
+
+Date: 2026-10-10
+
+Problem: GSD `verification status 02` and `phase complete 02` do not discover `.planning/phases/02/VERIFICATION.md`, while Agent Fabric handoff completion requires that exact bare path.
+
+Problem Type: Workflow Gap + Evidence Artifact Naming Drift.
+
+Affected Gate: GSD verification discovery, ROADMAP phase completion, STATE projection, Agent Fabric handoff completion, and Archive Gate.
+
+Evidence Observed:
+- `gsd-tools verification status 02` reports `missing` and `verification resolve-file 02` returns an empty path.
+- GSD `readVerificationStatus` resolves phase-scoped `*-VERIFICATION.md` files without enabling the bare-name fallback.
+- Agent Fabric `collectHandoffCompleteReport` hard-codes `.planning/phases/<phase>/VERIFICATION.md`.
+- The bare report already passes Agent Fabric and contains all required evidence.
+
+First-Principles Impact: Both runtimes must consume the same proof content. Renaming the report would break Agent Fabric; leaving only the bare name blocks GSD completion and keeps ROADMAP/STATE stale.
+
+Root Cause: Agent Fabric and GSD use different canonical naming contracts for phase verification artifacts. Unlike plan files, verification artifacts are not executable, so a synchronized compatibility copy does not create duplicate execution.
+
+Decision: Preserve `VERIFICATION.md` for Agent Fabric and add `02-VERIFICATION.md` with byte-identical content for GSD phase lifecycle discovery. Generate the canonical copy only after phase summaries and final command evidence are complete, then verify byte equality.
+
+Minimal Fix: Materialize the synchronized `02-VERIFICATION.md`, run GSD verification status, complete ROADMAP phase 02, run state completion, and re-check Agent Fabric against the bare bridge file.
+
+Durable Fix: Agent Fabric and GSD should share a verification-artifact discovery contract, analogous to the resolved multi-plan discovery contract, so one file can satisfy both runtimes.
+
+Verification Evidence:
+- `cmp .planning/phases/02/VERIFICATION.md .planning/phases/02/02-VERIFICATION.md` passes.
+- `gsd-tools verification status 02` reports `passed`.
+- `gsd-tools phase complete 02` and `state complete-phase --phase 02` succeed.
+- Agent Fabric handoff completion remains passing.
+
+Allowed Claims: Both local workflow runtimes consume byte-identical Phase 02 verification evidence and their completion gates pass.
+
+Forbidden Claims: The naming drift is fixed upstream, the Agent Fabric sibling change includes this fix, or other workspaces do not need the compatibility artifact.
+
+---
+
+# Issue Analysis: Completion Projection Distortion From Dual Bridge Artifacts
+
+Date: 2026-10-10
+
+Problem: GSD phase completion succeeds after adding the Agent Fabric/GSD compatibility artifacts, but ROADMAP displays `4/3 plans complete` because it counts the required aggregate `SUMMARY.md` as a fourth plan summary, and `state sync` rewrites the readable progress line to 2% using the repository's historical phase inventory while frontmatter correctly records the active phase as 1/1 and 3/3 at 100%.
+
+Problem Type: Workflow State Projection Gap.
+
+Affected Gate: ROADMAP completion readability, STATE consistency, workflow routing, and ready-to-archive handoff.
+
+Evidence Observed:
+- `gsd-tools phase complete 02` succeeds and marks all three plan rows complete.
+- The same command reports `plans_executed: 4/3` because bare `SUMMARY.md` is an Agent Fabric-required aggregate artifact and an orphan summary under GSD counting rules.
+- STATE frontmatter records `completed_phases: 1`, `completed_plans: 3`, and `percent: 100`.
+- `state sync` changes only the body progress line to 2%, derived from the repository's broad historical ROADMAP checklist rather than the active one-phase projection.
+- `state validate` remains valid with no structural warnings.
+
+Root Cause: The workspace bridges two lifecycle systems with different summary semantics, and its ROADMAP mixes the active canonical numeric phase with historical non-phase checklist entries. Generic GSD projection derives display counts from that mixed inventory.
+
+Decision: Preserve the successful official GSD completion transition and frontmatter values, then apply a workspace-local display repair: set Phase 02 ROADMAP status to completed/ready-to-archive, set plan progress to 3/3, and align the readable STATE progress/session fields with the already-correct frontmatter. Do not delete either required summary artifact.
+
+Verification Evidence:
+- ROADMAP phase 02 shows all three plan rows checked and `3/3 plans complete`.
+- STATE frontmatter and body both show completed state and 100% active-phase progress.
+- `state validate`, `roadmap validate`, OpenSpec strict validation, and Agent Fabric handoff completion pass after repair.
+
+Allowed Claims: Phase 02 completion is consistently projected across ROADMAP, STATE, OpenSpec, GSD evidence, and Agent Fabric handoff state; the next safe point is ready-to-archive.
+
+Forbidden Claims: The underlying cross-runtime counting behavior is fixed upstream, historical ROADMAP inventory has been fully migrated, or the OpenSpec change has already been archived.
+
+---
+
+# Issue Analysis: Post-Archive Global Strict Validation Debt
+
+Date: 2026-10-10
+
+Problem: The required post-archive `openspec validate --all --strict` check exits non-zero because four unrelated main specs contain pre-existing requirement-length warnings.
+
+Problem Type: Evidence Gap + pre-existing specification quality debt.
+
+Affected Gate: Archive Gate final repository-wide strict validation.
+
+Evidence Observed: The archived change and the synchronized `multimodal-design-understanding-evaluation` main spec validate strictly; non-strict all-spec validation passes 25/25; the four strict-failing specs are unchanged in the working tree.
+
+Decision: Preserve the completed archive and do not expand this change into unrelated specification rewrites. Report the repository-wide strict-validation exception explicitly as follow-up debt.
+
+Verification Evidence: `openspec validate multimodal-design-understanding-evaluation --type spec --strict` passes; `openspec validate --all` passes 25/25; Agent Fabric doctor and generated-runtime checks pass; `git diff --check` passes.
+
+Allowed Claims: The selected change is archived, its delta is synchronized to a strictly valid main spec, and Agent Fabric archive state is recorded.
+
+Forbidden Claims: `openspec validate --all --strict` passes or the repository is globally free of OpenSpec warnings.

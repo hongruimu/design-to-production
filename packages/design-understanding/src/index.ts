@@ -23,6 +23,30 @@ import {
 } from './visual-region-fallback.ts';
 
 export {
+  evaluateMultimodalDesignUnderstanding,
+  multimodalDimensionOrder,
+  multimodalDimensionOutcomes,
+  normalizeStructureDerivedSectionObservation,
+  serializeMultimodalDesignUnderstandingReport,
+  validateHumanAuthoredVisualTruth,
+  validateResolvedMultimodalFixtureEvidence,
+  MultimodalDesignUnderstandingValidationError,
+  type EvaluateMultimodalDesignUnderstandingInput,
+  type HumanAuthoredVisualTruth,
+  type MultimodalCandidateVisualAddition,
+  type MultimodalClaimBoundary,
+  type MultimodalConfidence,
+  type MultimodalDesignUnderstandingEvaluationReport,
+  type MultimodalDimension,
+  type MultimodalDimensionOutcome,
+  type MultimodalDimensionResult,
+  type MultimodalEvaluationSummary,
+  type MultimodalFactState,
+  type ResolvedMultimodalFixtureEvidence,
+  type StructureDerivedSectionObservation,
+} from './multimodal-evaluation.ts';
+
+export {
   extractInternalComponentSemantics,
   type InternalComponentSemantics,
 } from './internal-component-semantics.ts';

@@ -1,0 +1,116 @@
+[
+  {
+    "fixtureRole": "hero",
+    "schemaVersion": "design-understanding.visual-model-run-manifest.v0",
+    "runId": "visual-model-8d5c833a-8f67-43a8-9b35-46707ac06168",
+    "fixtureId": "experiment-03-landing-desktop-hero",
+    "fixtureSha256": "5d4a9db55f98b69d92bc985cfb00cecf3cbabc0b1842027243c012b626e568a4",
+    "screenshot": {
+      "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+      "sha256": "27829e4ba85fc7a5d14058a567d8869d8aebe035f9ddc1cca6173bb07dc5c269",
+      "targetRegion": {
+        "sectionId": "14829:2998",
+        "designBounds": {
+          "x": 0,
+          "y": 148,
+          "width": 1280,
+          "height": 674
+        },
+        "pixelCrop": {
+          "x": 0,
+          "y": 74,
+          "width": 640,
+          "height": 337
+        },
+        "canvas": {
+          "width": 640,
+          "height": 2980
+        },
+        "renderScale": 0.5
+      }
+    },
+    "providerId": "jdcloud-openai-compatible",
+    "adapterId": "selected-visual-model-adapter.v0",
+    "configuredModelId": "GPT-5.6-sol",
+    "responseModelIdRequirement": "gpt-5.6-sol-2026-07-09",
+    "prompt": {
+      "id": "visual-model-observation",
+      "version": "1.0.0",
+      "sha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14"
+    },
+    "promptId": "visual-model-observation",
+    "promptVersion": "1.0.0",
+    "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+    "observationSchemaVersion": "design-understanding.visual-model-observation.v0",
+    "executionMode": "live",
+    "responseArtifact": {
+      "path": "packages/design-understanding/test/fixtures/visual-model-evaluation/recorded-responses/hero.json",
+      "sha256": "daa3bbd27d3c65e02586fe74c62cd616bf3cd611bb6a91dd7b07cb6518c93582"
+    },
+    "claimBoundary": "fresh-live-and-replay-covered-fixtures-only",
+    "liveReplayClaimBoundary": "fresh-live-and-replay-covered-fixtures-only",
+    "startedAt": "2026-10-10T12:26:49.742Z",
+    "completedAt": "2026-10-10T12:27:15.491Z",
+    "rawPersistedAt": "2026-10-10T12:27:15.492Z",
+    "normalizationStartedAt": "2026-10-10T12:27:15.494Z",
+    "responseModelId": "gpt-5.6-sol-2026-07-09",
+    "responseSha256": "daa3bbd27d3c65e02586fe74c62cd616bf3cd611bb6a91dd7b07cb6518c93582"
+  },
+  {
+    "fixtureRole": "feature",
+    "schemaVersion": "design-understanding.visual-model-run-manifest.v0",
+    "runId": "visual-model-30f3ce67-f501-4401-87a9-3271a013cf10",
+    "fixtureId": "experiment-03-features-desktop-feature-grid",
+    "fixtureSha256": "dcc704f4b2393ff17c1718a4b83f84567bf4187702dce29da35a4defdc848f64",
+    "screenshot": {
+      "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+      "sha256": "221d6ecb48e1523ba9c57af2704aba2f36bd8c6ff9e6c5c8fc9b1b33d3639e4f",
+      "targetRegion": {
+        "sectionId": "15256:14478",
+        "designBounds": {
+          "x": 0,
+          "y": 1422,
+          "width": 1280,
+          "height": 1545
+        },
+        "pixelCrop": {
+          "x": 0,
+          "y": 711,
+          "width": 640,
+          "height": 773
+        },
+        "canvas": {
+          "width": 640,
+          "height": 2187
+        },
+        "renderScale": 0.5
+      }
+    },
+    "providerId": "jdcloud-openai-compatible",
+    "adapterId": "selected-visual-model-adapter.v0",
+    "configuredModelId": "GPT-5.6-sol",
+    "responseModelIdRequirement": "gpt-5.6-sol-2026-07-09",
+    "prompt": {
+      "id": "visual-model-observation",
+      "version": "1.0.0",
+      "sha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14"
+    },
+    "promptId": "visual-model-observation",
+    "promptVersion": "1.0.0",
+    "promptSha256": "3eca82a301bf2887797f189f14f8f7ba58924412bc71985e907680114a47fe14",
+    "observationSchemaVersion": "design-understanding.visual-model-observation.v0",
+    "executionMode": "live",
+    "responseArtifact": {
+      "path": "packages/design-understanding/test/fixtures/visual-model-evaluation/recorded-responses/feature.json",
+      "sha256": "11f1aac7736f96e9c89c951f7292b9970222c248223e7bae21eaaf5206ea8ca3"
+    },
+    "claimBoundary": "fresh-live-and-replay-covered-fixtures-only",
+    "liveReplayClaimBoundary": "fresh-live-and-replay-covered-fixtures-only",
+    "startedAt": "2026-10-10T12:31:16.424Z",
+    "completedAt": "2026-10-10T12:31:42.435Z",
+    "rawPersistedAt": "2026-10-10T12:31:42.436Z",
+    "normalizationStartedAt": "2026-10-10T12:31:42.436Z",
+    "responseModelId": "gpt-5.6-sol-2026-07-09",
+    "responseSha256": "11f1aac7736f96e9c89c951f7292b9970222c248223e7bae21eaaf5206ea8ca3"
+  }
+]

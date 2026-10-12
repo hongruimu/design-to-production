@@ -133,6 +133,16 @@ These states must be machine-readable so capability selection, regression report
 - A capability-specific extension must state whether it is experimental, accepted, deprecated, or removed.
 - Accepted Design IR semantics must be covered by at least one fixture, one composition case when relevant, and one downstream generator acceptance check before becoming a stable requirement.
 
+## Multimodal Evaluation Compatibility
+
+The multimodal evaluation contract is sidecar-only. It adds no field to `DesignIrV0`, does not alter `createDesignIrV0`, does not mutate existing semantic facts, and does not feed human-authored or visual-model overrides into `project-generator`.
+
+`HumanAuthoredVisualTruth`, `StructureDerivedSectionObservation`, and `MultimodalDesignUnderstandingEvaluationReport` belong to evaluation evidence, not the authoritative default Design IR schema. The covered Hero positive and Feature negative-control fixtures prove only deterministic offline comparison behavior for those fixtures. They are not accepted Design IR semantics, generated-output evidence, visual baselines, or visual mismatch evidence.
+
+Any future default Design IR integration requires a separate OpenSpec change that defines schema evolution, authority and merge rules, ambiguity handling, fallback behavior, compatibility expectations, downstream generator predicates, and acceptance evidence. That later change must prove downstream consumption and, if generated output can change, satisfy the Visual Diff Hard Gate with fresh browser and visual-diff evidence.
+
+Until such a separate change is approved and proven, default Design IR remains the sole authoritative input to generators. Future visual-model effectiveness, provider selection, prompt behavior, responsive inference, and merge policy remain `unclassified`; this evaluation contract cannot be cited as production improvement, generated-output improvement, mismatch reduction, accepted baseline replacement, or generator promotion.
+
 ## Change Notes
 
 - Required read path: `docs/architecture/design-ir.md`

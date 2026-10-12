@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "design-understanding.multimodal-fixture.v0",
+  "fixtureId": "experiment-03-landing-desktop-hero",
+  "authoringMethod": "human-authored",
+  "evidence": {
+    "screenshot": {
+      "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+      "sha256": "27829e4ba85fc7a5d14058a567d8869d8aebe035f9ddc1cca6173bb07dc5c269",
+      "canvas": { "width": 640, "height": 2980 },
+      "designBounds": { "x": 0, "y": 148, "width": 1280, "height": 674 },
+      "pixelCrop": { "x": 0, "y": 74, "width": 640, "height": 337 },
+      "renderScale": 0.5
+    },
+    "structure": {
+      "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+      "sha256": "0ff5b86e59ee73bb859e140f10f456b71c1de8a0f4806b731eae1273702b3d52",
+      "sectionId": "14829:2998"
+    }
+  },
+  "truth": {
+    "schemaVersion": "design-understanding.human-authored-visual-truth.v0",
+    "sectionRole": "hero",
+    "visualHierarchy": [
+      "eyebrow",
+      "display-heading",
+      "supporting-body",
+      "primary-and-secondary-actions",
+      "primary-visual-asset",
+      "supporting-note"
+    ],
+    "layoutIntent": {
+      "intent": "split-hero",
+      "direction": "horizontal",
+      "alignment": "center",
+      "comparisonMode": "conflict-expected",
+      "conflictReason": "The screenshot has a left content column and a dominant right visual asset, while structure-only evidence reports a centered vertical stack."
+    },
+    "textRoles": ["eyebrow", "heading", "body", "label", "caption"],
+    "actionRoles": ["primary-action", "secondary-action"],
+    "primaryAssetRoles": ["content-image", "performance-status-overlay"],
+    "provenance": {
+      "source": "target-screenshot-and-structure-artifact",
+      "screenshotPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+      "structurePath": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+      "sourceSectionId": "14829:2998",
+      "authoredAt": "2026-10-10T12:36:08+08:00"
+    },
+    "confidence": "high",
+    "ambiguities": [
+      "The architectural image is clearly the primary visual asset, but its exact product-domain semantic label is not source-backed."
+    ],
+    "expectedStructureVisualConflicts": ["layout-intent"]
+  },
+  "claimBoundary": {
+    "authority": "offline-sidecar-evaluation-only",
+    "allowed": [
+      "Evaluate provider-neutral human-authored Hero truth against structure-only understanding for this fixture."
+    ],
+    "forbidden": [
+      "An online visual model is integrated.",
+      "Production Design IR improved.",
+      "Generated output changed.",
+      "Visual mismatch decreased.",
+      "Multimodal understanding is generally superior."
+    ]
+  }
+}

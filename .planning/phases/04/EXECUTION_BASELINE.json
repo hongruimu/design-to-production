@@ -1,0 +1,588 @@
+{
+  "schemaVersion": "design-to-production.phase-execution-baseline.v0",
+  "capturedAt": "2026-10-10T06:33:52.237Z",
+  "git": {
+    "branch": "main",
+    "head": "9f8e9ec6108002b7f304486ee071a3a690d53d1c",
+    "worktreePolicy": "preserve-all-existing-dirty-state-no-commit"
+  },
+  "selectedProjectBoundary": "design-understanding",
+  "executionScope": "plan-04-01-first-work-item-through-blocking-human-checkpoint",
+  "userConstraintAdjustment": {
+    "checkpointBeforePackageWrites": true,
+    "packageWritesPerformed": false,
+    "omittedPreCheckpointArtifact": "packages/design-understanding/test/fixtures/visual-model-evaluation/fixture-index.json",
+    "reason": "Direct user instruction forbids packages/** changes before the human selection checkpoint; fixture index creation is deferred to Task 3 if the checkpoint resumes with a complete selected branch."
+  },
+  "hashAlgorithm": {
+    "file": "sha256(raw bytes)",
+    "symlink": "sha256(link target string)",
+    "directory": "sha256(JSON.stringify(sorted recursive entries containing relative path, type, and file/link hash))"
+  },
+  "authorizedPhase04Paths": [
+    {
+      "kind": "prefix",
+      "path": ".planning/phases/04/"
+    },
+    {
+      "kind": "exact",
+      "path": "packages/design-understanding/src/visual-model-evaluation.ts"
+    },
+    {
+      "kind": "exact",
+      "path": "packages/design-understanding/src/selected-visual-model-adapter.ts"
+    },
+    {
+      "kind": "exact",
+      "path": "packages/design-understanding/src/index.ts"
+    },
+    {
+      "kind": "exact",
+      "path": "packages/design-understanding/scripts/run-visual-model-experiment.ts"
+    },
+    {
+      "kind": "exact",
+      "path": "packages/design-understanding/test/visual-model-evaluation.test.ts"
+    },
+    {
+      "kind": "prefix",
+      "path": "packages/design-understanding/test/fixtures/visual-model-evaluation/"
+    },
+    {
+      "kind": "exact",
+      "path": "docs/architecture/design-understanding.md"
+    },
+    {
+      "kind": "exact",
+      "path": "docs/architecture/design-ir.md"
+    }
+  ],
+  "initialPorcelain": [
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-01-SUMMARY.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-02-SUMMARY.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-03-SUMMARY.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-VERIFICATION.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/FIXTURE_CHARACTERIZATION.md"
+    },
+    {
+      "status": " M",
+      "path": ".planning/phases/02/ISSUE_ANALYSIS.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/SUMMARY.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/VERIFICATION.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-01-PLAN.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-02-PLAN.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-03-PLAN.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-04-PLAN.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-AI-SPEC.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-PATTERNS.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-RESEARCH.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/04-VALIDATION.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/CONTEXT.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/ISSUE_ANALYSIS.md"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/04/OPEN_SPEC_HANDOFF.md"
+    },
+    {
+      "status": " M",
+      "path": ".planning/ROADMAP.md"
+    },
+    {
+      "status": " M",
+      "path": ".planning/STATE.md"
+    },
+    {
+      "status": " M",
+      "path": "docs/architecture/design-ir.md"
+    },
+    {
+      "status": " M",
+      "path": "docs/architecture/design-understanding.md"
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/.openspec.yaml"
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/design.md"
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/proposal.md"
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/specs/multimodal-design-understanding-evaluation/spec.md"
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/tasks.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/.openspec.yaml"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/design.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/proposal.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/specs/multimodal-design-understanding-evaluation/spec.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/tasks.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/.openspec.yaml"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/design.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/proposal.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/specs/multimodal-design-understanding-evaluation/spec.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/tasks.md"
+    },
+    {
+      "status": "??",
+      "path": "openspec/specs/multimodal-design-understanding-evaluation/spec.md"
+    },
+    {
+      "status": " M",
+      "path": "packages/design-understanding/src/index.ts"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/src/multimodal-evaluation.ts"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/test/fixtures/multimodal-design-understanding/feature-negative-control.json"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/test/fixtures/multimodal-design-understanding/hero-positive.json"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/test/multimodal-evaluation.test.ts"
+    }
+  ],
+  "immutableDirtyPaths": [
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-01-SUMMARY.md",
+      "existence": "file",
+      "sha256": "c8014b5dca281452b3c5eb5581a509da7ebc6caac777497a2cccbb76aac8a2d4"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-02-SUMMARY.md",
+      "existence": "file",
+      "sha256": "e9fe74043637ce953b186ee97eed7dc2678164ac204d0940f79d2df971180764"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-03-SUMMARY.md",
+      "existence": "file",
+      "sha256": "555454f9f1b7ec1d4a77107ef021a8bfa3691b01639775ed47b33a221e824c52"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/02-VERIFICATION.md",
+      "existence": "file",
+      "sha256": "216a9f2d72a928bbccd397a0d894e08b58761fb3f8076063cf54e9f6a3c7743c"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/FIXTURE_CHARACTERIZATION.md",
+      "existence": "file",
+      "sha256": "4d7a48871c3e2d3d23210d13327ee9f1478946b51e2fcd19a6281d614b0150e6"
+    },
+    {
+      "status": " M",
+      "path": ".planning/phases/02/ISSUE_ANALYSIS.md",
+      "existence": "file",
+      "sha256": "feb1601bd2e5e83c2520387d9e49e46515df06a18c8dab2a6b6059b5132a2cd5"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/SUMMARY.md",
+      "existence": "file",
+      "sha256": "fd4e301d360b14ba8b54196077400d0ac149c93394f41e5eb5080bb3442e6b07"
+    },
+    {
+      "status": "??",
+      "path": ".planning/phases/02/VERIFICATION.md",
+      "existence": "file",
+      "sha256": "216a9f2d72a928bbccd397a0d894e08b58761fb3f8076063cf54e9f6a3c7743c"
+    },
+    {
+      "status": " M",
+      "path": ".planning/ROADMAP.md",
+      "existence": "file",
+      "sha256": "0049a5005c8fed3ef055b35f6600c2d6e07fadf9865925e6c9e4ed047db89fe7"
+    },
+    {
+      "status": " M",
+      "path": ".planning/STATE.md",
+      "existence": "file",
+      "sha256": "a4830765925e66342141584c68b3860260ec092b25a282bac89c5a8b5566c281"
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/.openspec.yaml",
+      "existence": "missing",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/design.md",
+      "existence": "missing",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/proposal.md",
+      "existence": "missing",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/specs/multimodal-design-understanding-evaluation/spec.md",
+      "existence": "missing",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "openspec/changes/add-multimodal-design-understanding-evaluation-contract/tasks.md",
+      "existence": "missing",
+      "sha256": null
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/.openspec.yaml",
+      "existence": "file",
+      "sha256": "e61703315c59969805e021ec521ca189369aaf8ea902d52c5e39c7fbc603598f"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/design.md",
+      "existence": "file",
+      "sha256": "43d04ea32199c5bb75eb54cd2ee86c5d2b32323361752380e01edbfb07e5205d"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/proposal.md",
+      "existence": "file",
+      "sha256": "9f716d7b69ed5cec997c4d62af52fce1dace48b07d6631de5f15d297078e25c2"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/specs/multimodal-design-understanding-evaluation/spec.md",
+      "existence": "file",
+      "sha256": "5d17edf13bbc52e9c3f8bef00ff107377994e2d9fb1d6a1f9d2412b4b8b16fb6"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/archive/2026-10-10-add-multimodal-design-understanding-evaluation-contract/tasks.md",
+      "existence": "file",
+      "sha256": "40d9b78c86454d2ea72b20c19ea9e2aa3212f98821855af14b05e580a44aceef"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/.openspec.yaml",
+      "existence": "file",
+      "sha256": "e61703315c59969805e021ec521ca189369aaf8ea902d52c5e39c7fbc603598f"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/design.md",
+      "existence": "file",
+      "sha256": "051904148792454a4e573bf86745cb3a6685ef06f2c6ed48d084ccf5d0ad5f58"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/proposal.md",
+      "existence": "file",
+      "sha256": "2c9e226bc61af53170e2bab48cd9a45c1af6fd1dd66691d6d9679d7293db7ca4"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/specs/multimodal-design-understanding-evaluation/spec.md",
+      "existence": "file",
+      "sha256": "b318743497823f22945c94841aecc13108878663d6ff496ffa2216aae37dc4b0"
+    },
+    {
+      "status": "??",
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/tasks.md",
+      "existence": "file",
+      "sha256": "0d0f01c722d722d29648aadea34990ce81469cfd9c1095bb2b97175950baef4e"
+    },
+    {
+      "status": "??",
+      "path": "openspec/specs/multimodal-design-understanding-evaluation/spec.md",
+      "existence": "file",
+      "sha256": "a5504e0d65f9bb9a5a9fde22cf512445c5bbaacbdc4ee85db416e394466aea64"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/src/multimodal-evaluation.ts",
+      "existence": "file",
+      "sha256": "e057870b02b5a13bef6654b67f57e3980bfb1bcf218656ace9dee876e6e2938b"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/test/fixtures/multimodal-design-understanding/feature-negative-control.json",
+      "existence": "file",
+      "sha256": "dcc704f4b2393ff17c1718a4b83f84567bf4187702dce29da35a4defdc848f64"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/test/fixtures/multimodal-design-understanding/hero-positive.json",
+      "existence": "file",
+      "sha256": "5d4a9db55f98b69d92bc985cfb00cecf3cbabc0b1842027243c012b626e568a4"
+    },
+    {
+      "status": "??",
+      "path": "packages/design-understanding/test/multimodal-evaluation.test.ts",
+      "existence": "file",
+      "sha256": "7d1f6578d858fd761902827d2a13621ce4859d62c27606f6547a28f028470971"
+    }
+  ],
+  "openSpecFiles": [
+    {
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/.openspec.yaml",
+      "sha256": "e61703315c59969805e021ec521ca189369aaf8ea902d52c5e39c7fbc603598f"
+    },
+    {
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/design.md",
+      "sha256": "051904148792454a4e573bf86745cb3a6685ef06f2c6ed48d084ccf5d0ad5f58"
+    },
+    {
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/proposal.md",
+      "sha256": "2c9e226bc61af53170e2bab48cd9a45c1af6fd1dd66691d6d9679d7293db7ca4"
+    },
+    {
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/specs/multimodal-design-understanding-evaluation/spec.md",
+      "sha256": "b318743497823f22945c94841aecc13108878663d6ff496ffa2216aae37dc4b0"
+    },
+    {
+      "path": "openspec/changes/evaluate-visual-model-against-multimodal-contract/tasks.md",
+      "sha256": "0d0f01c722d722d29648aadea34990ce81469cfd9c1095bb2b97175950baef4e"
+    }
+  ],
+  "immutableTrees": [
+    {
+      "path": "openspec",
+      "existence": "directory",
+      "sha256": "e68f553040abfde0a3eb4561f58a4fc9f6855c1fff2b11314070487c76b4f1bb"
+    },
+    {
+      "path": ".planning/phases/02",
+      "existence": "directory",
+      "sha256": "c9c32f6328873ff31fc46d61e164ac633ce15c593801f07bf5d1f7ea744ee392"
+    },
+    {
+      "path": "packages/source-adapters",
+      "existence": "directory",
+      "sha256": "b97ac4b42c7bcfd46c4dbfeef0961c35d1e0d6ac4f0af7ae620d3a821a12220d"
+    },
+    {
+      "path": "packages/project-generator",
+      "existence": "directory",
+      "sha256": "a44c69c07adfa7d67541cb128e85cd43a25280b4e4a4ff22f21493688a48cc50"
+    },
+    {
+      "path": "packages/agent-environment",
+      "existence": "directory",
+      "sha256": "5fdb646e2c86166aa0bf859191dd11bc139ba0e4b78ea8ab9d1571524adc5520"
+    },
+    {
+      "path": "packages/verification-loop",
+      "existence": "directory",
+      "sha256": "bb2a73a8a311db53630477524c9faa91142bd78838b4664c600f5321f2c49ff0"
+    },
+    {
+      "path": "packages/deployment-adapters",
+      "existence": "directory",
+      "sha256": "506fa6b4235fa90f51d66867b89308a4e05557683a06c503df55d0885af4d7fc"
+    },
+    {
+      "path": "packages/delivery-runner",
+      "existence": "directory",
+      "sha256": "6d6fca702454140c9d03072b02249bff247f77af7a8157ee28c38b99362b8b07"
+    }
+  ],
+  "commandLog": [
+    {
+      "startedAt": "2026-10-10T06:32:10Z",
+      "finishedAt": "2026-10-10T06:32:10Z",
+      "command": "npm --prefix packages/design-understanding test",
+      "result": "underlying test suite passed 58/58 and emitted the expected report hash; wrapper exited 1 because zsh reserves the variable name status; result was not accepted as final evidence"
+    },
+    {
+      "startedAt": "2026-10-10T06:32:10Z",
+      "finishedAt": "2026-10-10T06:32:10Z",
+      "command": "./node_modules/.bin/agent-fabric handoff ready --target . --change evaluate-visual-model-against-multimodal-contract --phase 04 --check",
+      "result": "underlying handoff ready check passed; wrapper exited 1 because zsh reserves the variable name status; result was not accepted as final evidence"
+    },
+    {
+      "startedAt": "2026-10-10T06:32:10Z",
+      "finishedAt": "2026-10-10T06:32:10Z",
+      "command": "shasum -a 256 governed Phase 02 fixture/evidence paths",
+      "result": "all six hashes were produced and matched fixture declarations; wrapper exited 1 because zsh reserves the variable name status; result was not accepted as final evidence"
+    },
+    {
+      "startedAt": "2026-10-10T06:32:28Z",
+      "finishedAt": "2026-10-10T06:32:28Z",
+      "command": "npm --prefix packages/design-understanding test",
+      "exitCode": 0,
+      "result": "58 tests passed, 0 failed; REPORT_SHA256 623227b2dc332bdeb06957c8c97bece72e262d670dfb82961257d0f49b308a9f"
+    },
+    {
+      "startedAt": "2026-10-10T06:32:28Z",
+      "finishedAt": "2026-10-10T06:32:28Z",
+      "command": "./node_modules/.bin/agent-fabric handoff ready --target . --change evaluate-visual-model-against-multimodal-contract --phase 04 --check",
+      "exitCode": 0,
+      "result": "handoff ready check passed"
+    },
+    {
+      "startedAt": "2026-10-10T06:32:28Z",
+      "finishedAt": "2026-10-10T06:32:28Z",
+      "command": "shasum -a 256 governed Phase 02 fixture/evidence paths",
+      "exitCode": 0,
+      "result": "Hero fixture, Feature fixture, both screenshots, and both structure files matched their recorded SHA-256 identities"
+    },
+    {
+      "startedAt": "2026-10-10T06:33:52.237Z",
+      "finishedAt": "2026-10-10T06:33:52.237Z",
+      "command": "git status --porcelain=v1 -z --untracked-files=all plus deterministic path/tree hashing",
+      "exitCode": 0,
+      "result": "captured 44 normalized porcelain records, 30 immutable unrelated dirty records, 5 active OpenSpec files, and 8 immutable trees"
+    },
+    {
+      "startedAt": "2026-10-10T06:34:44Z",
+      "finishedAt": "2026-10-10T06:34:44Z",
+      "command": "npm --prefix packages/design-understanding test",
+      "exitCode": 0,
+      "result": "fresh tracer rerun passed 58 tests with 0 failures and emitted the expected archived report hash"
+    },
+    {
+      "startedAt": "2026-10-10T06:34:44Z",
+      "finishedAt": "2026-10-10T06:34:44Z",
+      "command": "./node_modules/.bin/agent-fabric handoff ready --target . --change evaluate-visual-model-against-multimodal-contract --phase 04 --check",
+      "exitCode": 0,
+      "result": "fresh tracer rerun passed"
+    },
+    {
+      "startedAt": "2026-10-10T06:34:44Z",
+      "finishedAt": "2026-10-10T06:34:44Z",
+      "command": "constraint-adjusted Task 1 artifact, selection-template, fixture-identity, secret-scan, and git diff check",
+      "exitCode": 1,
+      "result": "all structural assertions passed; secret scan produced a false positive because the hyphenated task ordinal accidentally matched the credential-prefix detector"
+    },
+    {
+      "startedAt": "2026-10-10T06:34:44Z",
+      "finishedAt": "2026-10-10T06:34:44Z",
+      "command": "immutable dirty path/tree, active OpenSpec, and exact new-write verification",
+      "exitCode": 0,
+      "result": "30 immutable dirty paths, 8 immutable trees, and 5 active OpenSpec files remained byte-identical; exactly four new authorized Phase 04 files were present"
+    },
+    {
+      "startedAt": "2026-10-10T06:35:15Z",
+      "finishedAt": "2026-10-10T06:35:15Z",
+      "command": "replace the hyphenated execution-scope task ordinal with its word form",
+      "exitCode": 0,
+      "result": "removed the secret-scan false positive without changing execution semantics or any immutable snapshot"
+    },
+    {
+      "startedAt": "2026-10-10T06:36:15Z",
+      "finishedAt": "2026-10-10T06:36:16Z",
+      "command": "final fresh constraint-adjusted tracer gate",
+      "exitCode": 1,
+      "result": "package tests, handoff ready, structural assertions, and immutable snapshot checks passed; the secret scan still matched the diagnostic log's quoted example of the prior false positive"
+    },
+    {
+      "startedAt": "2026-10-10T06:36:56Z",
+      "finishedAt": "2026-10-10T06:36:57Z",
+      "command": "second final fresh constraint-adjusted tracer gate",
+      "exitCode": 1,
+      "result": "package tests, handoff ready, structural assertions, and immutable snapshot checks passed; the lower-case work-item label still contained the credential-prefix detector sequence"
+    },
+    {
+      "startedAt": "2026-10-10T06:37:33Z",
+      "finishedAt": "2026-10-10T06:37:33Z",
+      "command": "final constraint-adjusted tracer verification gate",
+      "exitCode": 0,
+      "result": "58 package tests passed; handoff ready passed; baseline schema, unresolved selection template, fixture identities, secret scan, git diff check, immutable dirty paths, immutable trees, active OpenSpec hashes, and exact four-file write scope all passed"
+    }
+  ]
+}

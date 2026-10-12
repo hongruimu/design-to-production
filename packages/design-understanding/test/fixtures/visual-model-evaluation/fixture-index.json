@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "design-understanding.visual-model-fixture-index.v0",
+  "fixtures": [
+    {
+      "role": "hero",
+      "classification": "positive",
+      "fixtureId": "experiment-03-landing-desktop-hero",
+      "fixturePath": "packages/design-understanding/test/fixtures/multimodal-design-understanding/hero-positive.json",
+      "fixtureSha256": "5d4a9db55f98b69d92bc985cfb00cecf3cbabc0b1842027243c012b626e568a4",
+      "evidence": {
+        "screenshot": {
+          "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14791-1722.png",
+          "sha256": "27829e4ba85fc7a5d14058a567d8869d8aebe035f9ddc1cca6173bb07dc5c269"
+        },
+        "structure": {
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/landing-desktop.json",
+          "sha256": "0ff5b86e59ee73bb859e140f10f456b71c1de8a0f4806b731eae1273702b3d52"
+        }
+      },
+      "targetRegion": {
+        "sectionId": "14829:2998",
+        "designBounds": { "x": 0, "y": 148, "width": 1280, "height": 674 },
+        "pixelCrop": { "x": 0, "y": 74, "width": 640, "height": 337 },
+        "canvas": { "width": 640, "height": 2980 },
+        "renderScale": 0.5
+      }
+    },
+    {
+      "role": "feature",
+      "classification": "negative-control",
+      "fixtureId": "experiment-03-features-desktop-feature-grid",
+      "fixturePath": "packages/design-understanding/test/fixtures/multimodal-design-understanding/feature-negative-control.json",
+      "fixtureSha256": "dcc704f4b2393ff17c1718a4b83f84567bf4187702dce29da35a4defdc848f64",
+      "evidence": {
+        "screenshot": {
+          "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+          "sha256": "221d6ecb48e1523ba9c57af2704aba2f36bd8c6ff9e6c5c8fc9b1b33d3639e4f"
+        },
+        "structure": {
+          "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+          "sha256": "96feb1fb8e6bdf200eaaa55c1667c414678528f9edd962bb42ef401c008ca03c"
+        }
+      },
+      "targetRegion": {
+        "sectionId": "15256:14478",
+        "designBounds": { "x": 0, "y": 1422, "width": 1280, "height": 1545 },
+        "pixelCrop": { "x": 0, "y": 711, "width": 640, "height": 773 },
+        "canvas": { "width": 640, "height": 2187 },
+        "renderScale": 0.5
+      }
+    }
+  ]
+}

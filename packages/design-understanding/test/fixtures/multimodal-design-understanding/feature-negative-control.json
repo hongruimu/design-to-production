@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "design-understanding.multimodal-fixture.v0",
+  "fixtureId": "experiment-03-features-desktop-feature-grid",
+  "authoringMethod": "human-authored",
+  "evidence": {
+    "screenshot": {
+      "path": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+      "sha256": "221d6ecb48e1523ba9c57af2704aba2f36bd8c6ff9e6c5c8fc9b1b33d3639e4f",
+      "canvas": { "width": 640, "height": 2187 },
+      "designBounds": { "x": 0, "y": 1422, "width": 1280, "height": 1545 },
+      "pixelCrop": { "x": 0, "y": 711, "width": 640, "height": 773 },
+      "renderScale": 0.5
+    },
+    "structure": {
+      "path": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+      "sha256": "96feb1fb8e6bdf200eaaa55c1667c414678528f9edd962bb42ef401c008ca03c",
+      "sectionId": "15256:14478"
+    }
+  },
+  "truth": {
+    "schemaVersion": "design-understanding.human-authored-visual-truth.v0",
+    "sectionRole": "feature-section",
+    "visualHierarchy": [
+      "section-heading",
+      "supporting-explanation",
+      "large-feature-card",
+      "highlight-feature-card",
+      "wide-feature-card",
+      "supporting-feature-cards"
+    ],
+    "layoutIntent": {
+      "intent": "feature-grid",
+      "direction": "grid",
+      "alignment": "center",
+      "comparisonMode": "exact"
+    },
+    "textRoles": ["heading", "body", "eyebrow", "label"],
+    "actionRoles": [],
+    "primaryAssetRoles": ["content-image", "feature-card-visual"],
+    "provenance": {
+      "source": "target-screenshot-and-structure-artifact",
+      "screenshotPath": "examples/experiment-03-synkra/artifacts/experiment-03-provider-source-preparation/source/renders/14913-1566.png",
+      "structurePath": "examples/experiment-03-synkra/artifacts/design-ir/pages/features-desktop.json",
+      "sourceSectionId": "15256:14478",
+      "authoredAt": "2026-10-10T12:36:08+08:00"
+    },
+    "confidence": "high",
+    "ambiguities": [
+      "The crop contains multiple peer feature visuals, so no single asset should be promoted to a hero asset."
+    ],
+    "expectedStructureVisualConflicts": []
+  },
+  "claimBoundary": {
+    "authority": "offline-sidecar-evaluation-only",
+    "allowed": [
+      "Use this non-Hero fixture to reject an evaluator that labels every section as Hero."
+    ],
+    "forbidden": [
+      "An online visual model is integrated.",
+      "Production Design IR improved.",
+      "Generated output changed.",
+      "Visual mismatch decreased.",
+      "Multimodal understanding is generally superior."
+    ]
+  }
+}

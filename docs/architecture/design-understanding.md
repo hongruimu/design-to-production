@@ -84,6 +84,25 @@ If the source artifact itself lacks the needed evidence, the issue belongs to `s
 - Preserve backwards compatibility through explicit schema versioning and migration rules.
 - Make ambiguous inference machine-readable; visible warnings in generated pages are not sufficient evidence.
 
+## Multimodal Sidecar Evaluation
+
+`design-understanding` owns the provider-neutral comparison contract used to evaluate whether visual evidence exposes semantic or layout facts missing from structure-only understanding. This ownership includes:
+
+- Validating versioned `HumanAuthoredVisualTruth` fixtures with explicit human-authored provenance, confidence, ambiguity, unsupported states, and offline-only claim limits.
+- Normalizing existing `SemanticSectionFacts` into `StructureDerivedSectionObservation` without synthesizing screenshot facts or changing the source interpretation.
+- Comparing the fixed dimensions `section-role`, `visual-hierarchy`, `layout-intent`, `text-roles`, `action-roles`, `primary-asset`, `provenance`, `confidence`, and `ambiguity` in deterministic order.
+- Constructing a machine-readable `MultimodalDesignUnderstandingEvaluationReport` as sidecar evidence only.
+
+Captured screenshots, raw source artifacts, provider metadata, and source hashes remain owned by `source-adapters`. Callers and tests resolve those artifacts and supply observed identities; the production evaluator validates caller-resolved evidence facts but does not read files, access credentials, call providers, inspect environment variables, or perform network I/O.
+
+The Hero positive and Feature negative-control fixtures provide bounded evaluation coverage. They are not accepted Design IR semantics, generated-output evidence, visual-diff evidence, or proof that a future visual model improves production behavior. Future model accuracy, provider selection, prompt behavior, responsive inference, and default Design IR merge policy remain `unclassified` until separate changes produce the required evidence.
+
+`structure-visual-conflict` is emitted only when human-authored truth explicitly declares `comparisonMode: "conflict-expected"` and the supported structure value is incompatible. Ordinary supported disagreement is `incorrect-structure-fact`; confidence differences and declared ambiguities remain explicit rather than transferring visual-truth authority into the structure result.
+
+`serializeMultimodalDesignUnderstandingReport` is the public serializer for validated schema-v0 reports. It reconstructs fixed report and domain-array ordering to produce stable bytes for semantically equivalent valid evaluator reports. It is not a generic canonical JSON utility and makes no compatibility promise for arbitrary JSON or future report schema versions.
+
+This work is not generator capability work. The governed generator modes, promotion gates, accepted baseline changes, and Visual Diff Hard Gate are not applicable while no generated-output path changes. The allowed claim is limited to a deterministic offline evaluator for the covered Hero and Feature fixtures; online visual-model integration, production Design IR improvement, generated-output improvement, mismatch reduction, baseline replacement, and generator promotion remain forbidden claims.
+
 ## Change Notes
 
 - Required read path: `docs/architecture/design-understanding.md`
